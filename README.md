@@ -22,7 +22,7 @@ A interface oferece temas claro e escuro, com diferenciação visual dos sexos r
 ## Como utilizar
 
 1. Abra [jsinatro.github.io/nta](https://jsinatro.github.io/nta/).
-2. Explore a base fictícia de demonstração.
+2. Selecione um dos três exemplos GEDCOM. Dom Pedro II (família imperial brasileira) é o padrão; Os Simpsons e a genealogia de Jesus segundo Mateus 1 estão disponíveis no mesmo seletor.
 3. Para analisar seu acervo, use o botão de importação de arquivo GEDCOM ou arraste um arquivo `.ged` ou `.gedcom` para a página.
 4. Navegue pelos módulos e exporte os relatórios disponíveis, quando desejar.
 
@@ -35,7 +35,7 @@ Baixe o [arquivo HTML](https://raw.githubusercontent.com/jsinatro/nta/main/index
 ## Privacidade e segurança
 
 - O processamento do GEDCOM ocorre localmente no navegador; o arquivo não é enviado a um servidor.
-- A demonstração incorporada utiliza dados fictícios.
+- As demonstrações incorporadas são recortes públicos históricos (Dom Pedro II), ficcionais (Os Simpsons) e religiosos (Mateus 1). Não contêm dados privados de pessoas vivas. Não são genealogias exaustivas nem comprovação histórica de vínculos religiosos.
 - Os relatórios CSV são gerados localmente. Eles podem conter informações pessoais: guarde-os e compartilhe-os com cuidado.
 - Evite publicar arquivos GEDCOM reais no repositório, especialmente quando contiverem dados de pessoas vivas.
 
@@ -45,7 +45,7 @@ HTML, CSS e JavaScript em um único arquivo autocontido. Gráficos SVG, leitura 
 
 ## Desenvolvimento e colaboração
 
-Para testar mudanças, abra `index.html` localmente em um navegador. Confira a importação GEDCOM, a navegação pelos seis módulos, os relatórios e os temas antes de publicar. Sugestões e relatos de erros podem ser registrados nas [Issues](https://github.com/jsinatro/nta/issues), sem incluir dados pessoais de terceiros.
+Para testar mudanças, abra `index.html` localmente em um navegador. Confira a importação GEDCOM, a seleção dos três exemplos, a navegação pelos seis módulos, os relatórios e os temas antes de publicar. Sugestões e relatos de erros podem ser registrados nas [Issues](https://github.com/jsinatro/nta/issues), sem incluir dados pessoais de terceiros.
 
 Projeto vinculado à pesquisa genealógica e à preservação da memória familiar de Barbalha e do Cariri cearense.
 
