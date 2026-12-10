@@ -13,3 +13,9 @@ Portal da pesquisa de João Sinatro, centrada no Capitão Reinaldo Alves de Sous
 Fotografias, manuscrito, livro e narrativas editoriais são referenciados do portal de origem, sem publicar novos registros privados nem duplicar material fotográfico não elegível. O motor usa os IDs documentados da base pública; os retratos incorporados estão associados a registros presentes nessa base. O portal oficial anterior permanece intacto.
 
 Para atualizar o catálogo, substituir apenas a cópia pública previamente filtrada, mantendo os identificadores e vínculos consistentes. A cronologia, famílias e descendência são regeneradas no navegador.
+
+## Experiência familiar
+
+A página inicial permite buscar parentes falecidos, consultar os ramos dos filhos de Reinaldo, encontrar o caminho de filiação documentado até ele e guardar fichas para consulta posterior. Os guardados ficam exclusivamente no armazenamento local do navegador e podem ser removidos. Não há cadastro nem coleta de dados pessoais. A contagem de descendentes é deduplicada e limitada ao recorte público. Os ramos individuais podem se sobrepor.
+
+O explorador usa a mesma identidade editorial de papel, oliva e bronze que a página inicial, com cores distintas por sexo nos cartões da árvore e contraste escuro preservado no leque. Compartilhamento usa apenas o endereço público da ficha, nunca a lista local de guardados.
