@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14171c"><meta name="description" content="Endogamia Barbalhense — exploração independente de um acervo genealógico"><title>Endogamia Barbalhense | Arquivo Genealógico</title>
+<style>
+:root{color-scheme:dark;--ink:#eceef2;--muted:#a1a8b5;--cream:#101216;--border:#343943;--gold:#d5a777;--panel:#191c22;--surface:#20242c;--accent:#e2af81;--line:#697485;--male:#8cb8ed;--female:#d7a1d2;--neutral:#b4bac3}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.65 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+.top{background:#14171c;display:flex;align-items:center;gap:30px;padding:13px clamp(20px,4vw,64px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}.logo{text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}.seal{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:700 15px system-ui;letter-spacing:-.08em;border-radius:8px}.logo b{font-size:12px;letter-spacing:.14em;display:block}.logo small{font-size:11px;display:block;color:var(--muted)}nav{display:flex;gap:25px;margin-left:auto}nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}nav a:hover{color:var(--accent)}.status{font-size:11px;color:var(--muted);border-left:1px solid var(--border);padding-left:17px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 88% 20%,#2b2c37 0,transparent 55%),linear-gradient(115deg,#17191f,#1e2129);border-bottom:1px solid var(--border);padding:40px clamp(24px,6vw,92px) 30px}.hero::after{content:"";position:absolute;pointer-events:none;right:0;top:0;width:42%;height:100%;opacity:.18;background-image:linear-gradient(#72809733 1px,transparent 1px),linear-gradient(90deg,#72809733 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(90deg,transparent,#000)}.hero>*{position:relative;z-index:1}.tag{color:var(--accent);font-size:10px;font-weight:750;letter-spacing:.18em}.hero h1{font:650 clamp(36px,5vw,66px)/1.08 system-ui,sans-serif;letter-spacing:-.055em;margin:15px 0}.hero h1 em{color:var(--accent);font-style:normal;font-weight:450}.hero p{max-width:660px;color:var(--muted);font-size:15px}.action{display:inline-flex;align-items:center;gap:36px;background:var(--accent);color:#201a17;padding:10px 15px;text-decoration:none;margin-top:10px;font-size:13px;font-weight:750;border-radius:6px}.action:hover{background:#f0c8a5}.stats{display:flex;gap:clamp(24px,5vw,70px);border-top:1px solid var(--border);margin-top:28px;padding-top:20px;flex-wrap:wrap}.stats b{display:block;font:650 27px/1.3 system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stats small{font-size:12px;color:var(--muted)}
+.app{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);min-height:630px;max-width:1800px;margin:auto}.browse{background:#15181e;border-right:1px solid var(--border);padding:28px 20px}.browse h2,.about h2{font:650 25px/1.2 system-ui;letter-spacing:-.045em;margin:13px 0}.browse p{font-size:13px;color:var(--muted)}label{font-size:10px;letter-spacing:.12em;font-weight:750;display:block;margin:20px 0 8px;color:var(--muted)}input{background:#101216;color:var(--ink);padding:12px;width:100%;border:1px solid var(--border);border-radius:6px;font-size:13px}input:focus{border-color:var(--accent)}.res-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);font-size:10px;font-weight:750;letter-spacing:.1em;margin-top:24px;padding-bottom:8px;color:var(--muted)}.results{max-height:68vh;overflow:auto;scrollbar-color:#535b69 #16191e}.person-result{width:100%;display:block;text-align:left;padding:12px 8px;background:transparent;border:0;border-bottom:1px solid #292e36;cursor:pointer;border-left:2px solid transparent}.person-result:hover,.person-result.selected{background:#252932;border-left-color:var(--accent)}.person-result b{display:block;font:600 13px/1.45 system-ui}.person-result small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.profile{min-width:0;padding:32px clamp(20px,3vw,48px);scroll-margin-top:75px}.empty{max-width:480px;margin:100px auto;text-align:center}.empty span{font:60px system-ui;color:var(--accent)}.empty h2{font:650 30px system-ui}.empty p{color:var(--muted)}.person-header{display:flex;align-items:center;gap:17px}.avatar{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:#25334b;border:1px solid #527396;color:var(--male);font:650 26px system-ui;flex-shrink:0}.avatar.f{background:#3d2b40;color:var(--female);border-color:#875b83}.person-header small{font-size:10px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}.person-header h2{font:650 clamp(26px,3.5vw,40px)/1.15 system-ui;letter-spacing:-.045em;margin:6px 0}.yearline{color:var(--muted);font-size:13px}.rule{border-top:1px solid var(--border);margin:23px 0}.subheading{font-size:10px;font-weight:750;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin:24px 0 12px}.bio{font:16px/1.8 system-ui;max-width:780px;color:#d4d8e0}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fact{border:1px solid var(--border);background:var(--panel);padding:12px 14px;border-radius:7px}.fact small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.fact strong{font-size:13px;overflow-wrap:anywhere}.kin{display:grid;grid-template-columns:1fr 1fr;gap:16px}.kin h4{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 9px}.kinbox{border-top:1px solid var(--border);padding-top:12px}.link-person{display:block;text-align:left;width:100%;padding:9px 10px;margin-bottom:5px;background:var(--panel);border:1px solid var(--border);border-radius:5px;color:var(--ink);cursor:pointer;font-size:13px}.link-person:hover{border-color:var(--accent);background:var(--surface)}.none{color:var(--muted);font-size:13px}.warn{border-left:2px solid var(--accent);background:#201e1c;padding:12px;font-size:12px;margin-top:24px;color:#c4b7a9}.about{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;padding:55px 6%;border-top:1px solid var(--border)}.about p{color:var(--muted);font-size:14px}footer{background:#14171c;border-top:1px solid var(--border);color:var(--muted);padding:22px 6%;display:flex;justify-content:space-between;gap:25px;font-size:10px;letter-spacing:.1em}
+.tree-section{margin:30px 0 10px;min-width:0;scroll-margin-top:82px}.tree-title{font:650 25px/1.2 system-ui;letter-spacing:-.04em;margin:0 0 6px}.tree-intro{font-size:12px;color:var(--muted);margin:0 0 14px}.tree-tools,.tree-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 9px}.tree-tabs{display:flex;gap:3px;padding:3px;border:1px solid var(--border);background:#181b21;border-radius:7px}.tree-tab,.tool-btn{border:1px solid transparent;border-radius:5px;padding:7px 11px;font-size:12px;font-weight:650;background:transparent;color:var(--muted);cursor:pointer}.tool-btn{border-color:var(--border);background:var(--panel);color:var(--ink);min-height:33px}.tool-btn:hover,.tree-tab:hover{border-color:var(--accent);color:var(--accent)}.tree-tab[aria-pressed=true]{background:var(--accent);color:#211a17}.tree-tools label{margin:0 0 0 auto;font-size:11px;letter-spacing:0}.tree-tools select{font:inherit;font-size:12px;background:var(--panel);color:var(--ink);border:1px solid var(--border);padding:7px;border-radius:5px}.zoom-value{min-width:45px;text-align:center;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.tree-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--muted);margin:7px 0 10px}.tree-legend span{display:inline-flex;align-items:center;gap:5px}.tree-dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--neutral)}.tree-dot.m{background:var(--male)}.tree-dot.f{background:var(--female)}
+.tree-viewport{overflow:auto;height:clamp(340px,62vh,680px);border:1px solid #3b414b;background:#111419;background-image:radial-gradient(#68748544 1px,transparent 1px);background-size:22px 22px;border-radius:8px;padding:24px;cursor:grab;overscroll-behavior:contain;scrollbar-color:#535b69 #15181d}.tree-viewport.dragging{cursor:grabbing;user-select:none}.tree-canvas{display:flex;align-items:center;width:max-content;min-width:100%;padding:8px 15px 8px 0;transform-origin:0 0}.tree-node{display:flex;align-items:center;flex-shrink:0;width:max-content;position:relative}.tree-nodebox{position:relative;display:flex;align-items:center;flex:none}.tree-card{display:flex;flex-direction:column;justify-content:center;flex:none;width:178px;min-height:76px;padding:10px 13px;background:#242932;border:1px solid #555f70;border-left:4px solid var(--neutral);color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:7px;overflow-wrap:anywhere;box-shadow:0 3px 12px #0004}.tree-card.m{background:#1d2b3c;border-color:#496584;border-left-color:var(--male)}.tree-card.f{background:#36263a;border-color:#795879;border-left-color:var(--female)}.tree-card:hover{filter:brightness(1.15);outline:1px solid var(--accent)}.tree-card.root{outline:2px solid var(--accent);outline-offset:3px;cursor:default;opacity:1}.tree-card strong{font:650 13px/1.3 system-ui}.tree-card small{font-size:11px;color:#c3c8d2;margin-top:4px}.tree-toggle{position:absolute;right:-12px;z-index:2;width:25px;height:25px;display:grid;place-items:center;border:1px solid #727b89;border-radius:50%;background:#242a34;color:var(--ink);cursor:pointer;font:750 16px/1 system-ui;padding:0}.tree-toggle:hover{border-color:var(--accent);color:var(--accent)}.tree-children{display:flex;flex-direction:column;position:relative;padding-left:24px;align-self:stretch;justify-content:center}.tree-children::before{content:"";position:absolute;left:0;top:50%;width:24px;border-top:1px solid var(--line)}.tree-branch{position:relative;display:flex;align-items:center;padding:5px 0 5px 24px}.tree-branch::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--line)}.tree-branch:first-child::before{top:50%}.tree-branch:last-child::before{bottom:50%}.tree-branch:only-child::before{display:none}.tree-branch::after{content:"";position:absolute;left:0;top:50%;width:24px;border-top:1px solid var(--line)}.tree-foot{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6}.tree-message{font-size:13px;color:var(--muted);max-width:400px;padding:15px}
+.tree-section.expanded{position:fixed;inset:0;z-index:100;margin:0;padding:20px clamp(12px,3vw,35px);background:var(--cream);display:flex;flex-direction:column;overflow:auto}.tree-section.expanded .tree-viewport{flex:1;min-height:180px;height:auto}.tree-section.expanded .tree-intro{margin-bottom:8px}body.tree-full{overflow:hidden}.tree-section.expanded .tree-tools label{margin-left:0}
+@media(max-width:850px){nav,.status{display:none}.app,.about{grid-template-columns:1fr}.browse{padding:22px;border-bottom:1px solid var(--border)}.profile{padding:25px 20px}.results{max-height:230px}.about{gap:5px}.hero{padding:34px 22px 24px}.tree-viewport{height:55vh}.tree-tools label{margin-left:0}}@media(max-width:520px){.facts,.kin{grid-template-columns:1fr}.person-header h2{font-size:28px}.hero h1{font-size:38px}.stats{gap:19px}.stats b{font-size:23px}.tree-viewport{padding:14px;min-height:280px}.tree-tools,.tree-controls{gap:5px}.tool-btn,.tree-tab{padding:7px 8px}.tree-card{width:150px;min-height:70px;padding:8px}.tree-card strong{font-size:12px}footer{display:block}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.profile-tree-jump{margin-top:9px;color:var(--accent)}
+
+/* Leque cartográfico — SVG vetorial sem dependências externas */
+.fan-only{display:none}.fan-mode .fan-only{display:flex}.fan-mode .tree-legend{display:none}.fan-mode [data-action="unfold"]{display:none}
+.fan-settings{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;min-width:0}.fan-settings label{margin:0;font-size:10px;letter-spacing:.07em}.fan-settings select,.fan-settings input{width:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);padding:7px 9px;border-radius:5px;font-size:12px}.fan-settings input{flex:1;min-width:130px;max-width:300px}.fan-status{font-size:11px;color:var(--muted)}
+.tree-workspace{min-width:0;min-height:0}.fan-mode .tree-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,245px);gap:10px}.fan-mode .tree-canvas{min-width:0;padding:0;display:block;width:max-content}.fan-mode .tree-viewport{padding:10px;background:#111419;height:clamp(420px,68vh,750px)}
+.fan-panel{display:none;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:15px;overflow:auto}.fan-mode .fan-panel{display:block}.fan-panel .tag{letter-spacing:.12em}.fan-panel h4{font-size:17px;line-height:1.28;letter-spacing:-.03em;margin:9px 0 5px;overflow-wrap:anywhere}.fan-panel p{font-size:12px;color:var(--muted);margin:6px 0 10px}.fan-panel .tool-btn{width:100%;text-align:left;margin:4px 0}.fan-panel .fan-path{font-size:11px;border-left:2px solid var(--accent);padding-left:9px;line-height:1.5;overflow-wrap:anywhere}.fan-panel .fan-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}.fan-metric{padding:8px;background:#13161b;border:1px solid #303640;border-radius:5px}.fan-metric strong{display:block;font-size:18px;line-height:1.25;color:var(--ink)}.fan-metric small{font-size:10px;color:var(--muted)}.fan-repeat{color:#e7bc81!important}.fan-coverage{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:5px;margin-top:8px}.fan-cover-row{display:grid;grid-template-columns:23px 1fr 48px;gap:6px;align-items:center}.fan-cover-bar{height:5px;border-radius:3px;background:#353a44;overflow:hidden}.fan-cover-bar i{display:block;height:100%;background:var(--accent)}.fan-cover-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}.fan-legend{font-size:10px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px}.fan-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.fan-svg{display:block;overflow:visible;font-family:system-ui,sans-serif;user-select:none}.fan-svg [data-fan-slot]{cursor:pointer;outline:none}.fan-svg [data-fan-slot] .fan-cell{transition:fill-opacity .12s,stroke .12s;stroke:#101419;stroke-width:1.7;vector-effect:non-scaling-stroke}.fan-svg [data-fan-slot]:hover .fan-cell,.fan-svg [data-fan-slot]:focus-visible .fan-cell,.fan-svg .fan-active .fan-cell{stroke:#ffddb6;stroke-width:3;fill-opacity:1}.fan-svg .fan-trail .fan-cell{stroke:#e2af81;stroke-width:2.3}.fan-svg .fan-matching .fan-cell{stroke:#f4dc94;stroke-width:2.2}.fan-svg .fan-muted{opacity:.22}.fan-svg text{pointer-events:none}.fan-svg .fan-name{fill:#f5f5f6;font-weight:650}.fan-svg .fan-date{fill:#c2c9d4}.fan-svg .fan-sosa{fill:#d6bd96}.fan-svg .fan-empty{fill:#191d24;stroke:#303640;stroke-width:1;vector-effect:non-scaling-stroke}.fan-svg .fan-ring{fill:none;stroke:#4b5260;stroke-width:.8;vector-effect:non-scaling-stroke}.fan-svg .fan-repeat-dot{fill:#f0c78f;stroke:#101419;stroke-width:1}
+.tree-section.expanded .tree-workspace{flex:1;min-height:160px;display:flex;flex-direction:column}.tree-section.expanded .tree-viewport{height:auto;flex:1}.tree-section.expanded.fan-mode .tree-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,265px)}.tree-section.expanded.fan-mode .tree-viewport{height:100%;min-height:0}.tree-section.expanded.fan-mode .fan-panel{height:100%}
+@media(max-width:760px){.fan-mode .tree-workspace,.tree-section.expanded.fan-mode .tree-workspace{display:flex;flex-direction:column}.fan-mode .tree-viewport{height:55vh;min-height:300px}.fan-mode .fan-panel{max-height:300px}.tree-section.expanded.fan-mode .tree-viewport{height:auto;min-height:280px;flex:1}.tree-section.expanded.fan-mode .fan-panel{height:auto;max-height:220px}.tree-section.expanded.fan-mode{overflow:auto}.fan-settings input{max-width:none}}
+@media(prefers-reduced-motion:reduce){.fan-svg [data-fan-slot] .fan-cell{transition:none}}
+.tree-section:not(.fan-mode) .fan-only{display:none}.profile-fan-jump{color:var(--accent);margin-top:9px}.fan-svg [data-fan-slot]:focus-visible .fan-cell{stroke:#fff0d7;stroke-width:4}
+.fan-mode .tree-canvas{margin-inline:auto}.fan-repeat-list{font-size:11px;margin-top:13px}.fan-repeat-item{border-top:1px solid var(--border);padding:8px 0}.fan-repeat-item b{display:block;color:var(--ink);font-size:12px}.fan-repeat-item button{display:inline-block!important;width:auto!important;padding:4px 7px;min-height:27px;margin:3px 4px 0 0!important;color:var(--accent)}.fan-settings [aria-pressed=true]{background:#59452f;color:#ffdfb3;border-color:var(--accent)}
+
+/* Câmara 2D: navegação cartográfica independente de barras de rolagem */
+.tree-viewport,.fan-mode .tree-viewport{position:relative;overflow:hidden;overflow:clip;touch-action:none;overscroll-behavior:contain;padding:0;isolation:isolate;cursor:grab;background-color:#111419;background-image:radial-gradient(#68748540 1px,transparent 1px);background-size:22px 22px}
+.tree-viewport .tree-canvas,.fan-mode .tree-viewport .tree-canvas{position:absolute;left:0;top:0;width:max-content;min-width:0;margin:0!important;transform-origin:0 0;will-change:transform}
+.tree-viewport.dragging,.tree-viewport.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.tree-viewport:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tree-viewport .tree-card,.tree-viewport .tree-card *,.tree-viewport svg{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.map-instructions{border:1px solid var(--border);border-radius:6px;font-size:11px;line-height:1.5;color:var(--muted);padding:6px 9px;margin:0 0 10px;background:#151a20;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.map-instructions b{color:var(--accent)}.map-full-help{display:none}.tree-section.expanded .map-full-help{display:inline}.tree-section.expanded .map-inline-help{display:none}
+@media(max-width:620px){.map-instructions{font-size:10px;padding:5px 7px}.map-instructions .map-desktop{display:none}}
+.nta-home{color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}.nta-home:hover{border-color:var(--accent)}@media(max-width:850px){.nta-home{margin-left:auto}.top{gap:10px}}
+
+.profile-eb-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.profile-eb-links a{text-decoration:none}.avatar{position:relative;overflow:hidden}.avatar img{position:absolute;inset:0}
+</style></head>
+<body><header class="top"><a class="logo" href="./"><span class="seal">E·B</span><span><b>ENDOGAMIA BARBALHENSE</b><small>Arquivo genealógico barbalhense</small></span></a><nav><a href="./">Início do portal</a><a href="#pesquisa">Explorar pessoas</a><a href="./#familias">Famílias</a><a href="./#memoria">Memória</a></nav><a class="nta-home" href="../" aria-label="Voltar ao catálogo NTA">← NTA</a><span class="status" id="status">Preparando acervo…</span></header>
+<main><section class="hero" id="inicio"><div class="tag">ARQUIVO DE FAMÍLIA · CATÁLOGO DIGITAL</div><h1>Explore nossas raízes.<br><em>Uma família, muitas histórias.</em></h1><p>Explore os antepassados, descendentes e conexões do Capitão Reinaldo Alves de Sousa e das famílias do Cariri.</p><a class="action" href="#pesquisa">Explorar o acervo <span>↗</span></a><div class="stats"><div><b id="total">—</b><small>pessoas no catálogo histórico</small></div><div><b id="families">—</b><small>pares familiares identificados</small></div><div><b>GEDCOM</b><small>origem do acervo</small></div></div></section>
+<section class="app" id="pesquisa"><aside class="browse"><div class="tag">01 / EXPLORAÇÃO</div><h2>Encontre uma história</h2><p>Pesquise por nome ou local registrado.</p><label for="search">NOME OU LOCAL</label><input id="search" type="search" placeholder="Ex.: Reinaldo Alves de Sousa" autocomplete="off"><div class="res-head"><span>RESULTADOS</span><span id="count">—</span></div><div class="results" id="results"><p>Carregando catálogo…</p></div></aside><article class="profile" id="profile"><div class="empty"><span>✳</span><h2>As pessoas dão forma à memória.</h2><p>Escolha um registro para explorar sua trajetória e relações genealógicas.</p></div></article></section>
+<section class="about" id="metodo"><div><div class="tag">02 / MÉTODO</div><h2>Pesquisa antes de narrativa.</h2></div><div><p>O Endogamia Barbalhense apresenta dados extraídos de uma coleção GEDCOM. As biografias são resumos determinísticos dos campos disponíveis e não substituem documentos ou transcrições.</p><p>O catálogo histórico do Endogamia Barbalhense é independente e contém apenas registros com óbito informado ou nascimento anterior a 1916, sem indicação de pessoa viva. Os vínculos foram limitados aos registros elegíveis; os demais permanecem fora desta publicação. Datas e relações ainda devem ser conferidas nas fontes.</p><p>Após a primeira abertura com conexão, esta página e o catálogo podem ser consultados sem internet, desde que o navegador mantenha seu cache.</p></div></section></main><footer><span>ENDOGAMIA BARBALHENSE · PESQUISA DE JOÃO SINATRO</span><span>Pesquisa genealógica · leitura sem internet após instalação</span></footer>
+<script>
+const $=s=>document.querySelector(s),P=$('#profile'),R=$('#results'),S=$('#search');let people={},visiblePeople=[],selected='';
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const privatePerson=p=>!p||p.isLiving===true||p.name==='Pessoa protegida'||(p.isLiving!==false&&!p.deathYear&&(!p.birthYear||Number(p.birthYear)>=new Date().getFullYear()-110));
+const isPublic=p=>p&&!privatePerson(p);
+function showResults(){const q=norm(S.value.trim());const found=(q?visiblePeople.filter(p=>norm([p.name,p.place,p.birthPlace,p.deathPlace].join(' ')).includes(q)):visiblePeople).slice(0,80);$('#count').textContent=q?found.length+(found.length===80?'+':''):'80 primeiras';R.replaceChildren();if(!found.length){R.innerHTML='<p>Nenhum resultado encontrado.</p>';return}for(const p of found){const b=document.createElement('button');b.className='person-result'+(selected===p.id?' selected':'');b.innerHTML='<b>'+esc(p.name)+'</b><small>'+esc((p.birthYear||'?')+' — '+(p.deathYear||'?'))+' · '+esc(p.birthPlace||p.place||'Local não informado')+'</small>';b.onclick=()=>showPerson(p.id);R.appendChild(b)}}
+function chips(ids){const known=[...new Set((ids||[]).map(String))].filter(id=>people[id]);return known.length?known.slice(0,50).map(id=>'<button class="link-person" data-id="'+esc(id)+'" '+(isPublic(people[id])?'':'disabled')+'>'+esc(isPublic(people[id])?people[id].name:'Pessoa protegida')+'</button>').join(''):'<span class="none">Não informado</span>'}
+const fact=(title,value)=>'<div class="fact"><small>'+esc(title)+'</small><strong>'+esc(value||'Não informado')+'</strong></div>';
+
+const fanDeepLink=new URLSearchParams(location.search).get('view')==='fan';
+let treeMode=fanDeepLink?'fan':'ancestors',treeDepth=3,fanDepth=6,fanColor='branch',fanSelected=1,fanData=null,fanQuery='',fanOnlyRepeats=false,treeZoom=1,mapX=0,mapY=0,treeFull=fanDeepLink,treeCollapsed=new Set(),treeHistory=[],treeBack=false;
+const treeLimit=240;
+// Não expandir na árvore pessoas sem evidência temporal suficiente, mesmo que
+// o catálogo antigo as tenha marcado incorretamente como não vivas.
+function treePublic(p){
+  if(!isPublic(p))return false;
+  const death=Number(p.deathYear),birth=Number(p.birthYear),year=new Date().getFullYear();
+  return (death>0&&death<=year)|| (birth>0&&birth<year-110);
+}
+function treeRelatives(p,mode){
+  const ids=mode==='ancestors'?[p.fatherId,p.motherId]:Array.isArray(p.childrenIds)?p.childrenIds:[];
+  return [...new Set(ids.filter(x=>x!==null&&x!==undefined&&x!=='').map(String))].filter(id=>treePublic(people[id]));
+}
+function buildTree(id,mode,depth){
+  const state={count:0,truncated:false,cycles:0};
+  function walk(key,level,path,branchKey){
+    const p=people[key];
+    if(!treePublic(p))return null;
+    if(path.has(key)){state.cycles++;return null;}
+    if(state.count>=treeLimit){state.truncated=true;return null;}
+    state.count++;
+    const relatives=level<depth?treeRelatives(p,mode):[];
+    const node={person:p,level,branchKey,hasBranches:relatives.length>0,children:[]};
+    if(level<depth&&!treeCollapsed.has(branchKey)){
+      const next=new Set(path);next.add(key);
+      for(const rid of relatives){
+        const branch=walk(rid,level+1,next,branchKey+'/'+encodeURIComponent(rid));
+        if(branch)node.children.push(branch);
+        if(state.truncated)break;
+      }
+    }
+    return node;
+  }
+  return {root:walk(String(id),0,new Set(),encodeURIComponent(id)),...state};
+}
+
+
+function buildFan(id,depth,source=people){
+  const slots=new Map(),counts=new Map(),coverage=Array(depth+1).fill(0);
+  let cycles=0;
+  function walk(key,sosa,level,path){
+    if(key===null||key===undefined||key==='')return;
+    key=String(key);const person=source[key];if(!treePublic(person))return;
+    if(path.has(key)){cycles++;return;}
+    slots.set(sosa,{person,sosa,level});counts.set(key,(counts.get(key)||0)+1);coverage[level]++;
+    if(level===depth)return;
+    const next=new Set(path);next.add(key);
+    // Sosa-Stradonitz: nunca compactar o lado paterno/materno quando falta um dos pais.
+    walk(person.fatherId,sosa*2,level+1,next);walk(person.motherId,sosa*2+1,level+1,next);
+  }
+  walk(id,1,0,new Set());
+  return {slots,counts,coverage,cycles,depth,total:slots.size-(slots.has(1)?1:0),possible:Math.pow(2,depth+1)-2,unique:counts.size-(slots.has(1)?1:0)};
+}
+const fanPalette={branch:['#294d6d','#315a7b','#396486','#325978','#294c69','#29475f','#243e55','#263b50'],maternal:['#654166','#754d77','#825781','#734b77','#66426d','#5b3e62','#513653','#49314c'],generation:['#356185','#4a7b81','#596689','#70618c','#906c84','#95694f','#946f55','#79715b']};
+function fanFill(cell,sosa){
+  if(!cell)return '#191d24';if(sosa===1)return '#33323a';
+  const level=cell.level;
+  if(fanColor==='sex')return cell.person.sex==='M'?'#2f5678':cell.person.sex==='F'?'#70466f':'#505563';
+  if(fanColor==='generation')return fanPalette.generation[level-1];
+  return (sosa<Math.pow(2,level)*1.5?fanPalette.branch:fanPalette.maternal)[level-1];
+}
+function fanShort(name,len){const a=Array.from(String(name||''));return a.length<=len?a.join(''):a.slice(0,Math.max(1,len-1)).join('')+'…';}
+function fanSvg(data){
+  const hub=108,step=102,R=hub+data.depth*step,cx=R+38,cy=R+42,w=2*cx,h=cy+R*Math.SQRT1_2+54;
+  const point=(r,a)=>{const q=a*Math.PI/180;return [cx+r*Math.sin(q),cy-r*Math.cos(q)];};
+  const pt=(r,a)=>point(r,a).map(n=>n.toFixed(2)).join(' ');
+  const d=(ri,ro,a,b)=>'M '+pt(ro,a)+' A '+ro+' '+ro+' 0 0 1 '+pt(ro,b)+' L '+pt(ri,b)+' A '+ri+' '+ri+' 0 0 0 '+pt(ri,a)+' Z';
+  const label=(x,y,t,cls,size,dy=0)=>'<text x="'+x+'" y="'+(y+dy)+'" text-anchor="middle" dominant-baseline="middle" class="'+cls+'" font-size="'+size+'">'+esc(t)+'</text>';
+  const attr=cell=>' data-fan-slot="'+cell.sosa+'" tabindex="0" role="button" aria-label="'+esc('Sosa '+cell.sosa+', '+cell.person.name+', '+(cell.person.birthYear||'?')+' — '+(cell.person.deathYear||'?'))+'"';
+  let html='<svg class="fan-svg" xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+w+' '+Math.ceil(h)+'" role="group" aria-label="Leque de ascendência com '+data.depth+' gerações"><title>Endogamia Barbalhense · leque de ascendência</title><rect width="100%" height="100%" rx="8" fill="#111419"/>';
+  // Subtle circular guide, empty slots retained even when parents are unknown.
+  for(let g=1;g<=data.depth;g++){
+    const num=2**g,ri=hub+(g-1)*step,ro=ri+step,span=270/num;
+    for(let i=0;i<num;i++){
+      const sosa=num+i,cell=data.slots.get(sosa),a=-135+i*span,b=a+span,mid=(a+b)/2,area=d(ri,ro,a,b);
+      if(!cell){html+='<path class="fan-empty" d="'+area+'" aria-hidden="true"/>';continue;}
+      const p=cell.person,xy=point((ro+ri)/2,mid),arc=((ro+ri)/2)*span*Math.PI/180;
+      const radial=arc<95;let rotate=radial?mid-90:mid;
+      while(rotate>90)rotate-=180;while(rotate<-90)rotate+=180;
+      const font=radial?(arc<23?9.5:13):18,maxChars=radial?Math.floor(85/(font*.55)):Math.min(35,Math.floor(Math.min(arc-16,240)/(font*.57)));
+      const dates=(p.birthYear||'?')+' — '+(p.deathYear||'?'),repeat=data.counts.get(String(p.id))>1;
+      const title='Sosa '+sosa+' · '+p.name+' · '+dates+(repeat?' · ancestral repetido':'');
+      html+='<g'+attr(cell)+'><title>'+esc(title)+'</title><path class="fan-cell" d="'+area+'" fill="'+fanFill(cell,sosa)+'"/>';
+      html+='<g transform="translate('+xy.map(n=>n.toFixed(2)).join(' ')+') rotate('+rotate.toFixed(2)+')">';
+      if(radial&&arc<28){html+=label(0,0,fanShort(p.name,maxChars),'fan-name',font);}
+      else{html+=label(0,0,fanShort(p.name,maxChars),'fan-name',font,-9)+label(0,0,dates,'fan-date',radial?10:13,10);}
+      if(!radial&&arc>86)html+=label(0,0,'#'+sosa,'fan-sosa',10,24);
+      html+='</g>';
+      if(repeat){const q=point(ro-7,mid);html+='<circle class="fan-repeat-dot" cx="'+q[0]+'" cy="'+q[1]+'" r="'+Math.min(4,arc/6)+'"/>';}
+      html+='</g>';
+    }
+    const gpos=point(ro-8,-135);html+='<text x="'+(gpos[0]-3)+'" y="'+(gpos[1]+14)+'" font-size="10" fill="#a3aab6" text-anchor="end">G'+g+'</text>';
+  }
+  const root=data.slots.get(1);
+  if(root){
+    const p=root.person;const nameWords=String(p.name).split(/\s+/);const lines=[];let line='';
+    for(const word of nameWords){if(line&&(line+' '+word).length>20){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
+    html+='<g'+attr(root)+'><title>'+esc(p.name)+'</title><circle class="fan-cell" cx="'+cx+'" cy="'+cy+'" r="'+(hub-5)+'" fill="#33323a"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(hub-13)+'" stroke="#b58c6b" fill="none" opacity=".7"/>'+label(cx,cy,'PESSOA CENTRAL','fan-sosa',10,-51);
+    const visible=lines.slice(0,3);visible.forEach((line,i)=>{html+=label(cx,cy,fanShort(line,23),'fan-name',18,-23+i*20);});
+    html+=label(cx,cy,(p.birthYear||'?')+' — '+(p.deathYear||'?'),'fan-date',14,44)+ '</g>';
+  }
+  const left=point(R*.58,-135),right=point(R*.58,135);
+  html+='<text x="'+cx+'" y="'+(cy+hub+18)+'" text-anchor="middle" font-size="11" fill="#a9aeb8" letter-spacing="2">ENDOGAMIA BARBALHENSE · SOSA-STRADONITZ</text>';
+  html+='<text x="'+left[0]+'" y="'+(left[1]+24)+'" text-anchor="middle" fill="#a6c7ea" font-size="12" font-weight="700" letter-spacing="1.6">RAMO PATERNO</text><text x="'+right[0]+'" y="'+(right[1]+24)+'" text-anchor="middle" fill="#e1b0db" font-size="12" font-weight="700" letter-spacing="1.6">RAMO MATERNO</text>';
+  return html+'</svg>';
+}
+function fanTrail(sosa){
+  const ids=[];while(sosa>=1){ids.unshift(sosa);sosa=Math.floor(sosa/2);}return ids;
+}
+function fanRelation(sosa){if(sosa===1)return 'Pessoa central';const path=fanTrail(sosa).slice(1).map(n=>n%2?'mãe':'pai');return path.join(' → ');}
+function fanLegend(section){
+  const legend=section.querySelector('.fan-legend');
+  const colors=fanColor==='sex'?[['#2f5678','Masculino'],['#70466f','Feminino'],['#505563','Não informado']]:fanColor==='generation'?fanPalette.generation.slice(0,fanDepth).map((c,i)=>[c,'G'+(i+1)]):[['#396486','Ramo paterno'],['#825781','Ramo materno']];
+  legend.innerHTML=colors.concat([['#303640','Sem registro público'],['#f0c78f','Ancestral repetido']]).map(([c,n])=>'<span><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
+}
+function updateFanPanel(section){
+  const data=fanData,panel=section.querySelector('.fan-panel');if(!data)return;
+  const cell=data.slots.get(fanSelected)||data.slots.get(1);
+  if(!cell){panel.textContent='Sem registros elegíveis';return;}
+  const p=cell.person,occ=data.counts.get(String(p.id))||1,missing=data.possible-data.total,percent=data.possible?100*data.total/data.possible:0;
+  const repeated=data.total-data.unique;
+  const groups=[...data.counts].filter(([id,n])=>n>1).sort((a,b)=>b[1]-a[1]);
+  const repeatList=groups.length?'<div class="rule"></div><div class="tag">ANCESTRAIS REPETIDOS</div><div class="fan-repeat-list">'+groups.map(([id,n])=>{const cells=[...data.slots.values()].filter(c=>String(c.person.id)===id);return '<div class="fan-repeat-item"><b>'+esc(cells[0].person.name)+' · '+n+'×</b>'+cells.map(c=>'<button class="tool-btn" data-fan-jump="'+c.sosa+'" aria-label="'+esc('Localizar '+c.person.name+', Sosa '+c.sosa)+'">#'+c.sosa+'</button>').join('')+'</div>';}).join('')+'</div>':'';
+  panel.innerHTML='<div class="tag">NAVEGADOR · Nº '+cell.sosa+'</div><h4>'+esc(p.name)+'</h4><p>'+esc((p.birthYear||'?')+' — '+(p.deathYear||'?'))+(p.birthPlace||p.place?' · '+esc(p.birthPlace||p.place):'')+'</p><p class="fan-path"><strong>'+esc(cell.level?'Geração '+cell.level:'Pessoa central')+'</strong><br>'+esc(cell.level?fanRelation(cell.sosa):'Origem do leque')+'</p>'+(occ>1?'<p class="fan-repeat">◆ Este ancestral aparece '+occ+' vezes no leque.</p>':'')+'<button class="tool-btn" data-fan-action="focus" '+(cell.sosa===1?'disabled':'')+'>◎ Tornar pessoa central</button><button class="tool-btn" data-fan-action="profile">↗ Abrir ficha genealógica</button><div class="rule"></div><div class="tag">COBERTURA DO LEQUE</div><div class="fan-metrics"><div class="fan-metric"><strong>'+data.total+'</strong><small>Posições preenchidas</small></div><div class="fan-metric"><strong>'+data.unique+'</strong><small>Ancestrais únicos</small></div><div class="fan-metric"><strong>'+repeated+'</strong><small>Repetições</small></div><div class="fan-metric"><strong>'+percent.toFixed(1).replace('.',',')+'%</strong><small>Cobertura</small></div></div><div class="fan-coverage">'+data.coverage.slice(1).map((n,i)=>{const possible=2**(i+1);return '<div class="fan-cover-row"><span>G'+(i+1)+'</span><span class="fan-cover-bar"><i style="width:'+(n/possible*100)+'%"></i></span><span>'+n+'/'+possible+'</span></div>';}).join('')+'</div><p>'+missing+' posições sem registro público elegível. Repetição é uma ocorrência adicional da mesma pessoa, não uma prova isolada de parentesco entre cônjuges.</p>'+repeatList;
+  panel.querySelectorAll('[data-fan-jump]').forEach(b=>b.onclick=()=>{fanSelected=Number(b.dataset.fanJump);highlightFan(section);const v=section.querySelector('.tree-viewport'),g=section.querySelector('[data-fan-slot="'+fanSelected+'"]');if(g){focusTreeElement(section,g);g.focus({preventScroll:true});}updateFanPanel(section);});
+  panel.querySelector('[data-fan-action="focus"]').onclick=()=>{showPerson(p.id);if(!treeFull)P.querySelector('#genealogical-tree')?.scrollIntoView({block:'start'});};
+  panel.querySelector('[data-fan-action="profile"]').onclick=()=>{if(treeFull)setTreeFull(section,false);showPerson(p.id);};
+}
+function highlightFan(section){
+  if(!fanData)return;
+  const active=fanData.slots.get(fanSelected),trail=new Set(fanTrail(fanSelected));const query=norm(fanQuery.trim());let matches=0;
+  section.querySelectorAll('[data-fan-slot]').forEach(g=>{
+    const n=Number(g.dataset.fanSlot),cell=fanData.slots.get(n),hit=!!query&&norm([cell.person.name,cell.person.birthPlace,cell.person.birthYear,cell.sosa].join(' ')).includes(query);
+    const same=active&&String(cell.person.id)===String(active.person.id),repeated=fanData.counts.get(String(cell.person.id))>1;
+    if(hit)matches++;
+    g.classList.toggle('fan-active',n===fanSelected);g.classList.toggle('fan-trail',trail.has(n)&&n!==fanSelected);g.classList.toggle('fan-matching',!!(hit||(same&&n!==fanSelected)||(fanOnlyRepeats&&repeated)));g.classList.toggle('fan-muted',((!!query&&!hit)||(fanOnlyRepeats&&!repeated))&&n!==fanSelected&&!trail.has(n));g.setAttribute('aria-pressed',String(n===fanSelected));
+  });
+  section.querySelector('.fan-status').textContent=query?matches+' posições encontradas':fanOnlyRepeats?'Destacando ancestrais repetidos':'';
+  section.querySelector('[data-action="repeats"]').setAttribute('aria-pressed',String(fanOnlyRepeats));
+}
+function renderFan(section,reset){
+  fanData=buildFan(selected,fanDepth);
+  if(!fanData.slots.has(fanSelected))fanSelected=1;
+  const canvas=section.querySelector('.tree-canvas');
+  canvas.innerHTML=fanData.slots.size?fanSvg(fanData):'<p class="tree-message">Leque indisponível para este registro.</p>';
+  applyCamera(section);
+  section.querySelector('[data-action="back"]').disabled=!treeHistory.length;
+  section.querySelector('.tree-intro').textContent='Selecione um setor para ver o ancestral, seu número Sosa e a linhagem. Navegue com arraste, zoom e gestos de pinça.';
+  section.querySelector('#fan-color').value=fanColor;section.querySelector('#fan-search').value=fanQuery;
+  section.querySelector('.tree-foot').textContent=fanData.total+' posições ancestrais preenchidas de '+fanData.possible+' possíveis · '+fanData.unique+' pessoas distintas'+(fanData.cycles?' · '+fanData.cycles+' ciclos omitidos':'')+'. Dados protegidos não são exibidos. Os setores vazios não distinguem registros privados dos ausentes.';
+  fanLegend(section);updateFanPanel(section);highlightFan(section);
+  function select(n,focus=false){fanSelected=n;highlightFan(section);updateFanPanel(section);if(focus)canvas.querySelector('[data-fan-slot="'+n+'"]')?.focus();}
+  canvas.querySelectorAll('[data-fan-slot]').forEach(g=>{
+    const n=Number(g.dataset.fanSlot);
+    g.onclick=()=>select(n);
+    
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n);}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const keys=[...fanData.slots.keys()].sort((a,b)=>a-b);let next=e.key==='ArrowUp'?Math.floor(n/2):e.key==='ArrowDown'?n*2:keys[keys.indexOf(n)+(e.key==='ArrowLeft'?-1:1)];if(fanData.slots.has(next))select(next,true);}};
+  });
+  if(reset)fitTree(section);
+}
+function exportFan(section){
+  const svg=section.querySelector('.fan-svg');if(!svg)return;
+  const copy=svg.cloneNode(true);copy.querySelectorAll('[tabindex]').forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role');g.removeAttribute('aria-pressed');g.classList.remove('fan-muted','fan-active','fan-trail','fan-matching');});
+  const style=document.createElementNS('http://www.w3.org/2000/svg','style');
+  style.textContent='text{font-family:system-ui,sans-serif}.fan-cell{stroke:#101419;stroke-width:1.7}.fan-empty{fill:#191d24;stroke:#303640;stroke-width:1}.fan-name{fill:#f5f5f6;font-weight:650}.fan-date{fill:#c2c9d4}.fan-sosa{fill:#d6bd96}.fan-repeat-dot{fill:#f0c78f;stroke:#101419;stroke-width:1}';
+  copy.insertBefore(style,copy.firstChild);
+  const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='endogamia-leque-'+String(selected).replace(/[^a-z0-9_-]/gi,'_')+'-'+fanDepth+'-geracoes.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+function treeNodeHtml(n){
+  const p=n.person,sex=p.sex==='M'?'m':p.sex==='F'?'f':'u',closed=treeCollapsed.has(n.branchKey);
+  const attrs=n.level===0?' aria-current="true" disabled':' data-tree-id="'+esc(p.id)+'"';
+  const dates=(p.birthYear||'?')+' — '+(p.deathYear||'?');
+  const toggle=(n.children.length||(closed&&n.hasBranches))?'<button class="tree-toggle" type="button" data-branch="'+esc(n.branchKey)+'" aria-expanded="'+(!closed)+'" aria-label="'+esc((closed?'Expandir':'Recolher')+' ramo de '+p.name)+'" title="'+(closed?'Expandir ramo':'Recolher ramo')+'">'+(closed?'+':'−')+'</button>':'';
+  return '<div class="tree-node"><div class="tree-nodebox"><button type="button" class="tree-card '+sex+(n.level===0?' root':'')+'"'+attrs+'><strong>'+esc(p.name)+'</strong><small>'+esc(dates)+'</small></button>'+toggle+'</div>'+(n.children.length?'<div class="tree-children">'+n.children.map(c=>'<div class="tree-branch">'+treeNodeHtml(c)+'</div>').join('')+'</div>':'')+'</div>';
+}
+function treeMarkup(){
+  return '<section class="tree-section" id="genealogical-tree" aria-label="Árvores genealógicas"><h3 class="tree-title">Atlas de parentesco</h3><p class="tree-intro">Navegue como em um mapa. Arraste a árvore, amplie e recolha ramos com + ou −. Clique no nome para abrir a ficha.</p><div class="tree-tools"><div class="tree-tabs" role="group" aria-label="Tipo de árvore"><button type="button" class="tree-tab" data-mode="ancestors">Ascendência</button><button type="button" class="tree-tab" data-mode="descendants">Descendência</button><button type="button" class="tree-tab" data-mode="fan">◔ Leque</button></div><label for="tree-depth">Gerações:</label><select id="tree-depth" aria-label="Gerações a partir da pessoa">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(n===treeDepth?' selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="tree-controls" role="group" aria-label="Navegação da árvore"><button class="tool-btn" data-action="back" title="Voltar à pessoa anterior">← Voltar</button><button class="tool-btn" data-action="minus" aria-label="Diminuir zoom">−</button><span class="zoom-value" aria-live="polite">100%</span><button class="tool-btn" data-action="plus" aria-label="Aumentar zoom">+</button><button class="tool-btn" data-action="fit" title="Ajustar toda a árvore à janela">Ajustar</button><button class="tool-btn" data-action="center" title="Centralizar a pessoa inicial">⌖ Centralizar</button><button class="tool-btn" data-action="expand">⛶ Tela cheia</button><button class="tool-btn" data-action="unfold" title="Restaurar ramos recolhidos">Abrir ramos</button></div><div class="fan-settings fan-only"><label for="fan-color">CORES</label><select id="fan-color"><option value="branch">Ramos paterno / materno</option><option value="sex">Sexo</option><option value="generation">Gerações</option></select><input id="fan-search" type="search" placeholder="Localizar ancestral no leque" aria-label="Localizar ancestral no leque"><span class="fan-status" aria-live="polite"></span><button class="tool-btn" data-action="repeats" aria-pressed="false">◆ Repetidos</button><button class="tool-btn" data-action="export">Exportar SVG</button></div><div class="fan-legend fan-only"></div><div class="tree-legend"><span><i class="tree-dot m"></i> Masculino</span><span><i class="tree-dot f"></i> Feminino</span><span><i class="tree-dot u"></i> Não informado</span></div><div class="map-instructions"><b>Mapa genealógico</b><span class="map-desktop">Arraste para navegar · <span class="map-full-help">Roda do mouse para zoom</span><span class="map-inline-help">Ctrl + roda para zoom</span> · duplo clique no fundo para aproximar</span><span>Toque: arraste e faça pinça</span></div><div class="tree-workspace"><div class="tree-viewport" tabindex="0" aria-label="Mapa genealógico interativo; arraste ou use as setas, aproxime com mais e afaste com menos"><div class="tree-canvas"></div></div><aside class="fan-panel" aria-label="Detalhes do leque"></aside></div><div class="tree-foot" aria-live="polite"></div></section>';
+}
+
+function cameraZoomAt(x,y,z,next,px,py){const ratio=next/z;return {x:px-(px-x)*ratio,y:py-(py-y)*ratio,z:next};}
+function applyCamera(section){
+  const v=section.querySelector('.tree-viewport'),c=section.querySelector('.tree-canvas');
+  if(!v||!c)return;
+  c.style.transform='translate3d('+mapX+'px,'+mapY+'px,0) scale('+treeZoom+')';
+  const dots=Math.max(12,Math.min(45,24*treeZoom));v.style.backgroundSize=dots+'px '+dots+'px';v.style.backgroundPosition=(mapX%dots)+'px '+(mapY%dots)+'px';
+  section.querySelector('.zoom-value').textContent=Math.round(treeZoom*100)+'%';
+}
+function moveCameraBy(section,dx,dy){mapX+=dx;mapY+=dy;applyCamera(section);}
+function focusTreeElement(section,el){
+  if(!el)return;
+  const v=section.querySelector('.tree-viewport'),vr=v.getBoundingClientRect(),r=el.getBoundingClientRect();
+  moveCameraBy(section,vr.left+v.clientLeft+v.clientWidth/2-(r.left+r.width/2),vr.top+v.clientTop+v.clientHeight/2-(r.top+r.height/2));
+}
+function centerTree(section){
+  const root=section.querySelector(treeMode==='fan'?'[data-fan-slot="1"]':'.tree-card.root');
+  if(root)focusTreeElement(section,root);else fitTree(section);
+  section.querySelector('.tree-viewport').dispatchEvent(new Event('camera-reset-size'));
+}
+function setTreeZoom(section,next,point){
+  const v=section.querySelector('.tree-viewport'),x=point?.x??v.clientWidth/2,y=point?.y??v.clientHeight/2;
+  next=Math.min(6,Math.max(.025,next));
+  const result=cameraZoomAt(mapX,mapY,treeZoom,next,x,y);mapX=result.x;mapY=result.y;treeZoom=result.z;applyCamera(section);
+}
+function fitTree(section){
+  const v=section.querySelector('.tree-viewport'),c=section.querySelector('.tree-canvas');
+  if(!c||!c.offsetWidth||!c.offsetHeight)return;
+  treeZoom=Math.min(1,Math.max(.025,Math.min(Math.max(30,v.clientWidth-48)/c.offsetWidth,Math.max(30,v.clientHeight-48)/c.offsetHeight)));
+  mapX=(v.clientWidth-c.offsetWidth*treeZoom)/2;mapY=(v.clientHeight-c.offsetHeight*treeZoom)/2;applyCamera(section);v.dispatchEvent(new Event('camera-reset-size'));
+}
+function setTreeFull(section,value){
+  const v=section.querySelector('.tree-viewport'),w=v.clientWidth,h=v.clientHeight;
+  treeFull=value;section.classList.toggle('expanded',value);document.body.classList.toggle('tree-full',value);
+  const btn=section.querySelector('[data-action="expand"]');btn.textContent=value?'✕ Sair da tela cheia':'⛶ Tela cheia';btn.setAttribute('aria-pressed',String(value));
+  moveCameraBy(section,(v.clientWidth-w)/2,(v.clientHeight-h)/2);v.dispatchEvent(new Event('camera-reset-size'));
+  if(value)btn.focus({preventScroll:true});
+}
+function renderTree(reset=true,anchor=null){
+  const section=P.querySelector('#genealogical-tree');if(!section)return;
+  section.classList.toggle('fan-mode',treeMode==='fan');
+  const depthSelect=section.querySelector('#tree-depth');depthSelect.innerHTML=Array.from({length:treeMode==='fan'?8:6},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');depthSelect.value=treeMode==='fan'?fanDepth:treeDepth;
+  section.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===treeMode)));
+  if(treeMode==='fan'){renderFan(section,reset);return;}
+  section.querySelector('.tree-intro').textContent='Arraste para explorar, use + ou − em cada ramo e clique no nome para abrir a ficha. No celular, deslize a árvore.';
+  const result=buildTree(selected,treeMode,treeDepth),canvas=section.querySelector('.tree-canvas'),v=section.querySelector('.tree-viewport');
+  canvas.innerHTML=result.root?treeNodeHtml(result.root):'<p class="tree-message">Árvore indisponível: não há informação temporal suficiente para exibir seus vínculos com segurança.</p>';
+  const parts=[result.root?(result.count-1)+' ocorrências de parentes exibidas · '+(treeMode==='ancestors'?'pais, avós e antepassados':'filhos, netos e descendentes'):'Nenhuma árvore exibida'];
+  if(result.root&&result.count===1&&!treeCollapsed.size)parts.push('Não há parentes elegíveis nesta direção.');
+  if(result.truncated)parts.push('Limite de '+treeLimit+' cartões atingido. Reduza as gerações ou recolha ramos.');
+  if(result.cycles)parts.push('Vínculos circulares omitidos.');
+  if(treeCollapsed.size)parts.push('Ramos recolhidos: '+treeCollapsed.size+'.');
+  parts.push('Pessoas protegidas ou sem evidência temporal suficiente são omitidas. Repetições legítimas em ramos distintos são preservadas.');
+  section.querySelector('.tree-foot').textContent=parts.join(' ');
+  section.querySelector('[data-action="back"]').disabled=!treeHistory.length;
+  section.querySelector('[data-action="unfold"]').disabled=!treeCollapsed.size;
+  canvas.querySelectorAll('[data-tree-id]').forEach(b=>b.onclick=()=>{showPerson(b.dataset.treeId);if(!treeFull)P.querySelector('#genealogical-tree')?.scrollIntoView({block:'start',behavior:'smooth'});});
+  canvas.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.branch,rect=b.getBoundingClientRect();
+    if(treeCollapsed.has(key))treeCollapsed.delete(key);else treeCollapsed.add(key);
+    renderTree(false,{key,x:rect.left,y:rect.top});
+  });
+  applyCamera(section);
+  if(reset){centerTree(section);}
+  else if(anchor){const b=[...canvas.querySelectorAll('[data-branch]')].find(b=>b.dataset.branch===anchor.key);if(b){const r=b.getBoundingClientRect();moveCameraBy(section,anchor.x-r.left,anchor.y-r.top);b.focus({preventScroll:true});}}
+}
+function mountTree(){
+  const section=P.querySelector('#genealogical-tree');if(!section)return;
+  const v=section.querySelector('.tree-viewport');
+  section.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(treeMode===b.dataset.mode)return;treeMode=b.dataset.mode;treeCollapsed.clear();treeZoom=1;fanSelected=1;fanQuery='';fanOnlyRepeats=false;renderTree();});
+  section.querySelector('#tree-depth').onchange=e=>{if(treeMode==='fan'){fanDepth=Number(e.target.value);fanSelected=1;}else treeDepth=Number(e.target.value);treeCollapsed.clear();renderTree();};
+  section.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
+    const action=b.dataset.action;
+    if(action==='back'){const id=treeHistory.pop();if(id!==undefined){treeBack=true;showPerson(id);treeBack=false;if(!treeFull)P.querySelector('#genealogical-tree')?.scrollIntoView({block:'start'});}}
+    if(action==='minus')setTreeZoom(section,treeZoom/1.25);
+    if(action==='plus')setTreeZoom(section,treeZoom*1.25);
+    if(action==='fit')fitTree(section);
+    if(action==='center')centerTree(section);
+    if(action==='expand')setTreeFull(section,!treeFull);
+    if(action==='export')exportFan(section);
+    if(action==='repeats'){fanOnlyRepeats=!fanOnlyRepeats;highlightFan(section);}
+    if(action==='unfold'){treeCollapsed.clear();renderTree(false);}
+  });
+  section.querySelector('#fan-color').value=fanColor;section.querySelector('#fan-color').onchange=e=>{fanColor=e.target.value;renderFan(section,false);};
+  section.querySelector('#fan-search').value=fanQuery;section.querySelector('#fan-search').oninput=e=>{fanQuery=e.target.value;highlightFan(section);};
+  if(treeFull)setTreeFull(section,true);
+
+  // Mouse, touch e trackpad usam a mesma câmera; o zoom mantém o ponto sob o cursor.
+  const pointers=new Map();let gestureMoved=false,suppressClick=false,velocity={x:0,y:0},lastTime=0,momentum=0;
+  const local=e=>{const r=v.getBoundingClientRect();return {x:e.clientX-r.left-v.clientLeft,y:e.clientY-r.top-v.clientTop};};
+  function stopMomentum(){if(momentum)cancelAnimationFrame(momentum);momentum=0;}
+  function glide(){
+    stopMomentum();let vx=velocity.x,vy=velocity.y,last=performance.now();
+    if(Math.hypot(vx,vy)<.2)return;
+    function tick(now){if(!section.isConnected||pointers.size){momentum=0;return;}const elapsed=Math.min(32,now-last);last=now;vx*=Math.pow(.88,elapsed/16);vy*=Math.pow(.88,elapsed/16);if(Math.hypot(vx,vy)<.025){momentum=0;return;}moveCameraBy(section,vx*elapsed,vy*elapsed);momentum=requestAnimationFrame(tick);}
+    momentum=requestAnimationFrame(tick);
+  }
+  v.addEventListener('wheel',e=>{
+    if(!treeFull&&!(e.ctrlKey||e.metaKey))return;
+    e.preventDefault();stopMomentum();
+    const unit=e.deltaMode===1?16:e.deltaMode===2?v.clientHeight:1,dy=e.deltaY*unit;
+    if(!dy&&e.deltaX){moveCameraBy(section,-e.deltaX*unit,0);return;}
+    setTreeZoom(section,treeZoom*Math.exp(-dy*.0025),local(e));
+  },{passive:false});
+  v.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    stopMomentum();const p=local(e);
+    if(!pointers.size){gestureMoved=false;suppressClick=false;velocity={x:0,y:0};lastTime=performance.now();}
+    pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y,type:e.pointerType});
+    if(pointers.size>1){gestureMoved=true;suppressClick=true;v.classList.add('dragging');for(const id of pointers.keys())try{v.setPointerCapture(id);}catch{}}
+    else if(!e.target.closest('.tree-card,.tree-toggle,[data-fan-slot]'))v.focus({preventScroll:true});
+  });
+  v.addEventListener('pointermove',e=>{
+    const prev=pointers.get(e.pointerId);if(!prev)return;const p=local(e),now=performance.now();
+    const other=[...pointers].find(([id])=>id!==e.pointerId)?.[1];
+    if(other){
+      const oldDist=Math.hypot(prev.x-other.x,prev.y-other.y),newDist=Math.hypot(p.x-other.x,p.y-other.y);
+      const oldCenter={x:(prev.x+other.x)/2,y:(prev.y+other.y)/2},newCenter={x:(p.x+other.x)/2,y:(p.y+other.y)/2};
+      if(oldDist>2&&newDist>2){setTreeZoom(section,treeZoom*newDist/oldDist,oldCenter);moveCameraBy(section,newCenter.x-oldCenter.x,newCenter.y-oldCenter.y);}
+      gestureMoved=true;suppressClick=true;velocity={x:0,y:0};e.preventDefault();
+    }else{
+      if(!gestureMoved&&Math.hypot(p.x-prev.startX,p.y-prev.startY)>=5){gestureMoved=true;suppressClick=true;v.classList.add('dragging');try{v.setPointerCapture(e.pointerId);}catch{}}
+      if(gestureMoved){const dx=p.x-prev.x,dy=p.y-prev.y,elapsed=Math.max(8,now-lastTime);moveCameraBy(section,dx,dy);velocity={x:Math.max(-2,Math.min(2,dx/elapsed))*.7+velocity.x*.3,y:Math.max(-2,Math.min(2,dy/elapsed))*.7+velocity.y*.3};lastTime=now;e.preventDefault();}
+    }
+    pointers.set(e.pointerId,{...prev,...p});
+  });
+  function endPointer(e){
+    const p=pointers.get(e.pointerId);if(!p)return;
+    pointers.delete(e.pointerId);if(v.hasPointerCapture(e.pointerId))try{v.releasePointerCapture(e.pointerId);}catch{}
+    if(!pointers.size){v.classList.remove('dragging');if(gestureMoved&&e.type==='pointerup'&&p.type==='touch'&&performance.now()-lastTime<90)glide();if(gestureMoved){suppressClick=true;setTimeout(()=>{if(!pointers.size)suppressClick=false;},300);}gestureMoved=false;}
+    else{velocity={x:0,y:0};lastTime=performance.now();}
+  }
+  v.addEventListener('pointerup',endPointer);v.addEventListener('pointercancel',endPointer);v.addEventListener('lostpointercapture',endPointer);
+  v.addEventListener('pointerleave',e=>{if(pointers.has(e.pointerId)&&!gestureMoved)endPointer(e);});
+  v.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();}},true);
+  v.addEventListener('dblclick',e=>{if(suppressClick||e.target.closest('.tree-card,.tree-toggle'))return;e.preventDefault();stopMomentum();setTreeZoom(section,treeZoom*(e.shiftKey?1/1.5:1.5),local(e));});
+  v.addEventListener('keydown',e=>{
+    if(e.target!==v)return;const key=e.key;stopMomentum();
+    if(key==='+'||key==='='){e.preventDefault();setTreeZoom(section,treeZoom*1.25);}
+    else if(key==='-'){e.preventDefault();setTreeZoom(section,treeZoom/1.25);}
+    else if(key==='Home'){e.preventDefault();fitTree(section);}
+    else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)){e.preventDefault();const d=e.shiftKey?180:65;moveCameraBy(section,key==='ArrowLeft'?d:key==='ArrowRight'?-d:0,key==='ArrowUp'?d:key==='ArrowDown'?-d:0);}
+  });
+  v.addEventListener('focusin',e=>{const el=e.target;if(el===v||!el.matches(':focus-visible'))return;const r=el.getBoundingClientRect(),vr=v.getBoundingClientRect();if(r.right<vr.left||r.left>vr.right||r.bottom<vr.top||r.top>vr.bottom)focusTreeElement(section,el);});
+  // Preserve framing when a mobile device rotates or the window changes size.
+  let size={w:v.clientWidth,h:v.clientHeight};v.addEventListener('camera-reset-size',()=>{size={w:v.clientWidth,h:v.clientHeight};});
+  if(window.ResizeObserver){const obs=new ResizeObserver(()=>{if(!section.isConnected){obs.disconnect();return;}const w=v.clientWidth,h=v.clientHeight;if(w&&h){if(size.w&&size.h&&(w!==size.w||h!==size.h))moveCameraBy(section,(w-size.w)/2,(h-size.h)/2);size={w,h};}});obs.observe(v);}
+  renderTree();
+
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&treeFull){const s=P.querySelector('#genealogical-tree');if(s)setTreeFull(s,false);}});
+
+const ebEditorial={"photos":[{"id":"ana-sousa-lima","title":"Ana de Sousa Lima","person":"I0227","description":"No início dos anos 1980."},{"id":"antonio-milton","title":"Antônio Milton de Sousa","person":"I0224","description":""},{"id":"antonio-reinaldo","title":"Antônio Reinaldo Alves de Sousa","person":"I0122","description":""},{"id":"frei-murilo","title":"Frei Murilo Antônio Severino de Sousa","person":"I0084","description":""},{"id":"maria-ferreira-viardo","title":"Maria Ferreira Viardo","person":"I0555","description":""},{"id":"monsenhor-silvano","title":"Monsenhor Francisco Silvano de Sousa","person":"I0115","description":""},{"id":"raimundo-francisco-viardo","title":"Raimundo Francisco Viardo","person":"I0234","description":""},{"id":"vicente-sousa-lima","title":"Vicente de Sousa Lima","person":"I0343","description":""}],"articles":[{"id":"capitao-reinaldo","title":"Capitão Reinaldo Alves de Sousa (1840–1910)","category":"Biografias","people":["0"]},{"id":"biografia-1","title":"Frei Murilo Antônio Severino de Sousa","category":"Biografias","people":["I0084","I0011","I0015"]},{"id":"biografia-2","title":"Madre Beatriz Saraiva — Ricolice Viardo","category":"Biografias","people":["I0567","I0234","I0555","I0032"]},{"id":"biografia-3","title":"Maria Ana de Jesus","category":"Biografias","people":["I0007","I0005","I0227","I0233"]},{"id":"biografia-4","title":"João Severino de Sousa","category":"Biografias","people":["I0165","I0011","I0015","I0084","I0079"]},{"id":"biografia-5","title":"Reinaldo Severino de Sousa","category":"Biografias","people":["I0079","I0011","I0015","I0084","I0165"]},{"id":"biografia-6","title":"Severo de Sousa Lima — Mestre Sousa","category":"Biografias","people":["I0196","0","I0022","I0012","I0015"]},{"id":"biografia-7","title":"Josefa Alves de Sousa — Tia Zefinha","category":"Biografias","people":["I0109","0","I0115"]},{"id":"biografia-8","title":"Ana de Sousa Lima","category":"Biografias","people":["I0227","I0016","I0233","I0022","I0007"]},{"id":"memoria-1","title":"Os quatro caminhos até o Capitão Reinaldo","category":"Endogamia","people":[]},{"id":"memoria-4","title":"Raimundo Alves de Sousa e seus quatorze filhos","category":"Biografias","people":[]},{"id":"memoria-5","title":"Duas irmãs gêmeas com o mesmo nome","category":"Curiosidades","people":[]},{"id":"memoria-6","title":"Rosa Maria de Melo: do Caldas ao Piauí","category":"História regional","people":[]}]};
+function enrichProfile(id){const p=people[id];if(!isPublic(p))return;const photo=ebEditorial.photos.find(x=>x.person===id);const avatar=P.querySelector('.avatar');if(photo&&avatar){const img=document.createElement('img');img.src='https://jsinatro.github.io/endogamiabarbalhense/galeria/acervo/'+photo.id+'.webp';img.alt=photo.title;img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';img.onerror=()=>img.remove();avatar.append(img)}const extras=document.createElement('div');extras.className='profile-eb-links';const links=[['Comparar parentesco','./?a='+encodeURIComponent(id)+'#parentesco'],['Documentos e memória','./#memoria'],['Colaborar com a ficha','./#colabore']];if(id==='0')links.unshift(['Registro de batismo (1840)','./#documentos']);for(const [label,url] of links){const a=document.createElement('a');a.className='tool-btn';a.href=url;a.textContent=label;extras.append(a)}P.querySelector('.person-header')?.after(extras)}
+function showPerson(id){const p=people[id];if(!isPublic(p))return;id=String(id);if(selected!==id){if(selected&&!treeBack){treeHistory.push(selected);if(treeHistory.length>100)treeHistory.shift();}treeCollapsed.clear();fanSelected=1;fanQuery='';fanOnlyRepeats=false;}selected=id;const where=p.birthPlace||p.place||'';const bio=p.name+(p.birthYear?' nasceu em '+p.birthYear:' possui nascimento sem data registrada')+(where?' em '+where:'')+'. '+(p.deathYear?'O falecimento está registrado em '+p.deathYear+'.':'O catálogo não informa uma data de falecimento.')+' Esta descrição foi gerada automaticamente a partir do registro genealógico.';P.innerHTML='<div class="person-header"><div class="avatar '+(p.sex==='F'?'f':'')+'">'+esc(p.name.charAt(0))+'</div><div><small>FICHA DE PESQUISA · '+esc(id)+'</small><h2>'+esc(p.name)+'</h2><div class="yearline">'+esc((p.birthYear||'?')+' — '+(p.deathYear||'?'))+'</div><button class="tool-btn profile-tree-jump" type="button">Explorar árvore ↗</button> <button class="tool-btn profile-fan-jump" type="button">◔ Abrir leque</button></div></div><div class="rule"></div><div class="subheading">Biografia a partir do GEDCOM</div><p class="bio">'+esc(bio)+'</p><div class="subheading">Marcos da trajetória</div><div class="facts">'+fact('Nascimento',p.birthYear)+fact('Falecimento',p.deathYear)+fact('Local de nascimento',where)+fact('Local de falecimento',p.deathPlace)+'</div><div class="subheading">Vínculos familiares</div><div class="kin"><div class="kinbox"><h4>Pais</h4>'+chips([p.fatherId,p.motherId].filter(Boolean))+'</div><div class="kinbox"><h4>Cônjuges</h4>'+chips(p.spouseIds)+'</div><div class="kinbox"><h4>Filhos</h4>'+chips(p.childrenIds)+'</div><div class="kinbox"><h4>Identificador na coleção</h4><span class="none">'+esc(id)+'</span></div></div>'+treeMarkup()+'<div class="warn">As relações refletem o catálogo, não uma prova documental individual. Registros de pessoas protegidas não podem ser abertos.</div>';P.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>showPerson(b.dataset.id));enrichProfile(id);mountTree();P.querySelector('.profile-tree-jump')?.addEventListener('click',()=>P.querySelector('#genealogical-tree')?.scrollIntoView({block:'start',behavior:'smooth'}));P.querySelector('.profile-fan-jump')?.addEventListener('click',()=>{treeMode='fan';fanSelected=1;fanQuery='';fanOnlyRepeats=false;treeZoom=1;const s=P.querySelector('#genealogical-tree');if(s){setTreeFull(s,true);renderTree();}});showResults();history.replaceState(null,'','#pessoa='+encodeURIComponent(id));if(!treeFull)P.scrollIntoView({block:'start',behavior:'smooth'})}
+async function init(){try{const response=await fetch('./data/catalogo-publico.json');if(!response.ok)throw Error('Catálogo público indisponível');const raw=await response.json();people=Object.fromEntries(Object.entries(raw.individuals||{}).map(([id,p])=>[String(p.id??id),{...p,id:String(p.id??id)}]));visiblePeople=Object.values(people).filter(isPublic).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));$('#total').textContent=Object.keys(people).length.toLocaleString('pt-BR');$('#families').textContent=Number(raw.meta?.totalFamilies||0).toLocaleString('pt-BR');$('#status').textContent='Catálogo disponível';const q=new URLSearchParams(location.search).get('q');if(q)S.value=q;showResults();const id=decodeURIComponent(location.hash.startsWith('#pessoa=')?location.hash.slice(8):'0');if(!location.hash.startsWith('#pessoa=')&&q){const match=visiblePeople.find(p=>norm([p.name,p.place,p.birthPlace,p.deathPlace].join(' ')).includes(norm(q)));if(match)showPerson(match.id)}else if(isPublic(people[id]))showPerson(id);else if(visiblePeople.length)showPerson(visiblePeople[0].id)}catch(e){$('#status').textContent='Erro de catálogo';R.textContent='Não foi possível abrir o catálogo público: '+e.message}}
+S.addEventListener('input',showResults);init();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
