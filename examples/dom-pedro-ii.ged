@@ -1,0 +1,348 @@
+0 HEAD
+1 SOUR NTA
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @S1@ SOUR
+1 TITL Museu Imperial — Anuário 1953, vol. 14, p. 114
+1 NOTE https://museuimperial.museus.gov.br/wp-content/uploads/2020/09/1953-Vol.-14.pdf#page=116
+0 @S2@ SOUR
+1 TITL Arquivo Nacional — Biografia de D. Pedro II
+1 NOTE https://mapa.arquivonacional.gov.br/index.php/mapa/centrais-de-conteudo/producao/biografias/490-pedro-de-alcantara-joao-carlos-leopoldo-salvador-bibiano-francisco-xavier-de-paula-leocadio-miguel-gabriel-rafael-gonzaga-d-pedro-ii
+0 @S3@ SOUR
+1 TITL Instituto Histórico e Geográfico do Rio de Janeiro — Revista, ano 29, p. 88
+1 NOTE https://www.ihgrj.org.br/revistas/Revista%20do%20IHGRJ%20ANO%2029_DIGITAL.pdf#page=89
+0 @I1@ INDI
+1 NAME Dom Pedro II /de Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1825
+2 PLAC Rio de Janeiro, Brasil
+1 DEAT
+2 DATE 1891
+2 PLAC Paris, França
+1 FAMS @F4@
+1 FAMC @F3@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+1 NOTE Recorte histórico demonstrativo da família imperial brasileira; não é uma genealogia exaustiva nem uma edição crítica.
+0 @I2@ INDI
+1 NAME Dom Pedro I /de Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1798
+1 DEAT
+2 DATE 1834
+1 FAMS @F3@
+1 FAMC @F1@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I3@ INDI
+1 NAME Maria Leopoldina /de Áustria/
+1 SEX F
+1 BIRT
+2 DATE 1797
+1 DEAT
+2 DATE 1826
+1 FAMS @F3@
+1 FAMC @F2@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I4@ INDI
+1 NAME Dom João VI /de Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1767
+1 DEAT
+2 DATE 1826
+1 FAMS @F1@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I5@ INDI
+1 NAME Carlota Joaquina /de Bourbon/
+1 SEX F
+1 BIRT
+2 DATE 1775
+1 DEAT
+2 DATE 1830
+1 FAMS @F1@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I6@ INDI
+1 NAME Francisco II /de Habsburgo-Lorena/
+1 SEX M
+1 BIRT
+2 DATE 1768
+1 DEAT
+2 DATE 1835
+1 FAMS @F2@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I7@ INDI
+1 NAME Maria Teresa /de Nápoles e Sicília/
+1 SEX F
+1 BIRT
+2 DATE 1772
+1 DEAT
+2 DATE 1807
+1 FAMS @F2@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I8@ INDI
+1 NAME Teresa Cristina /de Bourbon/
+1 SEX F
+1 BIRT
+2 DATE 1822
+2 PLAC Nápoles, Itália
+1 DEAT
+2 DATE 1889
+1 FAMS @F4@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I9@ INDI
+1 NAME Afonso /de Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1845
+1 DEAT
+2 DATE 1847
+1 FAMC @F4@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I10@ INDI
+1 NAME Isabel /de Bragança/
+1 SEX F
+1 BIRT
+2 DATE 1846
+1 DEAT
+2 DATE 1921
+1 FAMS @F5@
+1 FAMC @F4@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I11@ INDI
+1 NAME Leopoldina /de Bragança/
+1 SEX F
+1 BIRT
+2 DATE 1847
+1 DEAT
+2 DATE 1871
+1 FAMS @F6@
+1 FAMC @F4@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I12@ INDI
+1 NAME Pedro Afonso /de Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1848
+1 DEAT
+2 DATE 1850
+1 FAMC @F4@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I13@ INDI
+1 NAME Maria II /de Bragança/
+1 SEX F
+1 BIRT
+2 DATE 1819
+1 DEAT
+2 DATE 1853
+1 FAMC @F3@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I14@ INDI
+1 NAME Januária /de Bragança/
+1 SEX F
+1 BIRT
+2 DATE 1822
+1 DEAT
+2 DATE 1901
+1 FAMC @F3@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I15@ INDI
+1 NAME Francisca /de Bragança/
+1 SEX F
+1 BIRT
+2 DATE 1824
+1 DEAT
+2 DATE 1898
+1 FAMC @F3@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I16@ INDI
+1 NAME Gastão /de Orléans/
+1 SEX M
+1 BIRT
+2 DATE 1842
+1 DEAT
+2 DATE 1922
+1 FAMS @F5@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I17@ INDI
+1 NAME Luís Augusto /de Saxe-Coburgo-Gota/
+1 SEX M
+1 BIRT
+2 DATE 1845
+1 DEAT
+2 DATE 1907
+1 FAMS @F6@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I18@ INDI
+1 NAME Pedro de Alcântara /de Orléans e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1875
+1 DEAT
+2 DATE 1940
+1 FAMC @F5@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I19@ INDI
+1 NAME Luís /de Orléans e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1878
+1 DEAT
+2 DATE 1920
+1 FAMC @F5@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I20@ INDI
+1 NAME Antônio /de Orléans e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1881
+1 DEAT
+2 DATE 1918
+1 FAMC @F5@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I21@ INDI
+1 NAME Pedro Augusto /de Saxe-Coburgo e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1866
+1 DEAT
+2 DATE 1934
+1 FAMC @F6@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I22@ INDI
+1 NAME Augusto Leopoldo /de Saxe-Coburgo e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1867
+1 DEAT
+2 DATE 1922
+1 FAMC @F6@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I23@ INDI
+1 NAME José Fernando /de Saxe-Coburgo e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1869
+1 DEAT
+2 DATE 1888
+1 FAMC @F6@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @I24@ INDI
+1 NAME Luís /de Saxe-Coburgo e Bragança/
+1 SEX M
+1 BIRT
+2 DATE 1870
+1 DEAT
+2 DATE 1942
+1 FAMC @F6@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F1@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I2@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F2@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 CHIL @I3@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F3@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I13@
+1 CHIL @I14@
+1 CHIL @I15@
+1 CHIL @I1@
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F4@ FAM
+1 HUSB @I1@
+1 WIFE @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+1 CHIL @I11@
+1 CHIL @I12@
+1 MARR
+2 DATE 1843
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F5@ FAM
+1 HUSB @I16@
+1 WIFE @I10@
+1 CHIL @I18@
+1 CHIL @I19@
+1 CHIL @I20@
+1 MARR
+2 DATE 1864
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 @F6@ FAM
+1 HUSB @I17@
+1 WIFE @I11@
+1 CHIL @I21@
+1 CHIL @I22@
+1 CHIL @I23@
+1 CHIL @I24@
+1 MARR
+2 DATE 1864
+1 SOUR @S1@
+1 SOUR @S2@
+1 SOUR @S3@
+0 TRLR

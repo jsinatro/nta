@@ -23,10 +23,14 @@ A interface oferece temas claro e escuro, com diferenciação visual dos sexos r
 
 1. Abra [jsinatro.github.io/nta](https://jsinatro.github.io/nta/).
 2. Selecione um dos três exemplos GEDCOM. Dom Pedro II (família imperial brasileira) é o padrão; Os Simpsons e a genealogia de Jesus segundo Mateus 1 estão disponíveis no mesmo seletor.
-3. Para analisar seu acervo, use o botão de importação de arquivo GEDCOM ou arraste um arquivo `.ged` ou `.gedcom` para a página.
+3. Para analisar seu acervo, clique em **Importar GEDCOM** e escolha **Selecionar arquivo local** ou **Importar por link (URL)**. Também é possível arrastar um arquivo `.ged` ou `.gedcom` para a página.
 4. Navegue pelos módulos e exporte os relatórios disponíveis, quando desejar.
 
 Compatibilidade prevista: GEDCOM 5.5, 5.5.1 e 7.0, com leitura de arquivos UTF-8 e ISO-8859-1. Os alertas são indícios para revisão humana, não correções automáticas nem comprovação de vínculos familiares.
+
+### Importação por link
+
+Cole um endereço HTTPS direto para um GEDCOM, como [o exemplo histórico de Dom Pedro II](https://jsinatro.github.io/nta/examples/dom-pedro-ii.ged). URLs de arquivos do GitHub (visualização `blob`) são convertidas em links `raw`. O servidor de origem deve permitir a leitura pelo navegador (CORS); links de compartilhamento que abrem páginas de login, visualizadores ou que exigem cookies podem não funcionar. Nesses casos, baixe o arquivo e importe-o localmente. O limite para importação remota é 100 MB.
 
 ### Uso offline
 
@@ -34,7 +38,7 @@ Baixe o [arquivo HTML](https://raw.githubusercontent.com/jsinatro/nta/main/index
 
 ## Privacidade e segurança
 
-- O processamento do GEDCOM ocorre localmente no navegador; o arquivo não é enviado a um servidor.
+- O processamento do GEDCOM ocorre localmente no navegador; o arquivo não é enviado a um servidor. Na importação por URL, o navegador baixa o arquivo diretamente do servidor informado, sem intermediários, sem cookies de autenticação e sem registrar o endereço no armazenamento local. Não publique GEDCOMs privados apenas para usar um link.
 - As demonstrações incorporadas são recortes públicos históricos (Dom Pedro II), ficcionais (Os Simpsons) e religiosos (Mateus 1). Não contêm dados privados de pessoas vivas. Não são genealogias exaustivas nem comprovação histórica de vínculos religiosos.
 - Os relatórios CSV são gerados localmente. Eles podem conter informações pessoais: guarde-os e compartilhe-os com cuidado.
 - Evite publicar arquivos GEDCOM reais no repositório, especialmente quando contiverem dados de pessoas vivas.
