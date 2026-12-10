@@ -7,14 +7,14 @@ Central de ferramentas genealógicas online, independente do portal Endogamia Ba
 | Ferramenta | Uso | Documentação |
 |---|---|---|
 | [Atlas das Linhagens](https://jsinatro.github.io/nta/atlas-das-linhagens/) | Pesquisa histórica, perfis, ascendência, descendência e leque interativo com numeração Sosa, zoom e pan. | [README](atlas-das-linhagens/README.md) |
-| [Endogamia Barbalhense](https://jsinatro.github.io/nta/endogamia-barbalhense/) | Aplicação irmã do Atlas, com sua própria pasta e catálogo histórico público idêntico. | [README](endogamia-barbalhense/README.md) |
+| [Endogamia Barbalhense](https://jsinatro.github.io/nta/endogamia-barbalhense/) | Portal genealógico de João Sinatro, memória e ferramentas completas do Atlas. | [README](endogamia-barbalhense/README.md) |
 | [Prisma Genealógico](https://jsinatro.github.io/nta/prisma-genealogico/) | Importação, análise, auditoria e revisão local de arquivos GEDCOM (antigo NTA). | [README](prisma-genealogico/README.md) |
 
 ## Estrutura
 
 - `index.html`: catálogo de ferramentas e página inicial.
 - `atlas-das-linhagens/`: aplicação completa, catálogo público e cache offline com escopo próprio.
-- `endogamia-barbalhense/`: cópia funcional do Atlas com identidade Endogamia Barbalhense e cache próprio.
+- `endogamia-barbalhense/`: portal de genealogia e memória de Barbalha, com motor Atlas e cache próprio.
 - `prisma-genealogico/`: aplicação autocontida; importa GEDCOMs sem enviá-los ao servidor.
 - `examples/`: demonstrações públicas existentes.
 
