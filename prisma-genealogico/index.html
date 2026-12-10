@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prisma Genealógico — análise, auditoria e revisão de GEDCOM diretamente no navegador.">
+<meta property="og:site_name" content="NTA — Núcleo de Tecnologia Ancestral">
+<meta property="og:title" content="Prisma Genealógico">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'sha256-cJSRC6UsKmEJstTLCbUlfUF0ZDlssm2CgMZ6xMBh4HY=' 'sha256-gsbyuvAxI5t3eilyeagxiVkKZ3utKUIqdq0C4D6Bfuk=' 'sha256-e73A6sHNsrVlA8MB/R5A7VQoOpXxp68tSCKOvbGrego='; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; connect-src https:; font-src 'self' file:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<title>Prisma Genealógico | NTA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2713%27 fill=%27%231b2028%27/%3E%3Cpath d=%27M32 10 54 49 10 49Z%27 fill=%27none%27 stroke=%27%23e2af81%27 stroke-width=%273%27/%3E%3Cpath d=%27M32 10 32 49M10 49 43 30M54 49 21 30%27 stroke=%27%238cb8ed%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f5f2;--panel:#fff;--panel-alt:#f8faf8;--text:#182b2b;--muted:#677978;--line:#dfe7e2;--accent:#197768;--accent2:#c07945;--accent3:#6488ae;--accent-bg:#e3f2eb;--nav:#143431;--nav-text:#bdd1c9;--danger:#aa453d;--warning:#9a671d;--shadow:0 2px 6px #102f2a08;--radius:13px;--font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-theme=dark]{color-scheme:dark;--bg:#101716;--panel:#192322;--panel-alt:#202c2a;--text:#e5efeb;--muted:#a1b4ac;--line:#31413d;--accent:#77c6ac;--accent2:#e3a16e;--accent3:#91b5db;--accent-bg:#203f37;--nav:#0b1514;--nav-text:#a5c0b7;--danger:#ff9c90;--warning:#eec17f;--shadow:0 2px 6px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5}button,input,select{font:inherit}button,a,input,select{outline-offset:3px}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}[hidden]{display:none!important}.skip{position:fixed;left:20px;top:-80px;background:var(--panel);padding:10px;z-index:100}.skip:focus{top:10px}.layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--nav);color:var(--nav-text);padding:24px 15px 12px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:11px;padding:0 5px 30px;color:#e7f3eb}.brand-icon{width:43px;height:43px;border:1px solid #678e82;border-radius:12px;background:#244843;display:grid;place-items:center;flex:none}.brand-icon svg{width:36px;height:36px;color:#b4e0c4}.brand strong{display:block;font-size:22px;font-weight:650;letter-spacing:.16em;line-height:1.1}.brand small{font-size:8px;white-space:nowrap;letter-spacing:.10em;font-weight:600;color:#a6c8b9}.nav-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:#8da9a0;padding:0 12px 10px}nav{display:grid;gap:5px}.nav-link{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:8px;font-size:13px;font-weight:550;position:relative;color:var(--nav-text)}.nav-link:hover{background:#ffffff0c;color:white}.nav-link.active{background:#2c544b;color:#f1faf3}.nav-link.active:before{position:absolute;content:"";width:3px;height:21px;border-radius:4px;background:#a3dbb9;left:0}.nav-link .count{margin-left:auto;border-radius:5px;background:#ffffff16;padding:1px 6px;font-size:11px;color:#efd0b5}.ico{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.side-bottom{margin-top:auto}.privacy{display:flex;gap:9px;align-items:flex-start;padding:13px 10px;border:1px solid #ffffff18;border-radius:9px;margin-bottom:12px}.privacy-dot{width:8px;height:8px;border-radius:50%;background:#88d3a7;box-shadow:0 0 0 4px #88d3a71b;margin-top:6px;flex:none}.privacy strong{font-size:12px;color:#e4f3ea}.privacy small{display:block;font-size:10.5px;margin-top:3px;color:#a5c0b7}.side-button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px;border-radius:7px}.side-button:hover{background:#ffffff0b}.version{font-size:10px;letter-spacing:.12em;color:#819c92;padding:0 10px}main{margin-left:252px;min-height:100vh}.topbar{position:sticky;top:0;z-index:10;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 29px;background:var(--panel);border-bottom:1px solid var(--line);gap:12px}.top-left,.top-actions{display:flex;align-items:center;gap:10px}.breadcrumb{font-size:12px;color:var(--muted)}.breadcrumb span{margin:0 6px;color:var(--line)}.breadcrumb strong{color:var(--text);font-weight:600}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;min-height:37px;border-radius:8px;border:1px solid var(--line);font-weight:650;font-size:12px;background:var(--panel);color:var(--text);white-space:nowrap;transition:background .12s}.btn:hover{background:var(--panel-alt)}.btn.primary{background:#197768;border-color:#197768;color:#fff}.btn.primary:hover{background:#126453}.btn .ico{width:16px;height:16px}.btn.small{min-height:30px;padding:5px 10px;font-size:12px}.icon-btn{display:grid;place-items:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;width:36px;height:36px}.mobile-menu{display:none}.content{max-width:1680px;margin:0 auto;padding:24px 30px 0}.filebar{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px;box-shadow:var(--shadow);min-height:60px;margin-bottom:24px}.file-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:var(--accent-bg);color:var(--accent);flex:none}.file-info{min-width:0;flex:1}.file-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.file-info small{display:block;color:var(--muted);font-size:11px}.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;background:var(--accent-bg);color:var(--accent);font-size:11px;font-weight:650;white-space:nowrap}.tag.warn{background:color-mix(in srgb,var(--warning) 12%,var(--panel));color:var(--warning)}.tag.danger{background:color-mix(in srgb,var(--danger) 12%,var(--panel));color:var(--danger)}.tag.neutral{background:var(--panel-alt);color:var(--muted);border:1px solid var(--line)}.notice{padding:11px 13px;background:var(--accent-bg);color:var(--accent);border-radius:8px;margin-bottom:16px;white-space:pre-line}.notice.error{background:color-mix(in srgb,var(--danger) 10%,var(--panel));color:var(--danger)}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:19px}.overline{font-size:10px;letter-spacing:.14em;font-weight:750;color:var(--accent);text-transform:uppercase;margin:0 0 4px}.page-head h1{font-size:29px;font-weight:700;letter-spacing:-.045em;line-height:1.15;margin:0 0 6px}.page-head p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.kpi{padding:15px 17px;min-height:115px;display:flex;flex-direction:column;gap:4px}.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.kpi-top span:first-child{font-size:12px;color:var(--muted);font-weight:550}.kpi-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:8px;background:var(--accent-bg);color:var(--accent)}.kpi-icon .ico{width:16px;height:16px}.kpi-value{font-size:29px;line-height:1.2;letter-spacing:-.045em;font-weight:700;font-variant-numeric:tabular-nums}.kpi small{font-size:11px;color:var(--muted)}.progress{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}.progress span{height:100%;background:var(--accent);display:block}.panel{padding:18px;min-width:0}.panel h2{font-size:15px;margin:0;letter-spacing:-.015em;font-weight:700}.panel .sub{font-size:11.5px;color:var(--muted);margin:3px 0 14px}.panel-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:stretch}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.full{grid-column:1/-1}.stack{display:grid;gap:15px}.chart{height:265px;position:relative;min-width:0}.chart.tall{height:390px}.chart.small{height:205px}.chart canvas{max-width:100%;max-height:100%}.chart:has(>svg){display:flex;flex-direction:column;justify-content:center}.chart svg{width:100%;flex:1;min-height:0;display:block}.chart-legend{flex:none}.chart-empty{height:100%;display:grid;place-items:center;color:var(--muted);text-align:center;font-size:12px;background:var(--panel-alt);border-radius:8px;padding:12px}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);justify-content:center;margin-top:8px}.chart-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}.rank-list{display:grid;gap:9px}.rank-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}.rank-index{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}.rank-name{overflow-wrap:anywhere}.rank-num{font-weight:700;font-variant-numeric:tabular-nums}.rank-bar{grid-column:2/4;height:4px;border-radius:5px;background:var(--line);margin-top:-4px;overflow:hidden}.rank-bar span{display:block;height:100%;background:var(--accent);border-radius:5px}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}.search,select{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:36px}input.search{min-width:180px;flex:1}select{max-width:100%}.search::placeholder{color:var(--muted)}.table-wrap{overflow:auto;max-width:100%}.data-table{width:100%;border-collapse:collapse;min-width:520px;line-height:1.5}.data-table th{text-align:left;background:var(--panel-alt);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.035em;white-space:nowrap}.data-table td,.data-table th{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}.data-table td{font-size:12px}.data-table tr:last-child td{border-bottom:0}.data-table tbody tr:hover{background:var(--panel-alt)}.data-table .num{text-align:right;font-variant-numeric:tabular-nums}.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;color:var(--muted);font-size:11px}.pager div{display:flex;gap:6px}.text-link{border:0;padding:0;background:none;color:var(--accent);font-weight:650;text-align:left;overflow-wrap:anywhere}.text-link:hover{text-decoration:underline}.empty{color:var(--muted);text-align:center;padding:38px 15px;border:1px dashed var(--line);border-radius:10px}.hint{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}.audit-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:15px}.audit-box{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;text-align:left;color:var(--text);min-width:0}.audit-box:hover,.audit-box.active{border-color:var(--accent);background:var(--accent-bg)}.audit-box strong{font-size:20px;line-height:1;min-width:34px;font-variant-numeric:tabular-nums}.audit-box span{font-size:11px;color:var(--muted)}.switchline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}.explorer{grid-template-columns:minmax(220px,1fr) minmax(0,2.3fr);align-items:start}.person-results{max-height:570px;overflow:auto;display:grid;gap:6px}.person-card{width:100%;border:1px solid var(--line);border-radius:8px;text-align:left;padding:10px;background:var(--panel);color:var(--text);display:flex;align-items:center;gap:10px}.person-card:hover,.person-card.active{border-color:var(--accent);background:var(--accent-bg)}.avatar{height:31px;width:31px;background:var(--accent-bg);border:1px solid var(--line);color:var(--accent);border-radius:8px;flex:none;display:grid;place-items:center;font-weight:700;font-size:11px}.person-card strong{font-size:12px;display:block}.person-card small{font-size:10px;color:var(--muted);display:block}.bio-head{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}.bio-head .avatar{height:52px;width:52px;font-size:18px;border-radius:12px}.bio-head h2{font-size:21px;margin:0}.bio-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.relations{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}.relation{font-size:11px;border:1px solid var(--line);padding:6px 9px;background:var(--panel-alt);color:var(--accent);font-weight:600;border-radius:6px;cursor:pointer}.bio-section{margin-top:17px}.bio-section h3{font-size:13px;margin:0 0 7px}.event-desc{white-space:pre-wrap;overflow-wrap:anywhere}.ped-scroll{overflow:auto;padding:5px;background:var(--panel-alt);border:1px solid var(--line);border-radius:9px}.pedigree{display:grid;gap:36px;grid-template-columns:repeat(4, minmax(145px,1fr));min-width:680px;position:relative;padding:8px;min-height:418px}.ped-col{display:flex;flex-direction:column;justify-content:space-around;gap:6px;z-index:1}.ped-node{position:relative;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;padding:6px 8px;min-height:42px;text-align:left;display:flex;flex-direction:column;justify-content:center;font-size:10px;overflow-wrap:anywhere}.ped-node strong{font-size:11px;line-height:1.2}.ped-node small{color:var(--muted)}.ped-node.selected{border-color:var(--accent);background:var(--accent-bg)}.ped-node.unknown{border-style:dashed;color:var(--muted);opacity:.7}.ped-lines{position:absolute;pointer-events:none;inset:0;width:100%;height:100%;z-index:0}.ped-caption{display:flex;gap:8px;justify-content:space-between;margin:7px 0;font-size:10px;color:var(--muted)}footer{display:flex;justify-content:space-between;gap:20px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:25px;padding:17px 0 20px}.drag-overlay{position:fixed;inset:0;background:#123c38e6;z-index:100;display:grid;place-items:center;color:white}.drag-overlay>div{border:2px dashed #9cd3b9;padding:50px;border-radius:18px;text-align:center}.drag-overlay .ico{width:55px;height:55px}.welcome{padding:45px 22px;text-align:center}.welcome .file-icon{margin:auto;width:64px;height:64px}.welcome .file-icon .ico{width:32px;height:32px}.welcome h2{font-size:24px;margin:14px 0 6px}.welcome p{color:var(--muted);margin:0 0 20px}.welcome .btn{margin:4px}.source-note{font-size:11px;color:var(--muted);white-space:pre-wrap}.taxonomy{display:flex;flex-wrap:wrap;gap:6px}.taxonomy .tag{white-space:normal}.callout{border-left:3px solid var(--accent);padding:10px 13px;background:var(--accent-bg);border-radius:0 8px 8px 0;font-size:12px;margin:14px 0;color:var(--text)}
+@media(min-width:1450px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.kpi{padding:14px 12px}.kpi-value{font-size:25px}.kpi-top span:first-child{font-size:11px}.kpi-icon{width:25px;height:25px}.content{padding:26px 35px 0}}
+@media(max-width:1120px){.sidebar{width:222px;padding-left:11px;padding-right:11px}.brand small{font-size:7px}.brand strong{font-size:19px}main{margin-left:222px}.content{padding:18px 20px 0}.topbar{padding:0 20px}.dashboard-grid{grid-template-columns:1fr}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer{grid-template-columns:1fr}.person-results{max-height:240px}.breadcrumb{font-size:11px}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:252px}.sidebar.open{transform:translateX(0);box-shadow:0 0 0 100vw #0005}.mobile-menu{display:grid}.main{margin:0}main{margin-left:0}.topbar{position:relative;height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px}.top-actions{flex-wrap:wrap}.content{padding:14px 12px 0}.kpis,.two,.three{grid-template-columns:repeat(2,minmax(0,1fr))}.two .panel,.three .panel{grid-column:1/-1}.page-head{align-items:flex-start;flex-wrap:wrap}.page-head h1{font-size:24px}.kpi{padding:12px;min-height:100px}.kpi-value{font-size:23px}.audit-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{height:235px}.filebar .tag{display:none}footer{flex-direction:column;gap:3px}}
+@media(max-width:440px){.kpis{grid-template-columns:1fr 1fr}.kpi-top span:first-child{font-size:11px}.kpi-icon{display:none}.btn{font-size:11px;padding:8px 9px}.audit-summary{grid-template-columns:1fr}.top-actions{width:100%}.top-actions .btn{flex:1}.panel{padding:13px}.page-head h1{font-size:23px}.filebar{margin-bottom:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media(min-width:1121px){.dashboard-grid .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-grid .grid.three .kpi{padding:11px;min-height:96px}.dashboard-grid .grid.three .kpi-icon{display:none}.dashboard-grid .grid.three .kpi-value{font-size:24px}}
+
+/* SINATRO / CENTRAL DE INTELIGÊNCIA — camada de identidade visual v1.1.
+   Os dados, componentes e a lógica do painel continuam os mesmos. */
+:root{
+  --bg:#e8eff2;--panel:#f8fbfc;--panel-alt:#eaf3f6;--text:#17333f;--muted:#526f7c;
+  --line:#becfd6;--accent:#087e99;--accent2:#267f4c;--accent3:#8b6b22;
+  --accent-bg:#dceef4;--nav:#0b1922;--nav-text:#b3c8d0;
+  --danger:#b13d48;--warning:#8e620d;--shadow:0 2px 9px #173f5010;
+  --radius:3px;--accent-line:#8abac8;--grid-ink:#477e9510;
+  --mono:"Cascadia Code","IBM Plex Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#070f15;--panel:#0d1c25;--panel-alt:#102633;--text:#d8eaf0;--muted:#93b3bf;
+  --line:#244453;--accent:#66d9ef;--accent2:#80dba5;--accent3:#e5bf73;
+  --accent-bg:#123340;--nav:#07131b;--nav-text:#a6c2cd;
+  --danger:#ff8894;--warning:#f4c56e;--shadow:0 3px 12px #0003;
+  --accent-line:#3e8fa7;--grid-ink:#4eacca0d;
+}
+body{
+  font-size:13px;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-ink) 1px,transparent 1px),linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+html[data-theme=dark] body{
+  background-image:radial-gradient(ellipse at 75% 0%,#10334255,transparent 50%),linear-gradient(var(--grid-ink) 1px,transparent 1px),linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px);
+}
+::selection{background:var(--accent);color:var(--panel)}
+.sidebar{width:228px;padding:19px 12px 12px;border-right:1px solid #2b4f60;background:linear-gradient(180deg,#0c222e 0%,var(--nav) 36%);overflow:auto}
+main{margin-left:228px}
+.brand{padding:3px 3px 24px;gap:10px;position:relative}
+.brand:after{content:"";position:absolute;bottom:8px;left:3px;right:3px;height:1px;background:linear-gradient(90deg,#66d9ef,#244453 35%,transparent)}
+.brand-icon{width:39px;height:39px;border-radius:3px;background:#102f3e;border-color:#4b9cb4;box-shadow:inset 0 0 12px #6cdbf010}
+.brand-icon svg{width:32px;height:32px;color:#8eeaff}
+.brand strong{font-family:var(--mono);font-size:21px;letter-spacing:.17em;color:#deeff4;font-weight:700}
+.brand small{color:#82b8ca;font-family:var(--mono);font-size:8px;letter-spacing:0}
+.nav-label{font-family:var(--mono);font-size:10px;letter-spacing:.11em;color:#84b3c4;padding:10px 8px}
+nav{gap:3px;counter-reset:module}
+.nav-link{counter-increment:module;border:1px solid transparent;padding:11px 8px;gap:8px;border-radius:2px;font-size:12px;min-height:42px}
+.nav-link .ico{color:#7db1c2;width:16px;height:16px;stroke-width:1.55}
+.nav-link:hover{background:#153441;color:#d8f2f8;border-color:#244453}
+.nav-link.active{background:linear-gradient(90deg,#1b4b5d,#102939);color:#a8edfa;border:1px solid #366f86}
+.nav-link.active .ico{color:#81e6f9}
+.nav-link.active:before{border-radius:0;background:#70dcf2;width:2px;height:auto;top:0;bottom:0;box-shadow:0 0 8px #67d9ef70}
+.nav-link .count{background:#372d22;border:1px solid #785c37;color:#f4c56e;border-radius:2px;font-family:var(--mono);font-size:10px}
+.privacy{border:1px solid #2a5263;border-radius:2px;background:#0b202c;padding:12px 8px}
+.privacy-dot{background:#78daa5;box-shadow:0 0 6px #78daa56f;border-radius:2px;width:7px;height:7px}
+.privacy strong{color:#a3e4c3;font-family:var(--mono);font-size:10px;letter-spacing:.01em}
+.privacy small{color:#9bbac7;font-size:10px}
+.side-button{border:1px solid transparent;border-radius:2px;padding:9px 8px;font-size:12px}
+.side-button:hover{background:#122b39;border-color:#2a5263}
+.version{font-family:var(--mono);color:#779caa;letter-spacing:.08em;font-size:9px}
+.topbar{height:57px;padding:0 20px;box-shadow:0 2px 8px #0001;gap:12px}
+html[data-theme=dark] .topbar{background:#0a1923}
+.breadcrumb{font-family:var(--mono);font-size:11px;white-space:nowrap}
+.breadcrumb strong{color:var(--accent)}
+.breadcrumb span{color:var(--muted)}
+.btn,.icon-btn,.search,select{border-radius:2px}
+.btn{min-height:34px;font-family:var(--mono);font-size:11px;letter-spacing:-.035em;font-weight:600}
+.btn:hover,.icon-btn:hover{border-color:var(--accent-line)}
+.btn.primary{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--accent) 5%,transparent)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent)}
+.content{max-width:1920px;padding:13px 18px 0}
+.filebar{min-height:48px;padding:8px 11px;gap:10px;border-radius:2px;margin-bottom:16px;border-left:2px solid var(--accent-line)}
+.file-icon{width:30px;height:30px;border:1px solid var(--line);border-radius:2px}
+.file-icon .ico{width:16px;height:16px}
+.file-info strong{font-family:var(--mono);font-weight:550;font-size:12px}
+.file-info small{font-family:var(--mono);font-size:10px;margin-top:2px}
+.tag{border:1px solid var(--line);border-radius:2px;font-family:var(--mono);font-size:10px;letter-spacing:-.02em}
+.tag.warn{border-color:color-mix(in srgb,var(--warning) 45%,var(--line))}
+.tag.danger{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.notice{border:1px solid var(--accent-line);border-radius:2px}
+.page-head{margin-bottom:13px;align-items:flex-end;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.page-head .overline{font-family:var(--mono);font-size:10px;letter-spacing:.105em;font-weight:600;color:var(--accent);margin-bottom:5px}
+.page-head h1{font-size:25px;font-weight:650;letter-spacing:-.025em;line-height:1.2}
+.page-head p{font-size:12px}
+.grid{gap:10px}
+.kpis{margin-bottom:10px;gap:9px}
+.kpi,.panel{position:relative;border-radius:2px;border-color:var(--line);box-shadow:var(--shadow)}
+.kpi,.panel{background-image:linear-gradient(115deg,color-mix(in srgb,var(--accent) 3%,var(--panel)),var(--panel) 42%)}
+.kpi:before,.panel:before{content:"";position:absolute;top:-1px;left:-1px;width:15px;height:11px;border-left:1px solid var(--accent-line);border-top:1px solid var(--accent-line);pointer-events:none}
+.kpi:after,.panel:after{content:"";position:absolute;bottom:-1px;right:-1px;width:15px;height:11px;border-right:1px solid var(--accent-line);border-bottom:1px solid var(--accent-line);pointer-events:none}
+.kpi{padding:10px 11px;min-height:101px;gap:4px;border-top-color:var(--accent-line)}
+.kpi-top span:first-child{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:-.025em;color:var(--muted);font-weight:600;line-height:1.35}
+.kpi-icon{border-radius:2px;width:26px;height:26px;border:1px solid var(--line)}
+.kpi-icon .ico{width:15px;height:15px;stroke-width:1.5}
+.kpi-value{font-family:var(--mono);font-size:26px;letter-spacing:-.06em;font-weight:600;color:var(--accent);line-height:1.18;overflow-wrap:anywhere}
+.kpi small{font-size:10.5px;line-height:1.35}
+.progress{height:4px;border-radius:0;margin-top:2px}
+.progress span{background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 5px,transparent 5px,transparent 7px)}
+.panel{padding:13px 13px 12px}
+.panel h2{display:flex;align-items:center;gap:7px;color:var(--text);font-size:13px;font-weight:650;letter-spacing:.015em;line-height:1.3}
+.panel h2:before{content:"";display:inline-block;width:6px;height:6px;background:var(--accent);flex:none;transform:rotate(45deg)}
+.panel .sub{padding-bottom:8px;margin:4px 0 10px;border-bottom:1px solid var(--line);font-size:11px;line-height:1.4}
+.panel h2:empty{display:none}
+.panel .sub:empty{display:none}
+.chart{height:245px}
+.chart.small{height:202px}
+.chart.tall{height:365px}
+.chart{background-image:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px);background-size:32px 32px}
+.chart svg{font-family:var(--mono)}
+.chart svg path[stroke]{stroke-width:1.7}
+.chart svg circle[stroke-dasharray]{stroke-width:19}
+.chart svg circle:not([stroke-dasharray])[stroke]{stroke-width:19}
+.chart-legend{font-family:var(--mono);gap:7px;font-size:10px;line-height:1.35}
+.chart-legend i{border-radius:0;width:7px;height:7px}
+.chart-empty,.empty{border-radius:2px}
+.rank-list{gap:9px}
+.rank-item{font-size:11.5px;grid-template-columns:18px minmax(0,1fr) auto;gap:6px}
+.rank-index,.rank-num{font-family:var(--mono)}
+.rank-num{color:var(--accent)}
+.rank-bar{height:4px;border-radius:0;background:var(--panel-alt)}
+.rank-bar span{border-radius:0;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 5px,transparent 5px,transparent 7px)}
+.rank-item:nth-child(2n) .rank-bar span{opacity:.82}
+.audit-box{border-radius:2px;padding:9px;background:var(--panel-alt)}
+.audit-box strong{font-family:var(--mono);color:var(--accent);font-size:19px}
+.audit-box span{font-size:11px}
+.data-table th{font-family:var(--mono);color:var(--accent);font-size:10px;letter-spacing:0}
+.data-table th,.data-table td{padding:8px}
+.data-table td{font-size:12px}
+.data-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel-alt) 38%,var(--panel))}
+.data-table tbody tr:hover{background:var(--accent-bg)}
+.pager{font-family:var(--mono);font-size:10px}
+.search:focus,select:focus{border-color:var(--accent-line)}
+.person-card,.avatar,.relation,.ped-node,.ped-scroll{border-radius:2px}
+.bio-head .avatar{border-radius:2px}
+.ped-scroll{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:27px 27px}
+.ped-node{border-color:var(--accent-line)}
+.ped-node:hover{border-color:var(--accent)}
+.ped-node.unknown{border-color:var(--line)}
+.ped-node small,.ped-caption{font-family:var(--mono)}
+.ped-lines{opacity:.8}
+footer{font-family:var(--mono);font-size:10px;margin-top:18px;padding:12px 0 16px}
+.drag-overlay{background:#07131bef}
+.drag-overlay>div{border:1px dashed #66d9ef;border-radius:3px}
+.welcome{padding:36px 16px}
+.welcome .file-icon{background:var(--panel-alt)}
+.callout{border-radius:0}
+.dashboard-grid .grid.three .kpi{min-height:87px;padding:9px}
+.dashboard-grid .grid.three .kpi-value{font-size:24px}
+.dashboard-grid .grid.three .kpi-icon{display:none}
+.dashboard-grid .grid.three .kpi:nth-child(1) .kpi-value{color:var(--danger)}
+.dashboard-grid .grid.three .kpi:nth-child(2) .kpi-value{color:var(--warning)}
+.dashboard-grid .grid.three .kpi:nth-child(3) .kpi-value{color:var(--accent)}
+.dashboard-grid .panel:has(#timeline),.dashboard-grid .panel:has(#sex),.dashboard-grid .panel:has(#status){min-height:0}
+@media(min-width:1280px){
+  #view>.kpis:has(>.kpi:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  #view>.kpis:has(>.kpi:nth-child(6)) .kpi-icon{display:none}
+  #view>.kpis:has(>.kpi:nth-child(6)) .kpi-value{font-size:clamp(18px,1.65vw,28px)}
+  .dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+  .dashboard-grid>.panel:nth-child(1){grid-column:span 2;grid-row:1}
+  .dashboard-grid>.panel:nth-child(2){grid-column:3;grid-row:1}
+  .dashboard-grid>.panel:nth-child(4){grid-column:4;grid-row:1}
+  .dashboard-grid>.panel:nth-child(3){grid-column:span 2;grid-row:2}
+  .dashboard-grid>.panel:nth-child(5){grid-column:3;grid-row:2}
+  .dashboard-grid>.panel:nth-child(6){grid-column:4;grid-row:2}
+  .dashboard-grid .chart{height:235px}
+  .dashboard-grid .chart.small{height:235px}
+  .dashboard-grid>.panel:nth-child(3) .hint{margin-top:10px}
+  .dashboard-grid>.panel:nth-child(3) p:last-child{margin-bottom:0}
+}
+@media(min-width:761px) and (max-width:1120px){
+  .sidebar{width:207px}.brand strong{font-size:19px}.brand small{font-size:7px}main{margin-left:207px}
+}
+@media(max-width:760px){
+  .sidebar{width:228px}
+  main{margin-left:0}
+  .topbar{height:auto;min-height:55px;padding:9px 11px}
+  .content{padding:10px 10px 0}
+  .kpi-value{font-size:23px}
+  .page-head h1{font-size:22px}
+  .filebar{margin-bottom:12px}
+  .chart{height:220px}
+  .dashboard-grid .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dashboard-grid .grid.three .kpi{padding:7px;min-height:90px}
+  .dashboard-grid .grid.three .kpi-top span:first-child{font-size:9px}
+  .dashboard-grid .grid.three .kpi-value{font-size:21px}
+}
+@media(max-width:420px){
+  .btn{font-size:10px;white-space:normal}
+  .dashboard-grid .grid.three{gap:4px}
+  .kpi-top span:first-child{font-size:10px}
+  .kpi-value{font-size:21px}
+  .file-info strong{font-size:11px}
+}
+
+/* Identidade NTA */
+.brand small{display:block;font-size:10px;line-height:1.25;white-space:normal;letter-spacing:0;color:#a7ccda}
+.brand strong{font-size:24px;letter-spacing:.2em}
+
+/* NTA — identificação visual do sexo registrado no GEDCOM */
+:root{--ped-m:#087e99;--ped-m-bg:#e2f3f9;--ped-f:#8a3caf;--ped-f-bg:#f3e8f9;--ped-u:#657680;--ped-u-bg:#edf1f3}
+html[data-theme=dark]{--ped-m:#66d9ef;--ped-m-bg:#102f3b;--ped-f:#e0a2f8;--ped-f-bg:#30203d;--ped-u:#a0b1b9;--ped-u-bg:#1c2931}
+.ped-node.sex-m,.ped-legend .sex-m{--ped-color:var(--ped-m);--ped-bg:var(--ped-m-bg)}
+.ped-node.sex-f,.ped-legend .sex-f{--ped-color:var(--ped-f);--ped-bg:var(--ped-f-bg)}
+.ped-node.sex-u,.ped-legend .sex-u{--ped-color:var(--ped-u);--ped-bg:var(--ped-u-bg)}
+.ped-node.sex-m,.ped-node.sex-f,.ped-node.sex-u{border-color:var(--ped-color);background:var(--ped-bg);border-left-width:3px;color:var(--text)}
+.ped-node.sex-m strong,.ped-node.sex-f strong,.ped-node.sex-u strong{color:var(--ped-color)}
+.ped-node.selected:is(.sex-m,.sex-f,.sex-u){border-color:var(--ped-color);background:color-mix(in srgb,var(--ped-color) 15%,var(--ped-bg));box-shadow:0 0 0 1px var(--ped-color)}
+.ped-node:is(.sex-m,.sex-f,.sex-u):hover{border-color:var(--ped-color);background:color-mix(in srgb,var(--ped-color) 9%,var(--ped-bg))}
+.ped-node:is(.sex-m,.sex-f,.sex-u):focus-visible{outline:2px solid var(--ped-color)}
+.ped-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 9px;font-size:11px;color:var(--muted)}
+.ped-legend span{display:inline-flex;align-items:center;gap:5px}
+.ped-legend i{width:9px;height:9px;border:1px solid var(--ped-color);background:var(--ped-bg);display:inline-block}
+
+
+/* NTA — edição alternativa: visual de ferramenta de desenvolvimento.
+   Identidade própria, cores neutras, destaque azul e ações verdes. */
+:root{
+  --bg:#f4f6f8;--panel:#ffffff;--panel-alt:#eef2f6;--text:#242c35;--muted:#586575;
+  --line:#d0d7de;--accent:#0969c2;--accent2:#258347;--accent3:#a16f21;
+  --accent-bg:#e7f1fc;--accent-line:#a7c0db;--nav:#f9fafb;--nav-text:#394553;
+  --danger:#b42c3a;--warning:#855e09;--shadow:0 1px 2px #242c3508;--radius:7px;
+  --grid-ink:#d0d7de55;--primary:#237c43;--primary-hover:#1b6838;--primary-text:#fff;
+  --nav-hover:#edf1f4;--nav-active:#e8eef4;--panel-soft:#f6f8fa;--nav-brand:#242c35;
+  --ped-m:#0969c2;--ped-m-bg:#eaf3ff;--ped-f:#8250a8;--ped-f-bg:#f7effd;--ped-u:#66727f;--ped-u-bg:#f0f2f4;
+}
+html[data-theme=dark]{
+  --bg:#10151b;--panel:#161d26;--panel-alt:#202a35;--text:#e2e8ef;--muted:#9aa9b8;
+  --line:#34404e;--accent:#78b5fb;--accent2:#60c97f;--accent3:#e3b568;
+  --accent-bg:#1b314b;--accent-line:#476b95;--nav:#121921;--nav-text:#b9c6d4;
+  --danger:#ff8a95;--warning:#e8b65c;--shadow:0 1px 2px #0002;
+  --grid-ink:#34404e55;--primary:#277c45;--primary-hover:#35894f;--primary-text:#fff;
+  --nav-hover:#202a35;--nav-active:#24303d;--panel-soft:#19232e;--nav-brand:#e2e8ef;
+  --ped-m:#78b5fb;--ped-m-bg:#1b304a;--ped-f:#d1a3ef;--ped-f-bg:#352643;--ped-u:#a4b0bd;--ped-u-bg:#252d37;
+}
+body,html[data-theme=dark] body{background:var(--bg);font-size:13px}
+.sidebar{background:var(--nav);border-right:1px solid var(--line);padding:18px 12px 12px}
+.brand{color:var(--nav-brand);padding:5px 7px 20px;gap:10px}
+.brand:after{background:var(--line);bottom:6px}
+.brand-icon{border-radius:8px;background:var(--panel-alt);border-color:var(--line);box-shadow:none}
+.brand-icon svg{color:var(--accent)}
+.brand strong{color:var(--nav-brand);font-family:var(--font);font-size:23px;letter-spacing:.035em;font-weight:700}
+.brand small{color:var(--muted);font-family:var(--font);font-size:11px;font-weight:500;line-height:1.25}
+.nav-label{font-family:var(--font);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-size:10px;font-weight:650}
+nav{gap:3px}
+.nav-link{border-radius:6px;border:1px solid transparent;padding:9px 10px;min-height:39px;font-size:12.5px;font-weight:500;color:var(--nav-text)}
+.nav-link .ico{color:var(--muted);width:17px;height:17px}
+.nav-link:hover{background:var(--nav-hover);border-color:transparent;color:var(--text)}
+.nav-link.active{background:var(--nav-active);color:var(--text);border-color:transparent;font-weight:650}
+.nav-link.active .ico{color:var(--accent)}
+.nav-link.active:before{background:var(--accent);height:20px;top:50%;bottom:auto;transform:translateY(-50%);border-radius:8px;box-shadow:none;width:3px}
+.nav-link .count{color:var(--muted);background:var(--panel-alt);border:1px solid var(--line);border-radius:20px;font-size:10px;font-family:var(--font);padding:1px 6px}
+.privacy{background:var(--panel-soft);border:1px solid var(--line);border-radius:7px}
+.privacy-dot{width:8px;height:8px;box-shadow:none;background:var(--accent2);border-radius:50%}
+.privacy strong{color:var(--text);font-family:var(--font);font-size:11px;font-weight:650}
+.privacy small{color:var(--muted);font-size:11px}
+.side-button{color:var(--nav-text);font-size:12px;border-radius:6px}
+.side-button:hover{background:var(--nav-hover);border-color:transparent}
+.version{color:var(--muted);font-family:var(--mono);letter-spacing:0}
+.topbar,html[data-theme=dark] .topbar{background:var(--panel);box-shadow:none;border-bottom:1px solid var(--line)}
+.breadcrumb{font-family:var(--font);font-size:12px}
+.breadcrumb strong{color:var(--text)}
+.btn,.icon-btn,.search,select{border-radius:6px}
+.btn{font-family:var(--font);letter-spacing:0;font-size:12px;font-weight:600;min-height:34px;background:var(--panel-soft)}
+.btn:hover,.icon-btn:hover{background:var(--nav-hover);border-color:var(--line)}
+.btn.primary{background:var(--primary);border-color:color-mix(in srgb,var(--primary) 75%,#000);color:var(--primary-text);box-shadow:none}
+.btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.filebar{border:1px solid var(--line);border-radius:7px;box-shadow:none}
+.file-icon{border-radius:6px;background:var(--panel-alt);color:var(--muted)}
+.file-info strong{font-family:var(--font);font-size:13px;font-weight:650}
+.file-info small{font-family:var(--font);font-size:11px}
+.tag{border-radius:20px;font-family:var(--font);font-size:11px;letter-spacing:0;font-weight:550;padding:3px 8px}
+.tag.warn{border-color:color-mix(in srgb,var(--warning) 45%,var(--line))}
+.tag.danger{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.notice{border-radius:6px}
+.page-head{border-bottom:0;padding-bottom:0;margin:18px 0 14px}
+.page-head .overline{color:var(--muted);font-family:var(--font);letter-spacing:.045em;font-weight:650}
+.page-head h1{font-family:var(--font);font-size:26px;font-weight:650;letter-spacing:-.03em}
+.page-head p{font-size:12.5px}
+.grid{gap:12px}
+.kpi,.panel{border-radius:7px;background:var(--panel);background-image:none;border:1px solid var(--line);box-shadow:var(--shadow)}
+.kpi:before,.panel:before,.kpi:after,.panel:after{display:none}
+.kpi{padding:12px;min-height:100px}
+.kpi-top span:first-child{font-family:var(--font);font-size:11px;text-transform:none;color:var(--muted);letter-spacing:0;font-weight:550}
+.kpi-icon{background:var(--panel-alt);color:var(--muted);border-radius:6px;border:1px solid var(--line)}
+.kpi-value{font-family:var(--font);font-weight:650;font-size:27px;letter-spacing:-.045em;color:var(--text);font-variant-numeric:tabular-nums}
+.kpi small{font-size:11px}
+.progress{border-radius:10px;background:var(--line);height:5px}
+.progress span{background:var(--accent2);border-radius:10px}
+.panel{padding:14px}
+.panel h2{font-size:14px;font-weight:650;letter-spacing:0}
+.panel h2:before{display:none}
+.panel .sub{border-bottom:1px solid var(--line);font-size:11.5px;padding-bottom:9px;margin-bottom:10px}
+.chart{background:none}
+.chart svg{font-family:var(--font)}
+.chart svg path[stroke]{stroke-width:2}
+.chart-legend{font-family:var(--font);font-size:11px}
+.chart-legend i{border-radius:2px}
+.chart-empty,.empty{border-radius:6px}
+.rank-index,.rank-num{font-family:var(--mono);color:var(--muted)}
+.rank-num{color:var(--text);font-weight:600}
+.rank-bar,.rank-bar span{border-radius:4px}
+.rank-bar{background:var(--panel-alt);height:5px}
+.rank-bar span{background:var(--accent)}
+.audit-box{border-radius:6px;background:var(--panel-soft)}
+.audit-box strong{font-family:var(--font);color:var(--text)}
+.audit-box span{font-size:11.5px}
+.data-table th{color:var(--muted);font-family:var(--font);text-transform:none;background:var(--panel-alt);font-size:11px;font-weight:650}
+.data-table td{font-size:12px}
+.data-table tbody tr:nth-child(even){background:var(--panel-soft)}
+.data-table tbody tr:hover{background:var(--accent-bg)}
+.pager{font-family:var(--font);font-size:11px}
+.person-card,.avatar,.relation,.ped-node,.ped-scroll{border-radius:6px}
+.person-card.active,.person-card:hover{background:var(--accent-bg);border-color:var(--accent-line)}
+.bio-head .avatar{border-radius:6px}
+.ped-scroll{background-color:var(--panel-soft);background-image:radial-gradient(var(--line) .8px,transparent .8px);background-size:16px 16px}
+.ped-node.selected:is(.sex-m,.sex-f,.sex-u){box-shadow:0 0 0 1px var(--ped-color)}
+.ped-legend i{border-radius:3px}
+.ped-caption,.ped-node small{font-family:var(--font)}
+footer{font-family:var(--font);font-size:11px}
+.drag-overlay{background:#111c28e8}
+.drag-overlay>div{border-radius:8px;border-color:#78b5fb}
+.callout{border-radius:0 6px 6px 0}
+@media(max-width:760px){.page-head h1{font-size:22px}.kpi-value{font-size:23px}.dashboard-grid .grid.three .kpi-top span:first-child{font-size:10px}}
+@media(max-width:420px){.kpi-top span:first-child{font-size:10px}.btn{font-size:11px}}
+
+
+/* Cabeçalho institucional — Endogamia Barbalhense (sem menu do portal). */
+:root{--portal-header-height:69px;--portal-bg:#fff;--portal-ink:#202b34;--portal-muted:#536773;--portal-line:#e4e8eb}
+html[data-theme=dark]{--portal-bg:#1c272f;--portal-ink:#e9f0f4;--portal-muted:#aebfc9;--portal-line:#3b4c56}
+.portal-header{position:sticky;top:0;z-index:30;height:var(--portal-header-height);background:var(--portal-bg);color:var(--portal-ink);border-bottom:1px solid var(--portal-line)}
+.portal-header-inner{max-width:1120px;height:100%;margin:auto;padding:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.portal-brand{display:flex;align-items:center;gap:13px;min-width:0;color:var(--portal-ink)}
+.portal-brand img{width:48px;height:48px;object-fit:contain;flex:none;display:block}
+.portal-brand strong{display:block;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.035em}
+.portal-brand small{display:block;color:var(--portal-muted);font-size:11px;line-height:1.4;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+.portal-controls{display:flex;align-items:center;gap:6px;flex:none;color:var(--portal-muted)}
+.portal-controls #theme,.portal-font-label{width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:inherit;border-radius:9px;cursor:pointer}
+.portal-controls #theme{font-size:0;gap:0}
+.portal-controls #theme .ico{width:19px;height:19px}
+.portal-font-label{font-size:13px;font-weight:650}
+.portal-controls #theme:hover,.portal-font-label:hover,.portal-font-check:checked+.portal-font-label{background:var(--panel-alt);color:var(--portal-ink)}
+.portal-font-check{position:absolute;width:1px;height:1px;min-width:0;min-height:0;margin:0;padding:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.portal-font-check:focus-visible+.portal-font-label{outline:2px solid var(--accent);outline-offset:3px}
+html:has(.portal-font-check:checked) .content{zoom:1.12}
+.layout,main{min-height:calc(100vh - var(--portal-header-height))}
+.sidebar{top:var(--portal-header-height)}
+.topbar{top:var(--portal-header-height)}
+@media(max-width:1160px){.portal-header-inner{padding:0 18px}}
+@media(max-width:760px){:root{--portal-header-height:64px}.portal-header-inner{padding:0 12px;gap:8px}.portal-brand{gap:9px}.portal-brand img{width:41px;height:41px}.portal-brand strong{font-size:17px}.portal-brand small{font-size:9px;letter-spacing:.10em}.portal-controls{gap:1px}.portal-controls #theme,.portal-font-label{width:35px;height:35px}.topbar{top:auto}}
+@media(max-width:360px){.portal-brand strong{font-size:15px}.portal-brand small{font-size:8px}.portal-brand img{width:35px;height:35px}.portal-controls #theme,.portal-font-label{width:31px}}
+
+
+/* Escolha de base demonstrativa */
+.demo-picker{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.demo-picker label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}.demo-picker select{min-height:34px;padding:6px 25px 6px 9px;max-width:100%;color:var(--text);background:var(--panel);border:1px solid var(--line);font-size:12px}.file-info .demo-context{white-space:normal;line-height:1.35;margin-top:3px;max-width:75ch}.filebar{height:auto;min-height:58px}.file-info{min-width:0}.file-info strong{overflow-wrap:anywhere}.demo-picker .btn{white-space:nowrap}@media(max-width:760px){.top-actions{gap:7px}.demo-picker{flex-wrap:wrap}.demo-picker label{width:100%}.demo-picker select{min-width:128px}}@media(max-width:440px){.demo-picker{width:100%}.demo-picker select{flex:1}.demo-picker .btn{flex:0 auto}.top-actions>#upload{width:100%}}
+
+/* GEDCOM import dialog */
+#import-dialog{width:min(520px,calc(100% - 28px));max-height:85vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:22px;box-shadow:0 15px 50px #0005}
+#import-dialog::backdrop{background:#0009}
+#import-dialog h2{font-size:20px;margin:0 0 10px}
+#import-dialog p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}
+#import-dialog label{display:block;font-weight:600;font-size:13px;margin:0 0 6px}
+#import-dialog input{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);padding:10px;font:inherit}
+#import-dialog .import-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#import-dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#import-dialog .import-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
+#import-dialog .import-hint{font-size:12px;margin-top:8px}
+
+.rev-layout{grid-template-columns:minmax(280px, .85fr) minmax(0,1.25fr);align-items:start}
+.rev-toolbar,.rev-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rev-filters>*{min-width:0;flex:1 1 170px}
+.rev-list{display:grid;gap:6px;max-height:65vh;overflow:auto}
+.rev-item{background:var(--panel-alt);color:var(--text);padding:11px;text-align:left;display:grid;gap:5px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.rev-item.active,.rev-item:hover{border-color:var(--accent);background:var(--accent-bg)}
+.rev-item .tag{justify-self:start}.rev-item small{color:var(--muted);overflow-wrap:anywhere}
+.rev-info{background:var(--panel-alt);border:1px solid var(--line);padding:12px;margin:10px 0;border-radius:6px}
+.rev-info p{margin:6px 0}.rev-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#rev-editor form{display:grid;gap:10px;margin-top:12px}
+#rev-editor fieldset{border:1px solid var(--line);margin:0;padding:10px;min-width:0;border-radius:6px}
+#rev-editor legend{font-weight:650;padding:0 5px}
+#rev-editor label{display:grid;gap:4px;font-size:12px;color:var(--text)}
+#rev-editor input,#rev-editor select,#rev-editor textarea{width:100%;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:5px;font:inherit}
+.rev-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rev-fields label:has([name=NAME]){grid-column:1/-1}
+.rev-raw{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:var(--panel-alt);padding:10px;border:1px solid var(--line)}
+#rev-editor details{margin-top:10px}#rev-editor summary{cursor:pointer;color:var(--accent)}
+@media(max-width:950px){.rev-layout{grid-template-columns:1fr}.rev-list{max-height:45vh}}@media(max-width:540px){.rev-fields{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header class="portal-header" aria-label="NTA — Catálogo de ferramentas">
+  <div class="portal-header-inner">
+    <a class="portal-brand" href="../" aria-label="Voltar ao catálogo NTA">
+      <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;border:1px solid currentColor;border-radius:9px;font-weight:800;font-size:12px;letter-spacing:.04em">NTA</span>
+      <span><strong>Núcleo de Tecnologia Ancestral</strong><small>← Voltar ao catálogo de ferramentas</small></span>
+    </a>
+    <div class="portal-controls">
+      <button id="theme" type="button" title="Alternar tema"></button>
+      <input id="portal-font-large" class="portal-font-check" type="checkbox" aria-label="Aumentar tamanho do conteúdo">
+      <label class="portal-font-label" for="portal-font-large" title="Aumentar ou restaurar tamanho do conteúdo">A+</label>
+    </div>
+  </div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#visao"><span class="brand-icon"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V19M20 25L9 15M20 25l11-10M20 18L12 8M20 18l8-10M9 31h22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="15" r="3" fill="currentColor"/><circle cx="31" cy="15" r="3" fill="currentColor"/><circle cx="12" cy="8" r="3" fill="currentColor"/><circle cx="28" cy="8" r="3" fill="currentColor"/><circle cx="20" cy="5" r="2.5" fill="currentColor"/></svg></span><span><strong>Prisma Genealógico</strong><small>Observatório e revisão<br>de GEDCOM</small></span></a>
+  <div class="nav-label">CENTRAL DE ANÁLISE</div>
+  <nav id="nav" aria-label="Módulos"></nav>
+  <div class="side-bottom">
+    <div class="privacy"><span class="privacy-dot"></span><div><strong>MODO LOCAL</strong><small>Seu GEDCOM fica no navegador.</small></div></div>
+    
+    <button id="reset" class="side-button" type="button"></button>
+    <p class="version">PRISMA · V2.0 · REVISÃO</p>
+  </div>
+</aside>
+<main id="main">
+  <header class="topbar">
+    <div class="top-left"><button id="menu" class="icon-btn mobile-menu" aria-label="Abrir menu"></button><span class="breadcrumb">Prisma <span> / </span><strong id="crumb">Visão geral</strong></span></div>
+    <div class="top-actions"><div class="demo-picker"><label for="demo-choice">Exemplo GEDCOM</label><select id="demo-choice" aria-label="Escolher exemplo GEDCOM"><option value="historico" selected>Dom Pedro II</option><option value="simpsons">Os Simpsons</option><option value="jesus">Genealogia de Jesus</option></select><button id="demo" class="btn secondary" type="button">Carregar exemplo</button></div><button id="upload" class="btn primary">Importar GEDCOM</button></div>
+    <input id="file" type="file" accept=".ged,.gedcom" hidden>
+  </header>
+  <div class="content">
+    <section id="filebar" class="filebar" aria-live="polite"></section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="view" aria-live="off"></div>
+    <footer><span>NTA · Prisma Genealógico</span><span>Dados processados exclusivamente neste navegador, sem envio de GEDCOM a servidores externos.</span></footer>
+  </div>
+</main>
+</div>
+<div id="drag" class="drag-overlay" hidden><div><span id="drag-icon"></span><h2>Solte seu arquivo GEDCOM</h2><p>Leitura privada, diretamente no navegador.</p></div></div>
+<dialog id="import-dialog" aria-labelledby="import-title"><h2 id="import-title">Importar GEDCOM</h2><p>Escolha um arquivo do seu dispositivo ou informe o link direto de um GEDCOM.</p><button id="choose-local" class="btn secondary" type="button">Selecionar arquivo local</button><hr><form id="remote-form"><label for="gedcom-url">Importar por link (URL)</label><input id="gedcom-url" type="url" placeholder="https://exemplo.org/familia.ged" required autocomplete="off" spellcheck="false" aria-describedby="remote-hint"><p id="remote-hint" class="import-hint">Use um link HTTPS que permita baixar o arquivo diretamente. O Prisma não envia seu GEDCOM a outros servidores. Se o site bloquear a leitura pelo navegador, baixe o arquivo e importe-o localmente.</p><div class="import-actions"><button id="import-cancel" class="btn secondary" type="button">Cancelar</button><button class="btn primary" type="submit">Importar pelo link</button></div></form></dialog>
+<noscript>Ative o JavaScript no navegador para utilizar o Prisma Genealógico.</noscript>
+<script>/* Motor independente de interface — processamento local. */
+(function(root){
+'use strict';
+const norm = s => String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ').trim();
+const unique = a => [...new Set(a.filter(Boolean))];
+const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const monthFull = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mods={ABT:'cerca de',EST:'estimado',CAL:'calculado',BEF:'antes de',AFT:'depois de',BET:'entre',AND:'e',FROM:'de',TO:'até',INT:'interpretado'};
+function date(raw=''){
+ const txt=String(raw).trim(), s=txt.toUpperCase().replace(/^@#D[^@]+@\s*/,'');
+ const mod=s.match(/^(ABT|EST|CAL|BEF|AFT|BET|FROM|TO|INT)\b/)?.[1]||'';
+ const years=[...s.matchAll(/\b(\d{3,4})(?:\/\d{1,4})?\b/g)].map(m=>+m[1]).filter(y=>y>0&&y<=9999);
+ const mo=s.match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/);
+ const day=mo ? Number(s.slice(0,mo.index).match(/\b(\d{1,2})\s*$/)?.[1])||null : null;
+ const year=years[0]??null, end=(mod==='BET'||mod==='FROM')?years[1]??null:null;
+ const month=mo?months.indexOf(mo[1])+1:null;
+ const exact=!mod&&!txt.includes('/')&&!/@#D(?!GREGORIAN)/i.test(txt)&&!s.includes('B.C.');
+ const validGregorian= !/@#D(?!GREGORIAN)/i.test(txt)&&!s.includes('B.C.');
+ return {raw:txt,year:validGregorian?year:null,month:validGregorian?month:null,day,end:validGregorian?end:null,mod,exact,display:txt.replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi,m=>monthFull[months.indexOf(m.toUpperCase())]).replace(/\b(ABT|EST|CAL|BEF|AFT|BET|AND|FROM|TO|INT)\b/gi,m=>mods[m.toUpperCase()])};
+}
+function decode(buffer){
+ const bytes=new Uint8Array(buffer);
+ let text,encoding='UTF-8';
+ if(bytes[0]===255&&bytes[1]===254){encoding='UTF-16 LE';text=new TextDecoder('utf-16le').decode(bytes);}
+ else if(bytes[0]===254&&bytes[1]===255){encoding='UTF-16 BE';text=new TextDecoder('utf-16be').decode(bytes);}
+ else{
+ const header=new TextDecoder('windows-1252').decode(bytes.slice(0,8192));
+ const declared=header.match(/^1\s+CHAR\s+([^\r\n]+)/mi)?.[1]?.trim().toUpperCase()||'';
+ try {text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+ catch {encoding='ISO-8859-1 / Windows-1252';text=new TextDecoder('windows-1252').decode(bytes);}
+ if(declared==='ANSEL') throw Error('O arquivo declara ANSEL. Exporte novamente em UTF-8 ou ISO-8859-1 para preservar os caracteres.');
+ }
+ return {text:text.replace(/^\uFEFF/,''),encoding};
+}
+const children=(n,t)=>n?.children?.filter(c=>c.tag===t)||[];
+const child=(n,t)=>children(n,t)[0];
+const val=(n,t)=>child(n,t)?.value||'';
+const pointer=s=>/^@[^@\s]+@$/.test(s);
+const eventTags={BIRT:'Nascimento',DEAT:'Óbito',BURI:'Sepultamento',CHR:'Batismo',BAPM:'Batismo',MARR:'Casamento',DIV:'Divórcio',RESI:'Residência',OCCU:'Ocupação',EDUC:'Escolaridade',EMIG:'Emigração',IMMI:'Imigração',CENS:'Censo',ADOP:'Adoção',BARM:'Bar mitzvah',BASM:'Bat mitzvah',BLES:'Bênção',CONF:'Confirmação',CREM:'Cremação',EVEN:'Evento',FACT:'Atributo',RETI:'Aposentadoria',NATU:'Naturalização',PROB:'Inventário',WILL:'Testamento',ENGA:'Noivado',MARB:'Proclamas',MARC:'Contrato de casamento',MARL:'Licença de casamento',MARS:'Acordo matrimonial',ANUL:'Anulação',DIVF:'Pedido de divórcio',GRAD:'Formatura',ORDN:'Ordenação',FCOM:'Primeira comunhão',BAPL:'Batismo SUD',CONL:'Confirmação SUD',ENDL:'Investidura SUD',SLGC:'Selamento de filho SUD',SLGS:'Selamento conjugal SUD',DSCR:'Descrição física',IDNO:'Identificação',NATI:'Nacionalidade',NCHI:'Número de filhos',NMR:'Número de casamentos',PROP:'Propriedade',RELI:'Religião',TITL:'Título',SSN:'Registro previdenciário',CAST:'Condição social'};
+function parse(text,encoding='UTF-8'){
+ const records=[], stack=[], warnings=[];
+ let malformed=0; const warning=(s)=>{if(warnings.length<100)warnings.push(s);};
+ for(const [i,line] of text.split(/\r\n|\n|\r/).entries()){
+  if(!line.trim())continue;
+  const m=line.match(/^\s*(\d+)\s+(?:(@[^@\s]+@)\s+)?([A-Za-z0-9_]+)(?:\s(.*))?$/);
+  if(!m){malformed++;warning('Linha '+(i+1)+': estrutura não reconhecida.');continue;}
+  const level=+m[1],tag=m[3].toUpperCase(),value=m[4]||'';
+  if(level>stack.length){malformed++;warning('Linha '+(i+1)+': nível hierárquico inválido.');continue;}
+  stack.length=level;
+  const parent=stack[level-1];
+  if((tag==='CONT'||tag==='CONC')&&parent){parent.value+=(tag==='CONT'?'\n':'')+value;continue;}
+  const n={tag,id:m[2]||'',value,children:[]};
+  if(level===0)records.push(n);else parent.children.push(n);
+  stack[level]=n;
+ }
+ const byId=new Map(), duplicateIds=[];
+ for(const r of records){if(r.id){if(byId.has(r.id)){duplicateIds.push(r.id);continue;}byId.set(r.id,r);}}
+ const head=records.find(r=>r.tag==='HEAD');
+ const version=val(child(head,'GEDC'),'VERS')||'Não declarada';
+ const people=new Map(),families=new Map(),sources=new Map(),notes=new Map(), cited=new Set();
+ for(const r of byId.values()){
+  if(r.tag==='SOUR')sources.set(r.id,r);
+  if(r.tag==='NOTE'||r.tag==='SNOTE')notes.set(r.id,r);
+ }
+ function noteText(n){const ref=pointer(n.value)?notes.get(n.value):null;return ref?(ref.value||val(ref,'TEXT')):n.value;}
+ const getNotes=n=>[...children(n,'NOTE'),...children(n,'SNOTE')].map(noteText).filter(Boolean);
+ const getSources=n=>children(n,'SOUR').map(s=>({id:pointer(s.value)?s.value:'',title:pointer(s.value)?val(sources.get(s.value),'TITL')||val(sources.get(s.value),'ABBR')||s.value:s.value,page:val(s,'PAGE'),text:val(child(s,'DATA'),'TEXT')||val(s,'TEXT'),notes:getNotes(s)}));
+ const events=n=>n.children.filter(x=>eventTags[x.tag]||x.tag.startsWith('_')&&(child(x,'DATE')||child(x,'PLAC'))).map(x=>({tag:x.tag,label: val(x,'TYPE')||eventTags[x.tag]||'Evento personalizado ('+x.tag+')',value:x.value,date:date(val(x,'DATE')),place:val(x,'PLAC'),notes:getNotes(x),sources:getSources(x)}));
+ function person(r){
+  const name=child(r,'NAME'), raw=name?.value||'', slash=raw.match(/^(.*?)\/([^/]*)\/(.*)$/);
+  const given=val(name,'GIVN')||slash?.[1]?.trim()||(!slash?raw.trim():''), surname=val(name,'SURN')||slash?.[2]?.trim()||'';
+  const full=raw.replace(/\//g,' ').replace(/\s+/g,' ').trim()||[given,surname].filter(Boolean).join(' ')||'Nome não registrado';
+  const sex=val(r,'SEX').toUpperCase();
+  const p={id:r.id,name:full,given,surname,sex:sex==='M'||sex==='F'?sex:'U',names:children(r,'NAME').map(n=>n.value.replace(/\//g,' ').trim()),events:events(r),famc:unique(children(r,'FAMC').map(n=>n.value)),fams:unique(children(r,'FAMS').map(n=>n.value)),notes:getNotes(r),sources:getSources(r),parents:[],spouses:[],kids:[]};
+  p.birth=p.events.find(e=>e.tag==='BIRT');p.death=p.events.find(e=>e.tag==='DEAT');p.burial=p.events.find(e=>e.tag==='BURI');
+  p.dead=!!(p.death && p.death.value.toUpperCase()!=='N'||p.burial);
+  p.search=norm([p.name,p.given,p.surname,p.id,...p.names].join(' '));return p;
+ }
+ for(const r of byId.values()){
+  if(r.tag==='INDI')people.set(r.id,person(r));
+  if(r.tag==='FAM'){
+   const partners=unique([...children(r,'HUSB'),...children(r,'WIFE')].map(n=>n.value));
+   families.set(r.id,{id:r.id,partners,husband:val(r,'HUSB'),wife:val(r,'WIFE'),children:unique(children(r,'CHIL').map(n=>n.value)),events:events(r),notes:getNotes(r),sources:getSources(r)});
+  }
+ }
+ const missing=[],miss=(id,ref)=>missing.push({id,ref});
+ for(const p of people.values()){
+  for(const id of p.famc){const f=families.get(id);if(f){if(!f.children.includes(p.id))f.children.push(p.id);}else miss(p.id,id);}
+  for(const id of p.fams){const f=families.get(id);if(f){if(!f.partners.includes(p.id))f.partners.push(p.id);}else miss(p.id,id);}
+ }
+ for(const f of families.values()){
+  for(const id of f.partners){const p=people.get(id);if(p){p.fams.push(f.id);p.spouses.push(...f.partners.filter(x=>x!==id));p.kids.push(...f.children);}else miss(f.id,id);}
+  for(const id of f.children){const p=people.get(id);if(p){p.famc.push(f.id);p.parents.push(...f.partners);}else miss(f.id,id);}
+ }
+ for(const p of people.values()){for(const k of ['famc','fams','parents','spouses','kids'])p[k]=unique(p[k]);}
+ function scan(nodes, owner){const pending=[...nodes];while(pending.length){const n=pending.pop();if(n.tag==='SOUR'&&pointer(n.value)){cited.add(n.value);if(!sources.has(n.value))miss(owner,n.value);}if((n.tag==='NOTE'||n.tag==='SNOTE')&&pointer(n.value)&&!notes.has(n.value))miss(owner,n.value);for(const c of n.children)pending.push(c);}}
+ for(const r of records)scan(r.children,r.id||r.tag);
+ if(!people.size)throw Error('Nenhum indivíduo (INDI) encontrado. Verifique se o arquivo é um GEDCOM válido.');
+ return {people,families,sources,notes,cited,version,encoding,warnings,malformed,duplicateIds,missing};
+}
+const yr=e=>e?.date?.year??null;
+const age=(b,e)=>{if(yr(b)==null||yr(e)==null||['BEF','AFT','BET','FROM','TO','INT'].includes(b.date.mod)||['BEF','AFT','BET','FROM','TO','INT'].includes(e.date.mod)||!['','ABT','EST','CAL'].includes(b.date.mod)||!['','ABT','EST','CAL'].includes(e.date.mod))return null;let a=yr(e)-yr(b);if(b.date.month&&e.date.month&&(e.date.month<b.date.month||(e.date.month===b.date.month&&b.date.day&&e.date.day&&e.date.day<b.date.day)))a--;return a;};
+// Limites conservadores para datas com intervalos, evitando afirmar uma idade exata.
+function ageRange(b,e){
+ const a=age(b,e);if(a!==null)return [a,a];
+ const bounds=ev=>{const d=ev?.date;if(d?.year==null)return [-Infinity,Infinity];if(d.mod==='BEF'||d.mod==='TO')return [-Infinity,d.year];if(d.mod==='AFT')return [d.year,Infinity];if(d.mod==='BET'||d.mod==='FROM')return d.end!=null?[Math.min(d.year,d.end),Math.max(d.year,d.end)]:[d.year,Infinity];if(d.mod==='INT')return [-Infinity,Infinity];return [d.year,d.year];};
+ const [bl,bh]=bounds(b),[el,eh]=bounds(e);const lo=el-bh-1,hi=eh-bl;return [Number.isNaN(lo)?-Infinity:lo,Number.isNaN(hi)?Infinity:hi];
+}
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const pct=(a,b)=>b?100*a/b:null;
+const decade=y=>Math.floor(y/10)*10;
+const century=y=>Math.ceil(y/100);
+const roman = n => {let s='';for(const [v,c] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v;}return s;};
+const inc=(m,k,v=1)=>m.set(k,(m.get(k)||0)+v);
+const rank=m=>[...m.entries()].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'pt-BR'));
+const placeKey=s=>norm(s).split(',').map(x=>x.trim()).filter(Boolean).join(', ');
+const placeBase=s=>placeKey(s).split(',')[0];
+const samePlace=(a,b)=>{const x=placeKey(a).split(', '),y=placeKey(b).split(', ');return x.slice(0,Math.min(x.length,y.length)).every((p,i)=>p===y[i]);};
+const kinds={death:'Óbito anterior ao nascimento',age:'Longevidade superior a 115 anos',living:'Sem óbito após 110 anos',parent:'Idade parental incompatível',wedding:'Casamento fora do ciclo de vida',alone:'Indivíduo isolado',duplicate:'Possível duplicata',reference:'Referência inexistente',id:'ID repetido',cycle:'Ciclo de ancestralidade'};
+function audit(db,now=new Date().getFullYear()){
+ const alerts=[], seen=new Set(); const {people,families}=db;
+ const add=(kind,id,desc,level='Atenção')=>{const k=[kind,id,desc].join('|');if(seen.has(k))return;seen.add(k);alerts.push({kind,type:kinds[kind],id,name:people.get(id)?.name||'Registro familiar ou documental',desc,level});};
+ const approx=e=>e?.date?.mod?' (data modificada)':'';
+ for(const p of people.values()){
+  const end=yr(p.death)!==null?p.death:p.burial||p.death,a=age(p.birth,end),ar=ageRange(p.birth,end), b=yr(p.birth);
+  if(ar[1]<0)add('death',p.id,'Óbito/sepultamento '+end.date.display+' anterior ao nascimento '+p.birth.date.display+approx(p.birth)+approx(p.death),'Alta');
+  if(ar[0]>115)add('age',p.id,(a!==null?'Idade calculada de '+a+' anos':'Idade mínima estimável de '+ar[0]+' anos')+approx(p.birth)+approx(end)+'.','Alta');
+  if(!p.dead&&b!==null&&ageRange(p.birth,{date:date(String(now))})[0]>110)add('living',p.id,'Nascimento em '+p.birth.date.display+'; sem óbito ou sepultamento registrado.');
+  if(!p.famc.some(id=>families.has(id))&&!p.fams.some(id=>families.has(id)))add('alone',p.id,'Nenhum vínculo familiar válido (FAMC/FAMS ou referência inversa).','Informativa');
+ }
+ for(const f of families.values()){
+  for(const id of f.partners){const p=people.get(id);if(!p)continue;
+   for(const w of f.events.filter(e=>e.tag==='MARR')){
+    const a=ageRange(p.birth,w), d=ageRange(w,yr(p.death)!==null?p.death:p.burial||p.death);
+    if(a[1]<0||d[1]<0)add('wedding',id,'Casamento '+w.date.display+' em '+f.id+' fora do intervalo de vida registrado.','Alta');
+   }
+   for(const cid of f.children){const c=people.get(cid);if(!c)continue;
+    const a=age(p.birth,c.birth), ar=ageRange(p.birth,c.birth), sex=p.sex==='U'?(id===f.wife?'F':id===f.husband?'M':'U'):p.sex, max=sex==='F'?65:sex==='M'?85:85;
+    if(ar[1]<13||ar[0]>max)add('parent',id,(a!==null?'Idade de '+a+' anos':'Intervalo de idade incompatível')+' no nascimento de '+c.name+' ('+cid+', '+c.birth.date.display+'). Verificar filiação biológica.','Alta');
+   }
+  }
+ }
+ const groups=new Map();
+ for(const p of people.values()){const y=yr(p.birth), key=norm(p.name);if(!y||!p.given||p.name==='Nome não registrado')continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
+ for(const arr of groups.values()){arr.sort((a,b)=>yr(a.birth)-yr(b.birth));let lo=0;for(let i=0;i<arr.length;i++){while(yr(arr[i].birth)-yr(arr[lo].birth)>2)lo++;if(i>lo){const p=arr[i],q=arr[lo];add('duplicate',p.id,'Nome igual e nascimento até 2 anos de diferença: '+q.name+' '+q.id+' ('+yr(q.birth)+') e '+p.id+' ('+yr(p.birth)+'). Não mesclar automaticamente.');}}}
+ for(const {id,ref} of db.missing)add('reference',id,'Ponteiro '+ref+' não encontrado no arquivo.','Alta');
+ for(const id of db.duplicateIds)add('id',id,'O mesmo identificador está declarado mais de uma vez; primeira ocorrência usada.','Alta');
+ // Detecção de ciclos em grafo dirigido, sem recursão profunda.
+ const color=new Map();
+ for(const p of people.values()){if(color.has(p.id))continue;const stack=[[p.id,0]];color.set(p.id,1);while(stack.length){const top=stack.at(-1),ps=people.get(top[0])?.parents||[];if(top[1]>=ps.length){color.set(top[0],2);stack.pop();continue;}const id=ps[top[1]++];if(!people.has(id))continue;if(color.get(id)===1)add('cycle',top[0],'Ciclo de filiação envolvendo '+id+'.','Alta');else if(!color.has(id)){color.set(id,1);stack.push([id,0]);}}}
+ return alerts;
+}
+function analyze(db){
+ const ps=[...db.people.values()], fs=[...db.families.values()], count=ps.length, years=[], birth=new Map(), death=new Map(), sex=[0,0,0],status=[0,0], surnameMap=new Map(), given=[new Map(),new Map(),new Map()], longevity=[],marriages=new Map(), mothersFirst=[],mothersLast=[], seasonal=[Array(12).fill(0),Array(12).fill(0),Array(12).fill(0)], birthPlaces=new Map(),marriagePlaces=new Map(),deathPlaces=new Map(),places=new Map(), routes=new Map();
+ let complete=0, comparable=0,moved=0;
+ function recordEvent(e,map,monthIndex,placeMap){const y=yr(e);if(y!==null){inc(map,decade(y));if(e.date.month)seasonal[monthIndex][e.date.month-1]++;}else if(e?.date.month)seasonal[monthIndex][e.date.month-1]++;
+ if(e?.place){inc(placeMap,e.place.trim());inc(places,e.place.trim());}}
+ function trackYears(events){for(const e of events){if(yr(e)!==null)years.push(yr(e));if(e.date.end!==null)years.push(e.date.end);}}
+ for(const p of ps){
+  const y=yr(p.birth);trackYears(p.events);
+  if(y!==null&&p.birth?.place)complete++;
+  const si=p.sex==='M'?0:p.sex==='F'?1:2;sex[si]++;status[p.dead?0:1]++;
+  if(p.surname){for(const surname of unique(p.surname.split(',').map(x=>x.trim()))){const key=norm(surname);let r=surnameMap.get(key);if(!r)surnameMap.set(key,r={name:surname,count:0,min:null,max:null});r.count++;if(y!==null){r.min=r.min===null?y:Math.min(r.min,y);r.max=r.max===null?y:Math.max(r.max,y);}}}
+  if(p.given){const g=p.given.split(/\s+/)[0];const key=norm(g); const m=given[si];const prev=m.get(key)||[g,0];prev[1]++;m.set(key,prev);}
+  const a=age(p.birth,p.death);if(a!==null&&a>=0&&a<=115)longevity.push(a);
+  recordEvent(p.birth,birth,0,birthPlaces);recordEvent(p.death,death,2,deathPlaces);
+  for(const e of p.events)if(!['BIRT','DEAT'].includes(e.tag)&&e.place)inc(places,e.place.trim());
+  if(p.birth?.place&&p.death?.place){comparable++;if(!samePlace(p.birth.place,p.death.place)){moved++;inc(routes,p.birth.place+' → '+p.death.place);}}
+  const ownMarriages = p.fams.flatMap(id=>(db.families.get(id)?.events||[]).filter(e=>e.tag==='MARR'&&yr(e)!==null)).sort((a,b)=>yr(a)-yr(b)||(a.date.month||0)-(b.date.month||0)||(a.date.day||0)-(b.date.day||0));
+  const first=ownMarriages[0], ma=age(p.birth,first);
+  if(first&&ma!==null&&ma>=13&&ma<=115&&si<2&&(age(first,p.death||p.burial)===null||age(first,p.death||p.burial)>=0)){const c=century(yr(first));if(!marriages.has(c))marriages.set(c,[[],[]]);marriages.get(c)[si].push(ma);}
+  if(p.sex==='F'||p.sex==='U'&&p.fams.some(id=>db.families.get(id)?.wife===p.id)){
+   const ages=p.kids.map(id=>age(p.birth,db.people.get(id)?.birth)).filter(a=>a!==null&&a>=13&&a<=65).sort((a,b)=>a-b);
+   if(ages.length){mothersFirst.push(ages[0]);mothersLast.push(ages.at(-1));}
+  }
+ }
+ for(const f of fs){trackYears(f.events);for(const e of f.events){if(e.tag==='MARR')recordEvent(e,new Map(),1,marriagePlaces);else if(e.place)inc(places,e.place.trim());}}
+ const decadeKeys=unique([...birth.keys(),...death.keys()]).sort((a,b)=>a-b), decs=[];if(decadeKeys.length){for(let d=decadeKeys[0];d<=decadeKeys.at(-1);d+=10)decs.push(d);}
+ const variants=new Map();for(const [p,n] of places){const key=placeBase(p);if(!variants.has(key))variants.set(key,[]);variants.get(key).push({place:p,count:n});}
+ const placeIssues=[...variants.values()].filter(v=>v.length>1||v.some(x=>x.place.split(',').filter(s=>s.trim()).length<3)).sort((a,b)=>b.reduce((s,x)=>s+x.count,0)-a.reduce((s,x)=>s+x.count,0));
+ let min=null,max=null;for(const y of years){min=min===null?y:Math.min(min,y);max=max===null?y:Math.max(max,y);}
+ return {count,familyCount:fs.length,cited:db.cited.size,sourceCount:db.sources.size,surnames:[...surnameMap.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'pt-BR')),min,max,complete,completeness:pct(complete,count),decades:decs,birth,deaths:death,sex,status,longevity,marriages:[...marriages.entries()].sort((a,b)=>a[0]-b[0]).map(([c,a])=>({century:c,male:mean(a[0]),female:mean(a[1]),maleN:a[0].length,femaleN:a[1].length})),mothersFirst:mean(mothersFirst),mothersLast:mean(mothersLast),mothersN:mothersFirst.length,childrenMean:mean(fs.map(f=>f.children.filter(id=>db.people.has(id)).length)),seasonal,given:given.map(m=>[...m.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR'))),birthPlaces:rank(birthPlaces),marriagePlaces:rank(marriagePlaces),deathPlaces:rank(deathPlaces),placeIssues,comparable,moved,mobility:pct(moved,comparable),routes:rank(routes),alerts:audit(db)};
+}
+function csv(headers,rows){const safe=v=>{let s=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return '\uFEFF'+[headers,...rows].map(r=>r.map(safe).join(';')).join('\r\n');}
+const api={norm,date,decode,parse,analyze,audit,age,ageRange,mean,pct,yr,roman,meses,kinds,csv,samePlace};
+if(typeof module!=='undefined')module.exports=api;else root.Gene=api;
+})(typeof self!=='undefined'?self:globalThis);
+</script>
+<script>window.SINATRO_AUTOCONTIDO=true;
+/* Três bases demonstrativas autônomas: histórica, ficcional e bíblica. */
+window.NTA_DEMOS={"historico":{"label":"Dom Pedro II","kind":"Base histórica","focus":"@I1@","context":"Recorte histórico demonstrativo da família imperial brasileira; não é uma genealogia exaustiva nem uma edição crítica.","text":"0 HEAD\n1 SOUR NTA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @S1@ SOUR\n1 TITL Museu Imperial — Anuário 1953, vol. 14, p. 114\n1 NOTE https://museuimperial.museus.gov.br/wp-content/uploads/2020/09/1953-Vol.-14.pdf#page=116\n0 @S2@ SOUR\n1 TITL Arquivo Nacional — Biografia de D. Pedro II\n1 NOTE https://mapa.arquivonacional.gov.br/index.php/mapa/centrais-de-conteudo/producao/biografias/490-pedro-de-alcantara-joao-carlos-leopoldo-salvador-bibiano-francisco-xavier-de-paula-leocadio-miguel-gabriel-rafael-gonzaga-d-pedro-ii\n0 @S3@ SOUR\n1 TITL Instituto Histórico e Geográfico do Rio de Janeiro — Revista, ano 29, p. 88\n1 NOTE https://www.ihgrj.org.br/revistas/Revista%20do%20IHGRJ%20ANO%2029_DIGITAL.pdf#page=89\n0 @I1@ INDI\n1 NAME Dom Pedro II /de Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1825\n2 PLAC Rio de Janeiro, Brasil\n1 DEAT\n2 DATE 1891\n2 PLAC Paris, França\n1 FAMS @F4@\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n1 NOTE Recorte histórico demonstrativo da família imperial brasileira; não é uma genealogia exaustiva nem uma edição crítica.\n0 @I2@ INDI\n1 NAME Dom Pedro I /de Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1798\n1 DEAT\n2 DATE 1834\n1 FAMS @F3@\n1 FAMC @F1@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I3@ INDI\n1 NAME Maria Leopoldina /de Áustria/\n1 SEX F\n1 BIRT\n2 DATE 1797\n1 DEAT\n2 DATE 1826\n1 FAMS @F3@\n1 FAMC @F2@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I4@ INDI\n1 NAME Dom João VI /de Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1767\n1 DEAT\n2 DATE 1826\n1 FAMS @F1@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I5@ INDI\n1 NAME Carlota Joaquina /de Bourbon/\n1 SEX F\n1 BIRT\n2 DATE 1775\n1 DEAT\n2 DATE 1830\n1 FAMS @F1@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I6@ INDI\n1 NAME Francisco II /de Habsburgo-Lorena/\n1 SEX M\n1 BIRT\n2 DATE 1768\n1 DEAT\n2 DATE 1835\n1 FAMS @F2@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I7@ INDI\n1 NAME Maria Teresa /de Nápoles e Sicília/\n1 SEX F\n1 BIRT\n2 DATE 1772\n1 DEAT\n2 DATE 1807\n1 FAMS @F2@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I8@ INDI\n1 NAME Teresa Cristina /de Bourbon/\n1 SEX F\n1 BIRT\n2 DATE 1822\n2 PLAC Nápoles, Itália\n1 DEAT\n2 DATE 1889\n1 FAMS @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I9@ INDI\n1 NAME Afonso /de Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1845\n1 DEAT\n2 DATE 1847\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I10@ INDI\n1 NAME Isabel /de Bragança/\n1 SEX F\n1 BIRT\n2 DATE 1846\n1 DEAT\n2 DATE 1921\n1 FAMS @F5@\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I11@ INDI\n1 NAME Leopoldina /de Bragança/\n1 SEX F\n1 BIRT\n2 DATE 1847\n1 DEAT\n2 DATE 1871\n1 FAMS @F6@\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I12@ INDI\n1 NAME Pedro Afonso /de Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1848\n1 DEAT\n2 DATE 1850\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I13@ INDI\n1 NAME Maria II /de Bragança/\n1 SEX F\n1 BIRT\n2 DATE 1819\n1 DEAT\n2 DATE 1853\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I14@ INDI\n1 NAME Januária /de Bragança/\n1 SEX F\n1 BIRT\n2 DATE 1822\n1 DEAT\n2 DATE 1901\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I15@ INDI\n1 NAME Francisca /de Bragança/\n1 SEX F\n1 BIRT\n2 DATE 1824\n1 DEAT\n2 DATE 1898\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I16@ INDI\n1 NAME Gastão /de Orléans/\n1 SEX M\n1 BIRT\n2 DATE 1842\n1 DEAT\n2 DATE 1922\n1 FAMS @F5@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I17@ INDI\n1 NAME Luís Augusto /de Saxe-Coburgo-Gota/\n1 SEX M\n1 BIRT\n2 DATE 1845\n1 DEAT\n2 DATE 1907\n1 FAMS @F6@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I18@ INDI\n1 NAME Pedro de Alcântara /de Orléans e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1875\n1 DEAT\n2 DATE 1940\n1 FAMC @F5@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I19@ INDI\n1 NAME Luís /de Orléans e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1878\n1 DEAT\n2 DATE 1920\n1 FAMC @F5@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I20@ INDI\n1 NAME Antônio /de Orléans e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1881\n1 DEAT\n2 DATE 1918\n1 FAMC @F5@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I21@ INDI\n1 NAME Pedro Augusto /de Saxe-Coburgo e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1866\n1 DEAT\n2 DATE 1934\n1 FAMC @F6@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I22@ INDI\n1 NAME Augusto Leopoldo /de Saxe-Coburgo e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1867\n1 DEAT\n2 DATE 1922\n1 FAMC @F6@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I23@ INDI\n1 NAME José Fernando /de Saxe-Coburgo e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1869\n1 DEAT\n2 DATE 1888\n1 FAMC @F6@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @I24@ INDI\n1 NAME Luís /de Saxe-Coburgo e Bragança/\n1 SEX M\n1 BIRT\n2 DATE 1870\n1 DEAT\n2 DATE 1942\n1 FAMC @F6@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F1@ FAM\n1 HUSB @I4@\n1 WIFE @I5@\n1 CHIL @I2@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F2@ FAM\n1 HUSB @I6@\n1 WIFE @I7@\n1 CHIL @I3@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F3@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I13@\n1 CHIL @I14@\n1 CHIL @I15@\n1 CHIL @I1@\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F4@ FAM\n1 HUSB @I1@\n1 WIFE @I8@\n1 CHIL @I9@\n1 CHIL @I10@\n1 CHIL @I11@\n1 CHIL @I12@\n1 MARR\n2 DATE 1843\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F5@ FAM\n1 HUSB @I16@\n1 WIFE @I10@\n1 CHIL @I18@\n1 CHIL @I19@\n1 CHIL @I20@\n1 MARR\n2 DATE 1864\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 @F6@ FAM\n1 HUSB @I17@\n1 WIFE @I11@\n1 CHIL @I21@\n1 CHIL @I22@\n1 CHIL @I23@\n1 CHIL @I24@\n1 MARR\n2 DATE 1864\n1 SOUR @S1@\n1 SOUR @S2@\n1 SOUR @S3@\n0 TRLR\n"},"simpsons":{"label":"Os Simpsons","kind":"Base ficcional","focus":"@I1@","context":"Personagens fictícios da série Os Simpsons. Recorte educativo; as datas não foram inventadas e podem variar conforme o episódio.","text":"0 HEAD\n1 SOUR NTA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @S1@ SOUR\n1 TITL Material de ensino da Universidad Michoacana — árvore Simpson\n1 NOTE https://www.idiomas.umich.mx/cadi/talleres/docs/Family_tree.pdf#page=5\n0 @S2@ SOUR\n1 TITL Simpson family — resumo de personagens e relações\n1 NOTE https://en.wikipedia.org/wiki/Simpson_family\n0 @I1@ INDI\n1 NAME Homer /Simpson/\n1 SEX M\n1 FAMS @F4@\n1 FAMC @F1@\n1 SOUR @S1@\n1 SOUR @S2@\n1 NOTE Personagens fictícios da série Os Simpsons. Recorte educativo; as datas não foram inventadas e podem variar conforme o episódio.\n0 @I2@ INDI\n1 NAME Marge /Bouvier/\n1 SEX F\n1 FAMS @F4@\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I3@ INDI\n1 NAME Bart /Simpson/\n1 SEX M\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I4@ INDI\n1 NAME Lisa /Simpson/\n1 SEX F\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I5@ INDI\n1 NAME Maggie /Simpson/\n1 SEX F\n1 FAMC @F4@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I6@ INDI\n1 NAME Abraham /Simpson/\n1 SEX M\n1 FAMS @F1@\n1 FAMS @F2@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I7@ INDI\n1 NAME Mona /Simpson/\n1 SEX F\n1 DEAT Y\n1 FAMS @F1@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I8@ INDI\n1 NAME Clancy /Bouvier/\n1 SEX M\n1 DEAT Y\n1 FAMS @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I9@ INDI\n1 NAME Jacqueline /Bouvier/\n1 SEX F\n1 FAMS @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I10@ INDI\n1 NAME Patty /Bouvier/\n1 SEX F\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I11@ INDI\n1 NAME Selma /Bouvier/\n1 SEX F\n1 FAMS @F5@\n1 FAMC @F3@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I12@ INDI\n1 NAME Herbert /Powell/\n1 SEX M\n1 FAMC @F2@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @I13@ INDI\n1 NAME Ling /Bouvier/\n1 SEX F\n1 FAMC @F5@\n2 PEDI adopted\n1 SOUR @S1@\n1 SOUR @S2@\n1 NOTE Filha adotiva de Selma Bouvier.\n0 @F1@ FAM\n1 HUSB @I6@\n1 WIFE @I7@\n1 CHIL @I1@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @F2@ FAM\n1 HUSB @I6@\n1 CHIL @I12@\n1 NOTE Herbert é meio-irmão de Homer; a mãe não está registrada neste recorte.\n1 SOUR @S1@\n1 SOUR @S2@\n0 @F3@ FAM\n1 HUSB @I8@\n1 WIFE @I9@\n1 CHIL @I2@\n1 CHIL @I10@\n1 CHIL @I11@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @F4@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 CHIL @I3@\n1 CHIL @I4@\n1 CHIL @I5@\n1 SOUR @S1@\n1 SOUR @S2@\n0 @F5@ FAM\n1 WIFE @I11@\n1 CHIL @I13@\n1 NOTE Vínculo adotivo.\n1 SOUR @S1@\n1 SOUR @S2@\n0 TRLR\n"},"jesus":{"label":"Genealogia de Jesus","kind":"Tradição bíblica","focus":"@I1@","context":"Genealogia conforme Mateus 1:1–16 (Abraão a Jesus). Recorte textual religioso, não comprovação histórica independente; não mistura a linhagem distinta de Lucas 3. Datas ausentes. Óbitos sinalizados apenas por se tratar de personagens da Antiguidade, sem datas; a narrativa cristã inclui morte e ressurreição de Jesus.","text":"0 HEAD\n1 SOUR NTA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n0 @S1@ SOUR\n1 TITL Evangelho segundo Mateus 1:1–16\n1 NOTE https://www.biblegateway.com/passage/?search=Mateus%201&version=ARC\n0 @I1@ INDI\n1 NAME Jesus Cristo\n1 SEX M\n1 DEAT Y\n1 FAMC @F40@\n1 SOUR @S1@\n1 NOTE Mateus 1 apresenta José como esposo de Maria; a relação entre José e Jesus é genealógica/social, não paternidade biológica. Genealogia conforme Mateus 1:1–16 (Abraão a Jesus). Recorte textual religioso, não comprovação histórica independente; não mistura a linhagem distinta de Lucas 3. Datas ausentes. Óbitos sinalizados sem datas; a narrativa cristã inclui morte e ressurreição de Jesus.\n0 @I2@ INDI\n1 NAME Maria\n1 SEX F\n1 DEAT Y\n1 FAMS @F40@\n1 SOUR @S1@\n0 @I3@ INDI\n1 NAME Abraão\n1 SEX M\n1 DEAT Y\n1 FAMS @F1@\n1 SOUR @S1@\n0 @I4@ INDI\n1 NAME Isaque\n1 SEX M\n1 DEAT Y\n1 FAMS @F2@\n1 FAMC @F1@\n1 SOUR @S1@\n0 @I5@ INDI\n1 NAME Jacó\n1 SEX M\n1 DEAT Y\n1 FAMS @F3@\n1 FAMC @F2@\n1 SOUR @S1@\n0 @I6@ INDI\n1 NAME Judá\n1 SEX M\n1 DEAT Y\n1 FAMS @F4@\n1 FAMC @F3@\n1 SOUR @S1@\n0 @I7@ INDI\n1 NAME Perez\n1 SEX M\n1 DEAT Y\n1 FAMS @F5@\n1 FAMC @F4@\n1 SOUR @S1@\n0 @I8@ INDI\n1 NAME Esrom\n1 SEX M\n1 DEAT Y\n1 FAMS @F6@\n1 FAMC @F5@\n1 SOUR @S1@\n0 @I9@ INDI\n1 NAME Arão (Ram)\n1 SEX M\n1 DEAT Y\n1 FAMS @F7@\n1 FAMC @F6@\n1 SOUR @S1@\n0 @I10@ INDI\n1 NAME Aminadabe\n1 SEX M\n1 DEAT Y\n1 FAMS @F8@\n1 FAMC @F7@\n1 SOUR @S1@\n0 @I11@ INDI\n1 NAME Naassom\n1 SEX M\n1 DEAT Y\n1 FAMS @F9@\n1 FAMC @F8@\n1 SOUR @S1@\n0 @I12@ INDI\n1 NAME Salmom\n1 SEX M\n1 DEAT Y\n1 FAMS @F10@\n1 FAMC @F9@\n1 SOUR @S1@\n0 @I13@ INDI\n1 NAME Boaz\n1 SEX M\n1 DEAT Y\n1 FAMS @F11@\n1 FAMC @F10@\n1 SOUR @S1@\n0 @I14@ INDI\n1 NAME Obede\n1 SEX M\n1 DEAT Y\n1 FAMS @F12@\n1 FAMC @F11@\n1 SOUR @S1@\n0 @I15@ INDI\n1 NAME Jessé\n1 SEX M\n1 DEAT Y\n1 FAMS @F13@\n1 FAMC @F12@\n1 SOUR @S1@\n0 @I16@ INDI\n1 NAME Davi\n1 SEX M\n1 DEAT Y\n1 FAMS @F14@\n1 FAMC @F13@\n1 SOUR @S1@\n0 @I17@ INDI\n1 NAME Salomão\n1 SEX M\n1 DEAT Y\n1 FAMS @F15@\n1 FAMC @F14@\n1 SOUR @S1@\n0 @I18@ INDI\n1 NAME Roboão\n1 SEX M\n1 DEAT Y\n1 FAMS @F16@\n1 FAMC @F15@\n1 SOUR @S1@\n0 @I19@ INDI\n1 NAME Abias\n1 SEX M\n1 DEAT Y\n1 FAMS @F17@\n1 FAMC @F16@\n1 SOUR @S1@\n0 @I20@ INDI\n1 NAME Asa\n1 SEX M\n1 DEAT Y\n1 FAMS @F18@\n1 FAMC @F17@\n1 SOUR @S1@\n0 @I21@ INDI\n1 NAME Josafá\n1 SEX M\n1 DEAT Y\n1 FAMS @F19@\n1 FAMC @F18@\n1 SOUR @S1@\n0 @I22@ INDI\n1 NAME Jorão\n1 SEX M\n1 DEAT Y\n1 FAMS @F20@\n1 FAMC @F19@\n1 SOUR @S1@\n0 @I23@ INDI\n1 NAME Uzias\n1 SEX M\n1 DEAT Y\n1 FAMS @F21@\n1 FAMC @F20@\n1 SOUR @S1@\n0 @I24@ INDI\n1 NAME Jotão\n1 SEX M\n1 DEAT Y\n1 FAMS @F22@\n1 FAMC @F21@\n1 SOUR @S1@\n0 @I25@ INDI\n1 NAME Acaz\n1 SEX M\n1 DEAT Y\n1 FAMS @F23@\n1 FAMC @F22@\n1 SOUR @S1@\n0 @I26@ INDI\n1 NAME Ezequias\n1 SEX M\n1 DEAT Y\n1 FAMS @F24@\n1 FAMC @F23@\n1 SOUR @S1@\n0 @I27@ INDI\n1 NAME Manassés\n1 SEX M\n1 DEAT Y\n1 FAMS @F25@\n1 FAMC @F24@\n1 SOUR @S1@\n0 @I28@ INDI\n1 NAME Amom\n1 SEX M\n1 DEAT Y\n1 FAMS @F26@\n1 FAMC @F25@\n1 SOUR @S1@\n0 @I29@ INDI\n1 NAME Josias\n1 SEX M\n1 DEAT Y\n1 FAMS @F27@\n1 FAMC @F26@\n1 SOUR @S1@\n0 @I30@ INDI\n1 NAME Jeconias\n1 SEX M\n1 DEAT Y\n1 FAMS @F28@\n1 FAMC @F27@\n1 SOUR @S1@\n0 @I31@ INDI\n1 NAME Salatiel\n1 SEX M\n1 DEAT Y\n1 FAMS @F29@\n1 FAMC @F28@\n1 SOUR @S1@\n0 @I32@ INDI\n1 NAME Zorobabel\n1 SEX M\n1 DEAT Y\n1 FAMS @F30@\n1 FAMC @F29@\n1 SOUR @S1@\n0 @I33@ INDI\n1 NAME Abiúde\n1 SEX M\n1 DEAT Y\n1 FAMS @F31@\n1 FAMC @F30@\n1 SOUR @S1@\n0 @I34@ INDI\n1 NAME Eliaquim\n1 SEX M\n1 DEAT Y\n1 FAMS @F32@\n1 FAMC @F31@\n1 SOUR @S1@\n0 @I35@ INDI\n1 NAME Azor\n1 SEX M\n1 DEAT Y\n1 FAMS @F33@\n1 FAMC @F32@\n1 SOUR @S1@\n0 @I36@ INDI\n1 NAME Sadoque\n1 SEX M\n1 DEAT Y\n1 FAMS @F34@\n1 FAMC @F33@\n1 SOUR @S1@\n0 @I37@ INDI\n1 NAME Aquim\n1 SEX M\n1 DEAT Y\n1 FAMS @F35@\n1 FAMC @F34@\n1 SOUR @S1@\n0 @I38@ INDI\n1 NAME Eliúde\n1 SEX M\n1 DEAT Y\n1 FAMS @F36@\n1 FAMC @F35@\n1 SOUR @S1@\n0 @I39@ INDI\n1 NAME Eleazar\n1 SEX M\n1 DEAT Y\n1 FAMS @F37@\n1 FAMC @F36@\n1 SOUR @S1@\n0 @I40@ INDI\n1 NAME Matã\n1 SEX M\n1 DEAT Y\n1 FAMS @F38@\n1 FAMC @F37@\n1 SOUR @S1@\n0 @I41@ INDI\n1 NAME Jacó\n1 SEX M\n1 DEAT Y\n1 FAMS @F39@\n1 FAMC @F38@\n1 SOUR @S1@\n0 @I42@ INDI\n1 NAME José\n1 SEX M\n1 DEAT Y\n1 FAMS @F40@\n1 FAMC @F39@\n1 SOUR @S1@\n1 NOTE José, esposo de Maria; vínculo genealógico/social com Jesus.\n0 @F1@ FAM\n1 HUSB @I3@\n1 CHIL @I4@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F2@ FAM\n1 HUSB @I4@\n1 CHIL @I5@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F3@ FAM\n1 HUSB @I5@\n1 CHIL @I6@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F4@ FAM\n1 HUSB @I6@\n1 CHIL @I7@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F5@ FAM\n1 HUSB @I7@\n1 CHIL @I8@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F6@ FAM\n1 HUSB @I8@\n1 CHIL @I9@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F7@ FAM\n1 HUSB @I9@\n1 CHIL @I10@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F8@ FAM\n1 HUSB @I10@\n1 CHIL @I11@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F9@ FAM\n1 HUSB @I11@\n1 CHIL @I12@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F10@ FAM\n1 HUSB @I12@\n1 CHIL @I13@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F11@ FAM\n1 HUSB @I13@\n1 CHIL @I14@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F12@ FAM\n1 HUSB @I14@\n1 CHIL @I15@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F13@ FAM\n1 HUSB @I15@\n1 CHIL @I16@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F14@ FAM\n1 HUSB @I16@\n1 CHIL @I17@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F15@ FAM\n1 HUSB @I17@\n1 CHIL @I18@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F16@ FAM\n1 HUSB @I18@\n1 CHIL @I19@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F17@ FAM\n1 HUSB @I19@\n1 CHIL @I20@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F18@ FAM\n1 HUSB @I20@\n1 CHIL @I21@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F19@ FAM\n1 HUSB @I21@\n1 CHIL @I22@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F20@ FAM\n1 HUSB @I22@\n1 CHIL @I23@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F21@ FAM\n1 HUSB @I23@\n1 CHIL @I24@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F22@ FAM\n1 HUSB @I24@\n1 CHIL @I25@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F23@ FAM\n1 HUSB @I25@\n1 CHIL @I26@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F24@ FAM\n1 HUSB @I26@\n1 CHIL @I27@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F25@ FAM\n1 HUSB @I27@\n1 CHIL @I28@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F26@ FAM\n1 HUSB @I28@\n1 CHIL @I29@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F27@ FAM\n1 HUSB @I29@\n1 CHIL @I30@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F28@ FAM\n1 HUSB @I30@\n1 CHIL @I31@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F29@ FAM\n1 HUSB @I31@\n1 CHIL @I32@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F30@ FAM\n1 HUSB @I32@\n1 CHIL @I33@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F31@ FAM\n1 HUSB @I33@\n1 CHIL @I34@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F32@ FAM\n1 HUSB @I34@\n1 CHIL @I35@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F33@ FAM\n1 HUSB @I35@\n1 CHIL @I36@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F34@ FAM\n1 HUSB @I36@\n1 CHIL @I37@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F35@ FAM\n1 HUSB @I37@\n1 CHIL @I38@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F36@ FAM\n1 HUSB @I38@\n1 CHIL @I39@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F37@ FAM\n1 HUSB @I39@\n1 CHIL @I40@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F38@ FAM\n1 HUSB @I40@\n1 CHIL @I41@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F39@ FAM\n1 HUSB @I41@\n1 CHIL @I42@\n1 NOTE Vínculo da sequência genealógica de Mateus 1; pode não representar todas as gerações.\n1 SOUR @S1@\n0 @F40@ FAM\n1 HUSB @I42@\n1 WIFE @I2@\n1 CHIL @I1@\n1 NOTE José era esposo de Maria; não se afirma paternidade biológica de Jesus.\n1 SOUR @S1@\n0 TRLR\n"}};
+</script>
+<script>(function(){
+'use strict';
+const G=window.Gene, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const percent=n=>n==null?'—':fmt(n)+'%';
+const fmtYear=n=>n==null?'':String(n);
+const icoPaths={home:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',audit:'<path d="M12 22c5-3 8-6 8-11V5l-8-3-8 3v6c0 5 3 8 8 11Z"/><path d="m9 12 2 2 4-4"/>',demo:'<path d="M3 3v18h18M7 16l4-5 4 2 5-7"/>',name:'<path d="M3 5h18M12 5v15M8 20h8"/>',geo:'<path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6M20 21v-2a5 5 0 0 0-3-4"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',moon:'<path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9.5 9.5 0 1 0 11 11Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',reset:'<path d="M3 12a9 9 0 1 1 3 6M3 3v9h9"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/>',family:'<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 9v4M6 16v-3h12v3"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',book:'<path d="M12 5c-3-3-7-3-10-2v15c4-1 7 0 10 3 3-3 6-4 10-3V3c-3-1-7-1-10 2Zm0 0v16"/>'};
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(icoPaths[k]||icoPaths.file)+'</svg>';
+const pages=[['visao','Visão geral','home'],['revisao','Revisão e atualização','check'],['auditoria','Auditoria de dados','audit'],['demografia','Demografia','demo'],['onomastica','Onomástica','name'],['geografia','Geografia e migração','geo'],['individuos','Explorador de indivíduos','people']];
+let remoteController=null,fromLink=false;
+// Revisão conservadora: mantém os registros originais como texto, incluindo extensões, notas e fontes.
+const Review = (() => {
+ const split = text => {
+  const eol=text.match(/\r\n|\n|\r/)?.[0]||'\n';
+  const blocks=text.split(/(?=^0[ \t]+)/m);
+  const records=new Map();
+  blocks.forEach((b,i)=>{const m=b.match(/^0\s+(@[^@\s]+@)\s+(\S+)/);if(m&&!records.has(m[1]))records.set(m[1],{index:i,tag:m[2]});});
+  return {blocks,records,eol,encoding:'UTF-8'};
+ };
+ const text = doc=>doc.blocks.join('');
+ const block = (doc,id)=>doc.blocks[doc.records.get(id)?.index]||'';
+ const lines = b=>b.split(/\r\n|\n|\r/);
+ const level = l=>Number(l.match(/^(\d+)\s/)?.[1]??-1);
+ const tag = l=>l.match(/^\d+\s+(?:@[^@]+@\s+)?(\S+)/)?.[1]||'';
+ const value = l=>l?.match(/^\d+\s+(?:@[^@]+@\s+)?\S+(?: (.*))?$/)?.[1]||'';
+ function end(a,i){let j=i+1;while(j<a.length&&level(a[j])>level(a[i]))j++;return j;}
+ function find(a,t,l=1,start=1,stop=a.length){for(let i=start;i<stop;i++)if(level(a[i])===l&&tag(a[i])===t)return i;return -1;}
+ function read(a,t,sub){const i=find(a,t);if(i<0)return '';return sub?value(a[find(a,sub,2,i+1,end(a,i))]):value(a[i]);}
+ function clean(v){v=String(v??'').trim();if(/[\r\n\u0000-\u001f]/.test(v))throw Error('Utilize uma única linha neste campo.');if(new TextEncoder().encode(v).length>230)throw Error('Campo excede 230 bytes; use uma nota complementar.');return v;}
+ function dateInput(v){
+ const mons=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+ const local=v.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
+ if(local){const [,d,m,y]=local;v=d.padStart(2,'0')+' '+(mons[Number(m)-1]||'INVALID')+' '+y;}
+ const basic=x=>{const m=x.match(/^(?:(\d{1,2}) )?(?:(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) )?(\d{1,4})$/);if(!m||Number(m[3])<1||m[1]&&!m[2])return false;if(!m[1])return true;const days=[31,Number(m[3])%4===0&&(Number(m[3])%100!==0||Number(m[3])%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];return Number(m[1])>=1&&Number(m[1])<=days[mons.indexOf(m[2])];};
+ v=v.toUpperCase().replace(/\s+/g,' ').trim();const range=v.match(/^(BET|FROM) (.+) (AND|TO) (.+)$/);
+ if(range&&((range[1]==='BET'&&range[3]==='AND')||(range[1]==='FROM'&&range[3]==='TO'))&&basic(range[2])&&basic(range[4]))return v;
+ if(basic(v.replace(/^(ABT|CAL|EST|BEF|AFT|FROM|TO) /,'')))return v;
+ throw Error('Data inválida. Use DD/MM/AAAA, 07 MAY 1840, ABT 1840 ou BET 1840 AND 1845.');
+}
+function put(a,t,v,l=1,parent=-1){
+  const start=parent<0?1:parent+1,stop=parent<0?a.length:end(a,parent),i=find(a,t,l,start,stop);
+  if(i>=0){if(value(a[i])===v)return;if(find(a,'CONT',l+1,i+1,end(a,i))>=0||find(a,'CONC',l+1,i+1,end(a,i))>=0)throw Error('Campo com continuação de texto: preserve o conteúdo original e complemente em nota.');if(v){a[i]=l+' '+t+' '+v;}else if(end(a,i)>i+1){throw Error('O campo '+t+' contém detalhes vinculados. Não pode ser apagado automaticamente.');}else a.splice(i,1);}
+  else if(v){let at=stop;while(at>start&&!a[at-1].trim())at--;a.splice(at,0,l+' '+t+' '+v);}
+ }
+ function field(a,t,sub,v){
+  let i=find(a,t);if(i<0){if(!v)return;let at=a.length;while(at>1&&!a[at-1].trim())at--;a.splice(at,0,'1 '+t);i=at;}
+  put(a,sub,v,2,i);
+ }
+ function readFields(doc,id){
+  const a=lines(block(doc,id)),isPerson=doc.records.get(id)?.tag==='INDI';
+  const out={};
+  for(const t of isPerson?['NAME','SEX','OCCU','DEAT']:[])out[t]=read(a,t);
+  for(const t of isPerson?['BIRT','CHR','BAPM','DEAT','BURI']:['MARR','DIV'])for(const s of ['DATE','PLAC'])out[t+'_'+s]=read(a,t,s);
+  return out;
+ }
+ function update(doc,id,fields,note=''){
+  const r=doc.records.get(id);if(!r||!['INDI','FAM'].includes(r.tag))throw Error('Registro não disponível para edição.');
+  const old=block(doc,id),a=lines(old),prev=readFields(doc,id);
+  for(const [k,raw] of Object.entries(fields)){
+   if(!(k in prev)||String(raw??'')===prev[k])continue;let v=clean(raw);if(v===prev[k])continue;
+   if(k==='NAME'){if(!v||!/^([^/]*\/[^/]*\/[^/]*)$/.test(v))throw Error('Use o padrão Nome /Sobrenome/ (duas barras).');put(a,k,v);const i=find(a,'NAME');const m=v.match(/^([^/]*)\/([^/]*)\/(.*)$/);put(a,'GIVN',m[1].trim(),2,i);put(a,'SURN',m[2].trim(),2,i);}
+   else if(k==='SEX'){if(v&&!['M','F','U','X'].includes(v))throw Error('Sexo inválido.');put(a,k,v);}
+   else if(k==='OCCU')put(a,k,v);
+   else if(k==='DEAT'){if(!['Y','N',''].includes(v))throw Error('Indicador de óbito inválido.');const i=find(a,'DEAT');if(v==='N'&&(fields.DEAT_DATE||fields.DEAT_PLAC||read(a,'DEAT','DATE')||read(a,'DEAT','PLAC')||find(a,'BURI')>=0))throw Error('Há dados de óbito ou sepultamento; revise-os antes de marcar ausência de óbito.');if(!v&&i>=0&&end(a,i)>i+1)a[i]='1 DEAT';else put(a,k,v);}
+   else {const [t,s]=k.split('_');if(s==='DATE'&&v)v=dateInput(v);if(t==='DEAT'&&v&&read(a,'DEAT')==='N')throw Error('Retire o indicador de óbito não ocorrido antes de adicionar data/local de óbito.');field(a,t,s,v);}
+  }
+  if(note.trim()){
+   let at=a.length;while(at>1&&!a[at-1].trim())at--;
+   const n=note.trim().split(/\r\n|\n|\r/).map(clean);
+   a.splice(at,0,'1 NOTE '+n[0],...n.slice(1).map(x=>'2 CONT '+x));
+  }
+  const next=a.join(doc.eol);return {old,next,index:r.index,id};
+ }
+ function insertLine(doc,id,line){const r=doc.records.get(id);if(!r)throw Error('ID inexistente: '+id);const a=lines(block(doc,id));if(a.includes(line))return null;let at=a.length;while(at>1&&!a[at-1].trim())at--;a.splice(at,0,line);return {id,index:r.index,old:block(doc,id),next:a.join(doc.eol)};}
+ function nextId(doc,prefix){let n=0;for(const id of doc.records.keys()){const m=id.match(new RegExp('^@'+prefix+'(\\d+)@$'));if(m)n=Math.max(n,Number(m[1]));}do{n++;}while(doc.records.has('@'+prefix+n+'@'));return '@'+prefix+n+'@';}
+ function append(doc,id,tagName,body){const index=doc.blocks.findIndex(b=>/^0\s+TRLR(?:\s|$)/.test(b));if(index<0)throw Error('GEDCOM sem TRLR; corrija a estrutura antes de incluir registros.');return {id,index,old:doc.blocks[index],next:['0 '+id+' '+tagName,...body].join(doc.eol)+doc.eol+doc.blocks[index]};}
+ function apply(doc,patches){const next=doc.blocks.slice();for(const p of patches)if(p&&p.old!==p.next)next[p.index]=p.next;return split(next.join(''));}
+ function addPerson(doc,name,sex){name=clean(name);if(!/^([^/]*\/[^/]*\/[^/]*)$/.test(name)||!name.replace(/\//g,'').trim())throw Error('Informe Nome /Sobrenome/.');if(!['M','F','U','X'].includes(sex))throw Error('Sexo inválido.');const id=nextId(doc,'I'),m=name.match(/^([^/]*)\/([^/]*)\/(.*)$/);return {id,patches:[append(doc,id,'INDI',['1 NAME '+name,...(m[1].trim()?['2 GIVN '+m[1].trim()]:[]),...(m[2].trim()?['2 SURN '+m[2].trim()]:[]),'1 SEX '+sex])]};}
+ function addFamily(doc,husband,wife,kids){
+  const ids=[husband,wife,...kids].filter(Boolean);if(!ids.length||new Set(ids).size!==ids.length)throw Error('Informe IDs distintos de pessoas existentes.');if(!husband&&!wife)throw Error('Informe pelo menos um genitor/cônjuge.');for(const id of ids)if(doc.records.get(id)?.tag!=='INDI')throw Error('Indivíduo inexistente: '+id);
+  if([...doc.records.keys()].some(id=>doc.records.get(id).tag==='FAM'&&read(lines(block(doc,id)),'HUSB')===husband&&read(lines(block(doc,id)),'WIFE')===wife))throw Error('Já existe família para esse par. Edite ou vincule filhos à família existente.');
+  const id=nextId(doc,'F'),body=[...(husband?['1 HUSB '+husband]:[]),...(wife?['1 WIFE '+wife]:[]),...kids.map(i=>'1 CHIL '+i)];
+  return {id,patches:[...ids.map(i=>insertLine(doc,i,'1 '+(kids.includes(i)?'FAMC':'FAMS')+' '+id)),append(doc,id,'FAM',body)]};
+ }
+ function linkChild(doc,fid,cid){if(doc.records.get(fid)?.tag!=='FAM'||doc.records.get(cid)?.tag!=='INDI')throw Error('Família ou indivíduo inexistente.');const a=lines(block(doc,fid));if([read(a,'HUSB'),read(a,'WIFE')].includes(cid))throw Error('Um genitor não pode ser filho da mesma família.');return [insertLine(doc,fid,'1 CHIL '+cid),insertLine(doc,cid,'1 FAMC '+fid)].filter(Boolean);}
+ function utf8(doc){const a=doc.blocks.slice();const i=a.findIndex(b=>/^0\s+HEAD\b/.test(b));if(i>=0){if(/^1 CHAR\b/m.test(a[i]))a[i]=a[i].replace(/^1 CHAR[^\r\n]*/m,'1 CHAR UTF-8');else if(!/\n2 VERS 7(?:\.|\s)/.test(a[i]))a[i]=a[i].replace(/^(0 HEAD)(\r\n|\r|\n)/,'$1$2'+'1 CHAR UTF-8'+doc.eol);}return a.join('');}
+ return {split,text,block,readFields,update,apply,addPerson,addFamily,linkChild,utf8};
+})();
+
+let revisionDoc=null,revisionOriginal=null,revHistory=[],revRedo=[],revDecisions=new Map(),revQueue=[],revFilter='pending',revType='',revQuery='',revPage=0,revSelected='',revActive='',revAlertKey='';
+const revKey=a=>[a.kind,a.id,a.desc].join('|');
+const revLabels={surname:'Nome sem sobrenome',birth:'Nascimento sem data',deathdate:'Óbito sem data',place:'Localidade incompleta',family:'Família incompleta',chronology:'Cronologia de eventos',siblings:'Intervalo curto entre irmãos',...G.kinds};
+function resetRevision(text){revisionDoc=Review.split(text);revisionOriginal=revisionDoc;revHistory=[];revRedo=[];revDecisions=new Map();revFilter='pending';revType=revQuery='';revPage=0;revSelected=revActive=revAlertKey='';buildRevisionQueue();}
+function buildRevisionQueue(){
+ if(!db){revQueue=[];return;}
+ const q=stats.alerts.slice();
+ const add=(kind,id,desc,level='Atenção')=>q.push({kind,id,name:db.people.get(id)?.name||'Registro familiar',type:revLabels[kind],desc,level});
+ for(const p of db.people.values()){
+  if(!p.surname)add('surname',p.id,'Sobrenome não registrado; preserve a ausência se não houver fonte.','Informativa');
+  if(!p.birth?.date.raw)add('birth',p.id,'Data de nascimento ausente.','Informativa');
+  if(p.dead&&!p.death?.date.raw)add('deathdate',p.id,'Falecido sem data de óbito registrada.','Informativa');
+  for(const e of p.events){if(e.place&&e.place.split(',').filter(s=>s.trim()).length<3)add('place',p.id,e.label+': '+e.place,'Informativa');if(p.birth&&e.tag!=='BIRT'&&G.ageRange(p.birth,e)[1]<0)add('chronology',p.id,e.label+' anterior ao nascimento: '+e.date.raw,'Alta');}
+ }
+ for(const f of db.families.values()){
+  if(!f.husband||!f.wife)add('family',f.id,'Um dos genitores/cônjuges não está registrado.','Informativa');
+  for(const e of f.events)if(e.place&&e.place.split(',').filter(s=>s.trim()).length<3)add('place',f.id,e.label+': '+e.place,'Informativa');
+  const kids=f.children.map(id=>db.people.get(id)).filter(p=>p?.birth?.date.exact&&p.birth.date.month&&p.birth.date.day).map(p=>({p,t:Date.UTC(p.birth.date.year,p.birth.date.month-1,p.birth.date.day)})).sort((a,b)=>a.t-b.t);
+  for(let i=1;i<kids.length;i++){const a=kids[i-1],b=kids[i],days=(b.t-a.t)/86400000;if(days>0&&days<240)add('siblings',f.id,a.p.name+' ('+a.p.id+') e '+b.p.name+' ('+b.p.id+'): '+days+' dias; verificar datas e filiação.','Atenção');}
+ }
+ const order={'Alta':0,'Atenção':1,'Informativa':2};
+ revQueue=[...new Map(q.map(a=>[revKey(a),a])).values()].sort((a,b)=>(order[a.level]??3)-(order[b.level]??3)||a.kind.localeCompare(b.kind)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+}
+function revRows(){let q=G.norm(revQuery);return revQueue.filter(a=>(!revType||a.kind===revType)&&(revFilter==='all'||(revFilter==='pending'?!revDecisions.has(revKey(a)):revDecisions.get(revKey(a))?.status===revFilter))&&(!q||G.norm([a.id,a.name,a.desc,a.type].join(' ')).includes(q)));}
+function reviewView(){
+ const pending=revQueue.filter(a=>!revDecisions.has(revKey(a))).length;
+ $('#view').innerHTML=pageHead('07 / REVISÃO E ATUALIZAÇÃO','Central de revisão','Trabalhe por prioridade, documente a decisão e exporte uma nova cópia GEDCOM. Nenhuma alteração automática.', '<button class="btn primary" data-action="rev-export">'+icon('download')+' Exportar GEDCOM revisado</button>')+
+ '<div class="grid kpis">'+card('Pendências',fmt(pending),'Alertas atuais não classificados','audit')+card('Decisões registradas',fmt(revDecisions.size),'Investigado ou adiado nesta sessão','check')+card('Alterações',fmt(revHistory.length),'Edições aplicadas, reversíveis','file')+'</div>'+
+ '<div class="rev-toolbar"><button class="btn" data-action="rev-new-person">+ Pessoa</button><button class="btn" data-action="rev-new-family">+ Família</button><button class="btn" data-action="rev-undo" '+(!revHistory.length?'disabled':'')+'>Desfazer</button><button class="btn" data-action="rev-redo" '+(!revRedo.length?'disabled':'')+'>Refazer</button><button class="btn" data-action="rev-log">Exportar histórico CSV</button><button class="btn" data-action="rev-save-session">Salvar sessão</button><button class="btn" data-action="rev-load-session">Retomar sessão</button><input id="rev-session-file" type="file" accept=".json" hidden><button class="btn" data-action="rev-original">Baixar cópia inicial</button></div>'+
+ (isDemo?'<p class="rev-info">Você está no exemplo demonstrativo. Importe o GEDCOM mestre local para revisar seu acervo.</p>':'<p class="rev-info">Dados somente em memória. Exporte o GEDCOM antes de fechar ou trocar o arquivo. O mestre original não é sobrescrito.</p>')+
+ '<div class="grid rev-layout">'+panel('Fila de revisão','Selecione uma ocorrência; os alertas são indícios, não erros comprovados.','<div class="rev-filters"><input id="rev-query" class="search" placeholder="Nome, ID ou descrição" value="'+esc(revQuery)+'"><select id="rev-type"><option value="">Todos os tipos</option>'+Object.entries(revLabels).map(([k,v])=>'<option value="'+esc(k)+'" '+(revType===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select><select id="rev-filter">'+[['pending','Pendentes'],['investigated','Investigados'],['deferred','Adiados'],['all','Todos']].map(([k,v])=>'<option value="'+k+'" '+(revFilter===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div id="rev-list"></div>')+
+ panel('Registro em revisão','Pesquise diretamente por nome ou ID, ou selecione um alerta.','<div class="tools"><input id="rev-person-search" class="search" placeholder="Nome, @I…@ ou @F…@" aria-label="Pesquisar registro"><button class="btn" id="rev-find">Buscar</button></div><div id="rev-search-results"></div><div id="rev-editor"></div>')+'</div>';
+ revisionList();renderRevisionEditor();
+}
+function revisionList(){
+ const rows=revRows();revPage=Math.min(Math.max(0,revPage),Math.max(0,Math.ceil(rows.length/recordsPerPage)-1));
+ $('#rev-list').innerHTML='<div class="rev-list">'+range(rows,revPage).map(a=>{const idx=revQueue.indexOf(a),status=revDecisions.get(revKey(a))?.status;return '<button class="rev-item '+(revAlertKey===revKey(a)?'active':'')+'" data-rev-alert="'+idx+'"><span class="tag '+(a.level==='Alta'?'danger':a.level==='Atenção'?'warn':'neutral')+'">'+esc(status==='investigated'?'Investigado':status==='deferred'?'Adiado':a.level)+'</span><strong>'+esc(a.name)+' · '+esc(a.id)+'</strong><span>'+esc(a.type)+'</span><small>'+esc(a.desc)+'</small></button>';}).join('')+'</div>'+(!rows.length?empty('Nenhuma pendência neste filtro.'): '')+pager(rows.length,revPage,'revision');
+}
+const revFieldLabels={NAME:'Nome GEDCOM (Nome /Sobrenome/)',SEX:'Sexo registrado',OCCU:'Ocupação / profissão',BIRT:'Nascimento',CHR:'Batismo (CHR)',BAPM:'Batismo (BAPM)',DEAT:'Óbito (indicador explícito)',BURI:'Sepultamento',MARR:'Casamento',DIV:'Divórcio'};
+function revInput(k,v){return '<label>'+esc(revFieldLabels[k]|| (k.endsWith('_DATE')?'Data GEDCOM':'Localidade'))+(k==='DEAT'?'<select name="DEAT"><option value="" '+(!v?'selected':'')+'>Sem indicador explícito</option><option value="Y" '+(v==='Y'?'selected':'')+'>Falecido (Y)</option><option value="N" '+(v==='N'?'selected':'')+'>Óbito não ocorrido (N)</option></select>':k==='SEX'?'<select name="'+k+'"><option value="">Não informado</option>'+[...new Set(['M','F','U','X',...(v?[v]:[])])].map(s=>'<option '+(v===s?'selected':'')+' value="'+s+'">'+s+'</option>').join('')+'</select>':'<input name="'+k+'" value="'+esc(v)+'" '+(k.endsWith('_DATE')?'placeholder="07/05/1840 · ABT 1840"':'')+'>')+'</label>';}
+function renderRevisionEditor(){
+ const el=$('#rev-editor');if(!el)return;
+ const id=revSelected,r=revisionDoc?.records.get(id);
+ if(!r||!['INDI','FAM'].includes(r.tag)){const a=revQueue.find(x=>revKey(x)===revAlertKey);el.innerHTML=a?'<div class="rev-info"><strong>'+esc(a.type)+'</strong><p>'+esc(a.desc)+'</p><p>Este registro não tem edição guiada. Verifique a fonte no programa genealógico.</p><label>Decisão / evidência<textarea id="rev-reason" rows="2">'+esc(revDecisions.get(revAlertKey)?.reason||'')+'</textarea></label><div class="rev-toolbar"><button class="btn" data-action="rev-investigated">Marcar investigado</button><button class="btn" data-action="rev-defer">Adiar</button><button class="btn" data-action="rev-pending">Reabrir</button></div></div>':empty('Escolha uma pessoa ou família para editar.');return;}
+ const p=db.people.get(id),f=db.families.get(id),fields=Review.readFields(revisionDoc,id),a=revQueue.find(x=>revKey(x)===revAlertKey);
+ let body='<div class="rev-heading"><h3>'+esc(p?.name||'Família '+id)+'</h3><span class="tag">'+esc(id)+'</span></div>';
+ if(a)body+='<div class="rev-info"><strong>'+esc(a.type)+'</strong><p>'+esc(a.desc)+'</p><label>Decisão / evidência<textarea id="rev-reason" rows="2" placeholder="Documento consultado ou motivo de adiamento">'+esc(revDecisions.get(revAlertKey)?.reason||'')+'</textarea></label><div class="rev-toolbar"><button class="btn" data-action="rev-investigated">Marcar investigado</button><button class="btn" data-action="rev-defer">Adiar</button><button class="btn" data-action="rev-pending">Reabrir</button></div></div>';
+ body+='<form id="rev-form"><div class="rev-fields">'+Object.keys(fields).filter(k=>!k.includes('_')).map(k=>revInput(k,fields[k])).join('')+'</div>';
+ for(const t of r.tag==='INDI'?['BIRT','CHR','BAPM','DEAT','BURI']:['MARR','DIV'])body+='<fieldset><legend>'+(t==='DEAT'?'Óbito':revFieldLabels[t])+'</legend><div class="rev-fields">'+revInput(t+'_DATE',fields[t+'_DATE'])+revInput(t+'_PLAC',fields[t+'_PLAC'])+'</div></fieldset>';
+ body+='<label>Adicionar nota e referência documental (opcional)<textarea name="reviewNote" rows="3" placeholder="Livro, folha, registro, link ou explicação da correção. As notas e fontes anteriores são preservadas."></textarea></label><div class="rev-toolbar"><button type="submit" class="btn primary">Aplicar correção</button><button type="button" class="btn" data-action="rev-next">Próxima pendência</button></div></form>';
+ if(p)body+='<p class="hint">Famílias vinculadas:</p><div class="relations">'+[...new Set([...p.famc,...p.fams])].map(i=>'<button class="btn small" data-rev-record="'+esc(i)+'">'+esc(i)+'</button>').join('')+'</div>';
+ if(f)body+='<p class="hint">Pessoas vinculadas:</p><div class="relations">'+[...f.partners,...f.children].map(i=>'<button class="btn small" data-rev-record="'+esc(i)+'">'+esc(db.people.get(i)?.name||i)+' '+esc(i)+'</button>').join('')+'</div><form id="rev-child"><label>Vincular filho existente (ID)<input name="child" placeholder="@I123@" required></label><button class="btn">Adicionar vínculo recíproco</button></form>';
+ body+='<details><summary>Ver registro GEDCOM completo (fontes, notas e extensões)</summary><pre class="rev-raw">'+esc(Review.block(revisionDoc,id))+'</pre></details>';
+ el.innerHTML=body;
+}
+function revOpen(id,key=''){revSelected=id;revAlertKey=key;if(page!=='revisao'){page='revisao';location.hash='revisao';render();}else{revisionList();renderRevisionEditor();}}
+function revSearch(){const query=$('#rev-person-search').value.trim(),q=G.norm(query);if(!q){$('#rev-search-results').innerHTML='';return;}let results=[];for(const p of db.people.values())if(p.search.includes(q))results.push([p.id,p.name]);for(const f of db.families.values())if(G.norm(f.id)===q||q.startsWith('@f')&&G.norm(f.id).includes(q))results.push([f.id,'Família '+f.id]);$('#rev-search-results').innerHTML=results.length?'<div class="relations">'+results.slice(0,25).map(([i,n])=>'<button class="btn small" data-rev-record="'+esc(i)+'">'+esc(n)+' · '+esc(i)+'</button>').join('')+'</div>':empty('Não encontrado.');}
+document.addEventListener('keydown',e=>{if(e.target.id==='rev-person-search'&&e.key==='Enter'){e.preventDefault();revSearch();}});
+function revNext(){const rows=revRows().filter(a=>!revDecisions.has(revKey(a)));const i=rows.findIndex(a=>revKey(a)===revAlertKey);const a=rows[i+1]||rows[0];if(a){revPage=Math.floor(revRows().indexOf(a)/recordsPerPage);revOpen(a.id,revKey(a));}else notice('Não há outra pendência no filtro.');}
+function revDecision(status){if(!revAlertKey)return;const reason=$('#rev-reason')?.value.trim()||'';if(status!=='pending'&&!reason){notice('Registre o motivo ou a evidência da decisão.',true);return;}if(status==='pending')revDecisions.delete(revAlertKey);else {const a=revQueue.find(a=>revKey(a)===revAlertKey);revDecisions.set(revAlertKey,{status,reason,id:revSelected,type:a?.type||'',desc:a?.desc||'',when:new Date().toISOString()});}notice('Decisão registrada nesta sessão.');if(status==='pending')reviewView();else{reviewView();revNext();}}
+function revApply(patches,label,id){
+ patches=patches.filter(p=>p&&p.old!==p.next);if(!patches.length){notice('Nenhuma alteração a aplicar.');return;}
+ if(patches.some(p=>db.duplicateIds.includes(p.id)))throw Error('ID duplicado: corrija a ambiguidade no arquivo original antes de editar.');
+ const next=Review.apply(revisionDoc,patches),parsed=G.parse(Review.text(next),'UTF-8'),anal=G.analyze(parsed);
+ const before=new Set(stats.alerts.filter(a=>['reference','cycle','id'].includes(a.kind)).map(revKey));
+ if(parsed.malformed>db.malformed||anal.alerts.some(a=>['reference','cycle','id'].includes(a.kind)&&!before.has(revKey(a))))throw Error('A alteração criaria problema estrutural, ponteiro inexistente ou ciclo; nada foi salvo.');
+ revHistory.push({label,id,when:new Date().toISOString(),changes:patches.map(p=>({id:p.id,before:p.old,after:p.next}))});revRedo=[];revisionDoc=next;db=parsed;stats=anal;buildRevisionQueue();revSelected=id;revAlertKey='';notice('Correção aplicada à cópia de trabalho. Exporte o GEDCOM para salvar.');render();
+}
+function revRestore(redo=false){const from=redo?revRedo:revHistory,to=redo?revHistory:revRedo;if(!from.length)return;const x=from.pop();to.push(x);let txt=Review.text(revisionDoc);for(const p of (redo?x.changes:[...x.changes].reverse())){const from=redo?p.before:p.after,to=redo?p.after:p.before;const at=txt.indexOf(from);if(at<0)throw Error('Histórico não corresponde ao documento atual.');txt=txt.slice(0,at)+to+txt.slice(at+from.length);}revisionDoc=Review.split(txt);db=G.parse(Review.text(revisionDoc),'UTF-8');stats=G.analyze(db);buildRevisionQueue();revAlertKey='';notice(redo?'Alteração refeita.':'Alteração desfeita.');render();}
+function revDownload(name,content){const b=new Blob([content],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function revExport(original=false){if(!revisionDoc)return;const base=fileName.replace(/\.ged(?:com)?$/i,'').replace(/[^\wÀ-ÿ.-]+/g,'_');revDownload(base+(original?'_copia_inicial':'_revisado')+'.ged',Review.utf8(original?revisionOriginal:revisionDoc));notice('Cópia GEDCOM preparada para download. O arquivo original não foi alterado.');}
+function revLog(){download('historico_revisao_NTA.csv',['Data','Tipo','Registro','Descrição','Decisão','Evidência','Antes','Depois'],[...revHistory.flatMap(h=>h.changes.map(p=>[h.when,'Edição',p.id,h.label,'','',p.before,p.after])),...[...revDecisions.values()].map(a=>[a.when,'Revisão',a.id,a.type+': '+a.desc,a.status,a.reason,'',''])]);}
+function revSaveSession(){
+ const saved={format:'NTA-REVIEW-2',filename:fileName,original:Review.text(revisionOriginal),working:Review.text(revisionDoc),history:revHistory,redo:revRedo,decisions:[...revDecisions],savedAt:new Date().toISOString()};
+ revDownload(fileName.replace(/\.ged(?:com)?$/i,'')+'_sessao.nta.json',JSON.stringify(saved));notice('Sessão privada preparada para download. Guarde junto ao GEDCOM, fora de repositórios públicos.');
+}
+async function revLoadSession(file){
+ if(!file)return;if(file.size>200*1024*1024){notice('Sessão excede 200 MB.',true);return;}
+ if((revHistory.length||revDecisions.size)&&!confirm('Substituir a sessão atual? Exporte antes de continuar.'))return;
+ try{const x=JSON.parse(await file.text());if(x.format!=='NTA-REVIEW-2'||typeof x.original!=='string'||typeof x.working!=='string'||!Array.isArray(x.decisions)||!Array.isArray(x.history)||!Array.isArray(x.redo))throw Error('Formato de sessão NTA inválido.');
+ const check=h=>h&&typeof h.label==='string'&&typeof h.id==='string'&&Array.isArray(h.changes)&&h.changes.every(c=>typeof c.id==='string'&&typeof c.before==='string'&&typeof c.after==='string');
+ if(!x.history.every(check)||!x.redo.every(check)||!x.decisions.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&a[1]&&['investigated','deferred'].includes(a[1].status)&&typeof a[1].reason==='string'))throw Error('Histórico ou decisões inválidos.');
+ const origin=Review.split(x.original),working=Review.split(x.working),parsed=G.parse(x.working,'UTF-8');G.parse(x.original,'UTF-8');const anal=G.analyze(parsed);
+ revisionOriginal=origin;revisionDoc=working;db=parsed;stats=anal;revHistory=x.history;revRedo=x.redo;revDecisions=new Map(x.decisions);revSelected=revAlertKey='';revQuery=revType='';revPage=0;revFilter='pending';isDemo=false;fromLink=false;fileName=String(x.filename||'sessao.ged');buildRevisionQueue();page='revisao';location.hash='revisao';render();notice('Sessão privada retomada.');
+ }catch(err){notice('Não foi possível retomar a sessão: '+err.message,true);}
+}
+document.addEventListener('change',e=>{if(e.target.id==='rev-session-file')revLoadSession(e.target.files[0]);});
+function revNew(kind){
+ const el=$('#rev-editor');revSelected='';revAlertKey='';
+ el.innerHTML='<h3>'+ (kind==='person'?'Nova pessoa':'Nova família')+'</h3><form id="rev-create" data-kind="'+kind+'">'+(kind==='person'?'<label>Nome /Sobrenome/<input name="name" required placeholder="Maria /de Sousa/"></label><label>Sexo<select name="sex"><option value="U">Não informado</option><option value="M">Masculino</option><option value="F">Feminino</option><option value="X">X</option></select></label>':'<p>Use os IDs de pessoas existentes. O NTA cria relações recíprocas e verifica ciclos. Para acrescentar filhos a uma família existente, abra seu ID.</p><label>Genitor/cônjuge HUSB (opcional)<input name="husband" placeholder="@I1@"></label><label>Genitor/cônjuge WIFE (opcional)<input name="wife" placeholder="@I2@"></label><label>Filhos (IDs separados por espaço ou vírgula)<input name="children" placeholder="@I3@, @I4@"></label>')+'<button class="btn primary" type="submit">Criar registro</button></form>';
+}
+document.addEventListener('submit',e=>{const f=e.target;if(!['rev-form','rev-create','rev-child'].includes(f.id))return;e.preventDefault();try{const v=Object.fromEntries(new FormData(f));if(f.id==='rev-form'){const note=v.reviewNote;delete v.reviewNote;revApply([Review.update(revisionDoc,revSelected,v,note)],'Edição de ficha',revSelected);}else if(f.id==='rev-create'){const r=f.dataset.kind==='person'?Review.addPerson(revisionDoc,v.name,v.sex):Review.addFamily(revisionDoc,v.husband.trim(),v.wife.trim(),v.children.split(/[\s,;]+/).filter(Boolean));revApply(r.patches,'Novo registro',r.id);}else revApply(Review.linkChild(revisionDoc,revSelected,v.child.trim()),'Vínculo familiar',revSelected);}catch(err){notice(err.message,true);}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rev-alert],[data-rev-record],#rev-find');if(!a)return;if(a.id==='rev-find')revSearch();else if(a.hasAttribute('data-rev-record'))revOpen(a.dataset.revRecord);else{const r=revQueue[Number(a.dataset.revAlert)];if(r)revOpen(r.id,revKey(r));}});
+document.addEventListener('input',e=>{if(e.target.id==='rev-query'){revQuery=e.target.value;revPage=0;revisionList();}});
+document.addEventListener('change',e=>{if(e.target.id==='rev-filter'||e.target.id==='rev-type'){if(e.target.id==='rev-filter')revFilter=e.target.value;else revType=e.target.value;revPage=0;revisionList();}});
+window.addEventListener('beforeunload',e=>{if(revHistory.length||revDecisions.size){e.preventDefault();e.returnValue='';}});
+function revisionAction(v){switch(v){case 'rev-export':revExport();break;case 'rev-original':revExport(true);break;case 'rev-log':revLog();break;case 'rev-save-session':revSaveSession();break;case 'rev-load-session':$('#rev-session-file').click();break;case 'rev-undo':revRestore();break;case 'rev-redo':revRestore(true);break;case 'rev-investigated':revDecision('investigated');break;case 'rev-defer':revDecision('deferred');break;case 'rev-pending':revDecision('pending');break;case 'rev-next':revNext();break;case 'rev-new-person':revNew('person');break;case 'rev-new-family':revNew('family');break;}}
+
+let db=null,stats=null,fileName='',isDemo=false,demoKind='',demoContext='',page='visao',charts=[],token=0,worker=null,selected=null,query='',personPage=0,auditType='',auditQuery='',auditPage=0,surnameQuery='',surnamePage=0,excludeInfants=false,resizeObs;
+const recordsPerPage=25;
+const colors=()=>{const s=getComputedStyle(document.documentElement);return ['--accent','--accent2','--accent3','--text','--muted','--line'].map(k=>s.getPropertyValue(k).trim());};
+const pageHead=(label,title,desc,action='')=>'<div class="page-head"><div><p class="overline">'+esc(label)+'</p><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div>'+action+'</div>';
+const card=(label,value,sub,ic,progress=null)=>'<article class="kpi"><div class="kpi-top"><span>'+esc(label)+'</span><span class="kpi-icon">'+icon(ic)+'</span></div><div class="kpi-value">'+esc(value)+'</div><small>'+esc(sub)+'</small>'+(progress==null?'':'<div class="progress" role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+progress+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+Math.max(0,Math.min(100,progress))+'%"></span></div>')+'</article>';
+const panel=(title,sub,body,cls='')=>'<section class="panel '+cls+'"><h2>'+esc(title)+'</h2><p class="sub">'+esc(sub)+'</p>'+body+'</section>';
+const chartBox=(id,cls='')=>'<div class="chart '+cls+'" id="'+id+'"></div>';
+const empty=t=>'<div class="empty">'+esc(t)+'</div>';
+const table=(heads,rows)=>rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+heads.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty('Nenhum registro encontrado para este filtro.');
+const range=(arr,p)=>arr.slice(p*recordsPerPage,(p+1)*recordsPerPage);
+const pager=(n,p,id)=>'<div class="pager"><span>'+fmt(n? p*recordsPerPage+1:0)+'–'+fmt(Math.min(n,(p+1)*recordsPerPage))+' de '+fmt(n)+'</span><div><button class="btn small" data-page="'+id+':-1" '+(p===0?'disabled':'')+'>Anterior</button><button class="btn small" data-page="'+id+':1" '+((p+1)*recordsPerPage>=n?'disabled':'')+'>Próxima</button></div></div>';
+const personLink=(id,label)=>db.people.has(id)?'<button class="text-link" data-person="'+esc(id)+'">'+esc(label||db.people.get(id).name)+'</button>':esc(label||id);
+const sexName=s=>s==='M'?'Masculino':s==='F'?'Feminino':'Desconhecido';
+const life=p=>(fmtYear(G.yr(p.birth))||'?')+' – '+(p.dead?fmtYear(G.yr(p.death)||G.yr(p.burial))||'óbito sem ano':'?');
+const initial=p=>p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+function notice(t='',error=false){const e=$('#notice');e.hidden=!t;e.textContent=t;e.classList.toggle('error',error);}
+function setTheme(theme,persist=true){document.documentElement.dataset.theme=theme;if(persist)try{localStorage.setItem('nta-tema-preferencia',theme);}catch{} $('#theme').innerHTML=icon(theme==='dark'?'sun':'moon')+' '+(theme==='dark'?'Tema claro':'Tema escuro');if(stats)render();}
+function nav(){ $('#nav').innerHTML=pages.map(([id,label,ic])=>'<a class="nav-link '+(page===id?'active':'')+'" href="#'+id+'" '+(page===id?'aria-current="page"':'')+'>'+icon(ic)+'<span>'+label+'</span>'+(id==='auditoria'&&stats?.alerts.length?'<span class="count">'+fmt(stats.alerts.length)+'</span>':'')+'</a>').join('');$('#crumb').textContent=pages.find(p=>p[0]===page)?.[1]||'Visão geral';}
+function updateFile(){const b=$('#filebar');b.innerHTML=db?'<span class="file-icon">'+icon('file')+'</span><div class="file-info"><strong>'+esc(fileName)+'</strong><small>GEDCOM '+esc(db.version)+' · '+esc(db.encoding)+' · '+fmt(stats.count)+' indivíduos · '+fmt(stats.familyCount)+' famílias</small>'+(isDemo?'<small class="demo-context">'+esc(demoContext)+'</small>':'')+'</div><span class="tag '+(isDemo?'warn':'')+'">'+(isDemo?esc(demoKind):fromLink?'Importado por link':'Arquivo local')+'</span><span class="tag">'+icon('check')+' Processado</span>':'<span class="file-icon">'+icon('upload')+'</span><div class="file-info"><strong>Nenhum arquivo carregado</strong><small>Importe seu arquivo ou experimente uma das três bases demonstrativas.</small></div>'; $('#reset').disabled=!db;}
+function clear(){if((revHistory.length||revDecisions.size)&&!confirm('Descartar alterações ou decisões desta sessão? Exporte antes de limpar.'))return;revisionDoc=revisionOriginal=null;revHistory=[];revRedo=[];revDecisions.clear();token++;if(remoteController){remoteController.abort();remoteController=null;}if(worker){worker.terminate();worker=null;}db=stats=null;selected=null;fileName='';isDemo=false;fromLink=false;demoKind=demoContext='';notice();render();}
+function normalizeGedcomUrl(value){
+ let u;try{u=new URL(value.trim());}catch{throw Error('Informe um link HTTPS válido.');}
+ if(u.protocol!=='https:'||u.username||u.password)throw Error('Use um link HTTPS sem usuário ou senha incorporados.');
+ if(u.hostname==='github.com'){
+  const match=u.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+  if(match){u=new URL('https://raw.githubusercontent.com/'+match[1]+'/'+match[2]+'/'+match[3]);}
+ }
+ u.hash='';return u;
+}
+async function fetchGedcom(value,controller){
+ const u=normalizeGedcomUrl(value), limit=100*1024*1024;
+ const timer=setTimeout(()=>controller.abort(),60000);
+ try{
+  let res;
+  try{res=await fetch(u.href,{method:'GET',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});}
+  catch(e){if(controller.signal.aborted)throw Error('A importação foi cancelada ou excedeu 60 segundos.');throw Error('Não foi possível acessar o link. Confira a URL ou a permissão de leitura (CORS). Se necessário, baixe o GEDCOM e importe o arquivo local.');}
+  if(!res.ok)throw Error('O servidor respondeu com HTTP '+res.status+'. Confira o link ou baixe o arquivo manualmente.');
+  if(/text\/html|application\/xhtml\+xml/i.test(res.headers.get('content-type')||''))throw Error('O link abriu uma página HTML, não um GEDCOM. Use o endereço de download direto.');
+  if(Number(res.headers.get('content-length'))>limit)throw Error('O GEDCOM remoto excede o limite de 100 MB. Use a importação local.');
+  let buffer;
+  if(res.body?.getReader){
+   const reader=res.body.getReader(),chunks=[];let size=0;
+   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw Error('O GEDCOM remoto excede o limite de 100 MB. Use a importação local.');}chunks.push(value);}
+   const data=new Uint8Array(size);let offset=0;for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.byteLength;}buffer=data.buffer;
+  }else{buffer=await res.arrayBuffer();if(buffer.byteLength>limit)throw Error('O GEDCOM remoto excede o limite de 100 MB. Use a importação local.');}
+  const decoded=G.decode(buffer);
+  if(!/^0[ \t]+HEAD(?:[ \t]*\r?\n|[ \t]*$)/.test(decoded.text.trimStart()))throw Error('O conteúdo recebido não é um GEDCOM válido. Use o link direto para o arquivo .ged ou .gedcom.');
+  let name='GEDCOM por link.ged';
+  try{const candidate=decodeURIComponent(new URL(res.url||u.href).pathname.split('/').pop()||'');if(/\.(ged|gedcom)$/i.test(candidate))name=candidate.replace(/[\u0000-\u001f\u007f]/g,'').slice(0,180);}catch{}
+  return {buffer,name};
+ }catch(e){if(controller.signal.aborted)throw Error('A importação foi cancelada ou excedeu 60 segundos.');throw e;}
+ finally{clearTimeout(timer);}
+}
+async function load({file=null,demo=false,url=null}={}){
+ if((revHistory.length||revDecisions.size)&&!confirm('Trocar o arquivo descarta as alterações da sessão. Já exportou sua cópia e o histórico?'))return;
+ const example=demo?(window.NTA_DEMOS[$('#demo-choice').value]||window.NTA_DEMOS.historico):null;
+ if(file&&!/\.(ged|gedcom)$/i.test(file.name)){notice('Selecione um arquivo com extensão .ged ou .gedcom.',true);return;}
+ const my=++token;if(worker){worker.terminate();worker=null;}if(remoteController){remoteController.abort();remoteController=null;}const controller=url?new AbortController():null;if(controller)remoteController=controller;notice(url?'Baixando o GEDCOM pelo link…':'Lendo e analisando '+(demo?'o arquivo de exemplo':file.name)+'…');
+ $('#upload').disabled=$('#demo').disabled=$('#demo-choice').disabled=true;
+ try{
+  const remote=url?await fetchGedcom(url,controller):null;const payload=demo?{text:example.text}:{buffer:remote?remote.buffer:await file.arrayBuffer()};
+  if(my!==token)return;
+  let result;const decoded=payload.buffer?G.decode(payload.buffer):{text:payload.text,encoding:'UTF-8'};
+  if(!window.SINATRO_AUTOCONTIDO&&location.protocol!=='file:'&&typeof Worker!=='undefined'){
+   try{result=await new Promise((resolve,reject)=>{const w=new Worker('worker.js');worker=w;w.onmessage=e=>{w.terminate();if(worker===w)worker=null;resolve(e.data);};w.onerror=e=>{w.terminate();if(worker===w)worker=null;reject(Error(e.message));};w.postMessage(payload);});}catch{result=null;}
+  }
+  if(!result){await new Promise(r=>setTimeout(r,20));const parsed=G.parse(decoded.text,decoded.encoding);result={db:parsed,stats:G.analyze(parsed)};}
+  if(my!==token)return;
+  if(result.error)throw Error(result.error);
+  db=result.db;stats=result.stats;fileName=demo?'Exemplo · '+example.label+'.ged':remote?remote.name:file.name;isDemo=demo;fromLink=Boolean(remote);demoKind=example?.kind||'';demoContext=example?.context||'';resetRevision(decoded.text);
+  selected=example?.focus||null;query='';personPage=0;placePage=0;auditType='';auditQuery='';auditPage=0;surnameQuery='';surnamePage=0;excludeInfants=false;
+  notice(db.malformed?'Arquivo lido com '+fmt(db.malformed)+' linha(s) não reconhecida(s). Confira os detalhes na auditoria.':'');
+  page=demo?'visao':'revisao';location.hash=page;render();
+ }catch(e){if(my===token)notice('Não foi possível carregar o GEDCOM. '+e.message,true);}
+ finally{if(remoteController===controller)remoteController=null;if(my===token){$('#upload').disabled=$('#demo').disabled=$('#demo-choice').disabled=false;$('#file').value='';}}
+}
+function navigate(id){if(!pages.some(p=>p[0]===id))id='visao';if(page!==id){page=id;render();window.scrollTo(0,0);}$('#sidebar').classList.remove('open');}
+function openPerson(id){if(!db?.people.has(id))return;selected=id;query='';personPage=0;if(page!=='individuos'){page='individuos';location.hash='individuos';}render();window.scrollTo(0,0);}
+function destroyCharts(){for(const c of charts)c.destroy();charts=[];if(resizeObs){resizeObs.disconnect();resizeObs=null;}}
+function render(){
+ destroyCharts();nav();updateFile();
+ if(!stats){$('#view').innerHTML=pageHead('CENTRAL DE PESQUISA','Conheça sua história em dados','Audite, explore e interprete seu acervo genealógico.')+panel('','', '<div class="welcome"><span class="file-icon">'+icon('upload')+'</span><h2>Comece com um arquivo GEDCOM</h2><p>Arraste seu arquivo para qualquer parte da página ou importe por arquivo ou link.<br>GEDCOM 5.5, 5.5.1 e 7.0 · UTF-8 e ISO-8859-1</p><button class="btn primary" data-action="upload">'+icon('upload')+' Importar GEDCOM</button><button class="btn secondary" data-action="demo">Carregar arquivo de exemplo</button></div>');return;}
+ ({visao:overview,revisao:reviewView,auditoria:auditView,demografia:demography,onomastica:onomastics,geografia:geography,individuos:explorer}[page]||overview)();
+}
+function rankList(arr,max=10){const list=arr.slice(0,max);if(!list.length)return empty('Sem dados suficientes.');const top=list[0][1]||1;return '<div class="rank-list">'+list.map(([n,c],i)=>'<div class="rank-item"><span class="rank-index">'+String(i+1).padStart(2,'0')+'</span><span class="rank-name">'+esc(n)+'</span><span class="rank-num">'+fmt(c)+'</span><div class="rank-bar"><span style="width:'+100*c/top+'%"></span></div></div>').join('')+'</div>';}
+function chart(id,type,labels,series,opts={}){
+ const el=$('#'+id);if(!el)return;const palette=colors();const data=series.flatMap(s=>s.data).filter(x=>x!=null);
+ if(!labels.length||!data.length||data.every(x=>x===0)){el.innerHTML='<div class="chart-empty">Não há dados suficientes para este gráfico.</div>';return;}
+ const colorsFor=series.map((_,i)=>palette[i%3]);
+ if(window.Chart&&type!=='rank'){
+  const canvas=document.createElement('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',opts.title||'Gráfico analítico: '+labels.slice(0,15).join(', '));el.append(canvas);
+  const dough=type==='doughnut';
+  const datasets=series.map((s,i)=>({label:s.label,data:s.data,backgroundColor:dough?palette.slice(0,labels.length):type==='line'?colorsFor[i]+'18':colorsFor[i]+'bd',borderColor:dough?getComputedStyle(document.documentElement).getPropertyValue('--panel').trim():colorsFor[i],borderWidth:dough?3:type==='line'?2:0,borderRadius:0,tension:.12,pointRadius:type==='line'?(labels.length>45?0:1.8):0,pointHoverRadius:5,fill:type==='line',spanGaps:false}));
+  try{charts.push(new Chart(canvas,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,locale:'pt-BR',interaction:{mode:'index',intersect:false},plugins:{legend:{display:dough||series.length>1,position:dough?'bottom':'top',align:'start',labels:{color:palette[4],usePointStyle:true,boxWidth:8,boxHeight:8,padding:15,font:{size:11}}},tooltip:{callbacks:{label:ctx=>{const v=dough?ctx.parsed:opts.horizontal?ctx.parsed.x:ctx.parsed.y;return (dough?ctx.label:ctx.dataset.label)+': '+fmt(v)+(dough?' ('+percent(100*v/data.reduce((a,b)=>a+b,0))+')':opts.unit?' '+opts.unit:'');}}}},...(dough?{cutout:'68%'}:{indexAxis:opts.horizontal?'y':'x',scales:{x:{grid:{display:!!opts.horizontal,color:palette[5]},ticks:{color:palette[4],maxTicksLimit:opts.horizontal?7:15,font:{size:10},maxRotation:45,precision:opts.decimal?1:0},beginAtZero:!!opts.horizontal},y:{grid:{display:!opts.horizontal,color:palette[5]},ticks:{color:palette[4],font:{size:10},precision:opts.decimal?1:0,autoSkip:!opts.horizontal},beginAtZero:!opts.horizontal}}})}}));return;}catch{el.replaceChildren();}
+ }
+ // Alternativa nativa, sem dependência de rede.
+ if(type==='doughnut'){
+  const sum=series[0].data.reduce((a,b)=>a+(b||0),0),c=2*Math.PI*55;let start=0;
+  el.innerHTML='<svg viewBox="0 0 300 175" role="img" aria-label="'+esc(opts.title||'Distribuição')+'"><circle cx="150" cy="83" r="55" fill="none" stroke="'+palette[5]+'" stroke-width="28"/>'+series[0].data.map((v,i)=>{const l=v/sum*c,offset=-start;start+=l;return '<circle cx="150" cy="83" r="55" fill="none" stroke="'+palette[i]+'" stroke-width="28" stroke-dasharray="'+l+' '+(c-l)+'" stroke-dashoffset="'+offset+'" transform="rotate(-90 150 83)"><title>'+esc(labels[i])+': '+fmt(v)+' ('+percent(v/sum*100)+')</title></circle>';}).join('')+'<text x="150" y="82" text-anchor="middle" fill="'+palette[3]+'" font-size="23" font-weight="700">'+fmt(sum)+'</text><text x="150" y="98" text-anchor="middle" fill="'+palette[4]+'" font-size="10">registros</text></svg><div class="chart-legend">'+labels.map((l,i)=>'<span><i style="background:'+palette[i]+'"></i>'+esc(l)+' '+fmt(series[0].data[i])+'</span>').join('')+'</div>';return;
+ }
+ if(opts.horizontal){el.style.height='auto';el.innerHTML=rankList(labels.map((l,i)=>[l,series[0].data[i]]),labels.length);return;}
+ const W=720,H=260,x0=45,y0=215,w=660,h=180,max0=Math.max(...data),max=Math.ceil(max0/5)*5||5,dx=w/Math.max(1,labels.length),x=i=>x0+dx*(i+.5),y=v=>y0-v/max*h;
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.title||'Gráfico')+'">';
+ for(let j=0;j<=5;j++){let yy=y0-h*j/5;svg+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+palette[5]+'"/><text x="'+(x0-7)+'" y="'+(yy+4)+'" text-anchor="end" fill="'+palette[4]+'" font-size="11">'+fmt(max*j/5)+'</text>';}
+ const skip=Math.max(1,Math.ceil(labels.length/12));labels.forEach((l,i)=>{if(i%skip===0||i===labels.length-1)svg+='<text x="'+x(i)+'" y="235" text-anchor="middle" fill="'+palette[4]+'" font-size="10">'+esc(l)+'</text>';});
+ series.forEach((s,j)=>{if(type==='line'){let path='',pen=false;s.data.forEach((v,i)=>{if(v===null){pen=false;return;}path+=(pen?'L':'M')+x(i)+','+y(v)+' ';pen=true;});svg+='<path d="'+path+'" stroke="'+colorsFor[j]+'" stroke-width="2.5" fill="none"/>';s.data.forEach((v,i)=>{if(v!==null)svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="'+colorsFor[j]+'"><title>'+esc(labels[i])+' · '+esc(s.label)+': '+fmt(v)+'</title></circle>';});}else{let bw=Math.min(32,dx*.76/series.length);s.data.forEach((v,i)=>{if(v===null)return;svg+='<rect x="'+(x(i)-bw*series.length/2+bw*j)+'" y="'+y(v)+'" width="'+Math.max(1,bw-1)+'" height="'+Math.max(0,y0-y(v))+'" rx="2" fill="'+colorsFor[j]+'"><title>'+esc(labels[i])+' · '+esc(s.label)+': '+fmt(v)+'</title></rect>';});}});el.innerHTML=svg+'</svg><div class="chart-legend">'+series.map((s,i)=>'<span><i style="background:'+colorsFor[i]+'"></i>'+esc(s.label)+'</span>').join('')+'</div>';
+}
+function overview(){
+ const s=stats, totals=s.alerts.reduce((m,a)=>(m[a.level]=(m[a.level]||0)+1,m),{});
+ $('#view').innerHTML=pageHead('01 / VISÃO GERAL','Retrato do acervo','Uma leitura quantitativa da sua árvore genealógica.')+
+ '<div class="grid kpis">'+card('Indivíduos',fmt(s.count),'Pessoas registradas','people')+card('Famílias',fmt(s.familyCount),'Núcleos familiares','family')+card('Fontes citadas',fmt(s.cited),fmt(db.sources.size)+' registros de fontes','book')+card('Sobrenomes únicos',fmt(s.surnames.length),'Campos explícitos de sobrenome','name')+card('Arco temporal',s.min==null?'—':s.min+'–'+s.max,s.min==null?'Sem ano conhecido':fmt(s.max-s.min)+' anos entre eventos','calendar')+card('Completude',percent(s.completeness),fmt(s.complete)+' com ano e local de nascimento','check',s.completeness)+'</div>'+
+ '<div class="grid dashboard-grid">'+panel('Nascimentos e óbitos por década','Contagem de eventos com ano extraível. Datas aproximadas entram pelo primeiro ano.',chartBox('timeline'))+panel('Distribuição por sexo','Sexo registrado no GEDCOM.',chartBox('sex','small'))+panel('Qualidade dos registros','Indícios para conferir nos documentos originais.', '<div class="grid three">'+card('Alta prioridade',fmt(totals.Alta||0),'Alertas cronológicos e estruturais','audit')+card('Atenção',fmt(totals['Atenção']||0),'Possíveis inconsistências','audit')+card('Informativos',fmt(totals.Informativa||0),'Vínculos ausentes','audit')+'</div><div class="hint">Os alertas são hipóteses de revisão. Nenhum registro é alterado.</div><p><a class="btn secondary" href="#auditoria">Abrir auditoria →</a></p>')+panel('Status estimado','Falecidos com DEAT/BURI; demais sem confirmação de óbito.',chartBox('status','small'))+
+ panel('Sobrenomes em destaque','Os cinco sobrenomes mais recorrentes.',rankList(s.surnames.slice(0,5).map(x=>[x.name,x.count])) )+panel('Principais locais de nascimento','Contagem por localidade como registrada.',rankList(s.birthPlaces,5))+'</div>';
+ chart('timeline','line',s.decades.map(String),[{label:'Nascimentos',data:s.decades.map(d=>s.birth.get(d)||0)},{label:'Óbitos',data:s.decades.map(d=>s.deaths.get(d)||0)}],{title:'Evolução de nascimentos e óbitos por década'});
+ chart('sex','doughnut',['Masculino','Feminino','Desconhecido'],[{label:'Indivíduos',data:s.sex}],{title:'Distribuição por sexo'});
+ chart('status','doughnut',['Falecidos','Presumivelmente vivos'],[{label:'Indivíduos',data:s.status}],{title:'Status estimado'});
+}
+function filteredAudit(){const q=G.norm(auditQuery);return stats.alerts.filter(a=>(!auditType||a.kind===auditType)&&(!q||G.norm([a.id,a.name,a.desc,a.type,a.level].join(' ')).includes(q)));}
+function auditView(){
+ const byKind=new Map();for(const a of stats.alerts)byKind.set(a.kind,(byKind.get(a.kind)||0)+1);
+ $('#view').innerHTML=pageHead('02 / HIGIENE DE DADOS','Auditoria genealógica','Inconsistências potenciais, prontas para verificação documental.','<button class="btn primary" data-action="csv-audit">'+icon('download')+' Exportar CSV filtrado</button>')+
+ '<div class="grid kpis">'+card('Total de alertas',fmt(stats.alerts.length),'Ocorrências, não indivíduos únicos','audit')+card('Indivíduos afetados',fmt(new Set(stats.alerts.filter(a=>db.people.has(a.id)).map(a=>a.id)).size),'Pessoas com pelo menos um alerta','people')+card('Linhas não reconhecidas',fmt(db.malformed),'Estrutura do arquivo','file')+'</div>'+
+ panel('Tipos de ocorrência','Selecione uma categoria para filtrar a lista.','<div class="audit-summary"><button class="audit-box '+(!auditType?'active':'')+'" data-kind=""><strong>'+fmt(stats.alerts.length)+'</strong><span>Todos os alertas</span></button>'+Object.entries(G.kinds).map(([k,v])=>'<button class="audit-box '+(auditType===k?'active':'')+'" data-kind="'+k+'"><strong>'+fmt(byKind.get(k)||0)+'</strong><span>'+esc(v)+'</span></button>').join('')+'</div>')+
+ '<div style="height:15px"></div>'+panel('Lista de revisão','Busque pelo nome, ID, tipo ou descrição. A exportação inclui todos os resultados filtrados.', '<div class="tools"><input id="audit-search" class="search" placeholder="Buscar ocorrências…" aria-label="Buscar ocorrências" value="'+esc(auditQuery)+'"><select id="audit-filter" aria-label="Tipo de alerta"><option value="">Todos os tipos</option>'+Object.entries(G.kinds).map(([k,v])=>'<option value="'+k+'" '+(k===auditType?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></div><div id="audit-list"></div><p class="hint">Critérios: longevidade acima de 115 anos; ausência de óbito acima de 110 anos; idade parental abaixo de 13 anos ou acima de 65 (mulheres) / 85 (homens); duplicatas por nome normalizado e diferença de até 2 anos. Datas com intervalos ou limites só geram alertas quando os limites conhecidos são incompatíveis; não entram nas médias pontuais. Datas aproximadas são indícios. Filiações adotivas podem gerar alertas de idade.</p>')+
+ (db.warnings.length?'<div style="height:15px"></div>'+panel('Avisos de leitura','Até os 100 primeiros problemas de estrutura.', '<div class="source-note">'+esc(db.warnings.join('\n'))+'</div>'):'');
+ auditList();
+}
+function auditList(){const a=filteredAudit();auditPage=Math.max(0,Math.min(auditPage,Math.ceil(a.length/recordsPerPage)-1));$('#audit-list').innerHTML=table(['Prioridade','Tipo de alerta','ID','Nome','Descrição','Ação'],range(a,auditPage).map(x=>['<span class="tag '+(x.level==='Alta'?'danger':x.level==='Atenção'?'warn':'neutral')+'">'+esc(x.level)+'</span>',esc(x.type),esc(x.id),personLink(x.id,x.name),esc(x.desc),'<button class="btn small" data-rev-record="'+esc(x.id)+'">Revisar</button>']))+pager(a.length,auditPage,'audit');}
+function demography(){
+ const s=stats,a=s.longevity.filter(x=>!excludeInfants||x>=5),avg=G.mean(a),bins=['0–4','5–14','15–24','25–34','35–44','45–54','55–64','65–74','75–84','85–94','95–115'],counts=Array(bins.length).fill(0);
+ for(const v of a){const i=v<5?0:v<15?1:v<25?2:v<35?3:v<45?4:v<55?5:v<65?6:v<75?7:v<85?8:v<95?9:10;counts[i]++;}
+ $('#view').innerHTML=pageHead('03 / CICLO DE VIDA','Demografia e ciclo de vida','Longevidade, fecundidade, nupcialidade e sazonalidade.')+
+ '<div class="grid kpis">'+card('Idade média ao óbito',avg==null?'—':fmt(avg)+' anos',fmt(a.length)+' óbitos com idade calculável','calendar')+card('Mãe no primeiro filho',s.mothersFirst==null?'—':fmt(s.mothersFirst)+' anos',fmt(s.mothersN)+' mães com idades plausíveis','people')+card('Mãe no último filho',s.mothersLast==null?'—':fmt(s.mothersLast)+' anos',fmt(s.mothersN)+' mães com idades plausíveis','people')+card('Filhos por família',fmt(s.childrenMean),fmt(s.familyCount)+' famílias (inclui sem filhos)','family')+'</div>'+
+ '<div class="grid two">'+panel('Distribuição de longevidade','Idades de 0 a 115 anos com nascimento e óbito calculáveis.','<label class="switchline"><input type="checkbox" id="infants" '+(excludeInfants?'checked':'')+'> Excluir mortalidade infantil (menores de 5 anos)</label>'+chartBox('age')+'<p class="hint">A exclusão aplica-se à média e à distribuição acima.</p>')+
+ panel('Idade ao primeiro casamento por século','Primeiro casamento datado por indivíduo e sexo.',chartBox('marriage')+table(['Século','Homens (n)','Mulheres (n)'],s.marriages.map(x=>[G.roman(x.century),fmt(x.male)+' ('+fmt(x.maleN)+')',fmt(x.female)+' ('+fmt(x.femaleN)+')'])))+
+ panel('Sazonalidade dos eventos','Meses conhecidos; datas sem mês não entram no cálculo.',chartBox('season')+'<p class="hint">O primeiro mês extraído é usado para datas modificadas. As contagens referem-se aos eventos registrados, não a uma população completa.</p>','full')+'</div>';
+ chart('age','bar',bins,[{label:'Óbitos',data:counts}],{title:'Faixas etárias ao óbito'});
+ chart('marriage','bar',s.marriages.map(x=>'Séc. '+G.roman(x.century)),[{label:'Homens',data:s.marriages.map(x=>x.male)},{label:'Mulheres',data:s.marriages.map(x=>x.female)}],{title:'Idade média ao primeiro casamento',unit:'anos',decimal:true});
+ chart('season','bar',G.meses,[{label:'Nascimentos',data:s.seasonal[0]},{label:'Casamentos',data:s.seasonal[1]},{label:'Óbitos',data:s.seasonal[2]}],{title:'Sazonalidade por mês'});
+}
+function onomastics(){
+ const s=stats,top=s.surnames.slice(0,20);
+ $('#view').innerHTML=pageHead('04 / ONOMÁSTICA','Nomes e sobrenomes','Frequência, distribuição e período de ocorrência dos nomes.')+
+ '<div class="grid two">'+panel('20 sobrenomes mais frequentes','O sobrenome é o grupo explícito no campo SURN ou entre barras do NAME.',chartBox('surnames','tall'))+
+ panel('Catálogo de sobrenomes','Pesquisa por grafia; período extraído do ano de nascimento.','<div class="tools"><input id="surname-search" class="search" aria-label="Buscar sobrenome" placeholder="Buscar sobrenome…" value="'+esc(surnameQuery)+'"><button class="btn small" data-action="csv-names">'+icon('download')+' CSV</button></div><div id="surname-list"></div>')+
+ panel('Prenomes masculinos','Primeiro prenome; sexo masculino registrado.',rankList(s.given[0],20))+panel('Prenomes femininos','Primeiro prenome; sexo feminino registrado.',rankList(s.given[1],20))+panel('Prenomes com sexo desconhecido','Primeiro prenome; sem classificação M/F.',rankList(s.given[2],20))+'</div>';
+ surnameList();chart('surnames','bar',top.map(x=>x.name),[{label:'Indivíduos',data:top.map(x=>x.count)}],{horizontal:true,title:'Ranking de sobrenomes'});
+}
+function filteredNames(){return stats.surnames.filter(x=>G.norm(x.name).includes(G.norm(surnameQuery)));}
+function surnameList(){const r=filteredNames();surnamePage=Math.max(0,Math.min(surnamePage,Math.ceil(r.length/recordsPerPage)-1));$('#surname-list').innerHTML=table(['Sobrenome','Contagem','Período'],range(r,surnamePage).map(x=>[esc(x.name),fmt(x.count),x.min==null?'—':x.min===x.max?String(x.min):x.min+'–'+x.max]))+pager(r.length,surnamePage,'surname');}
+function geography(){
+ const s=stats;
+ $('#view').innerHTML=pageHead('05 / TERRITÓRIO','Geografia e migração','Localidades registradas, variantes gráficas e mobilidade entre nascimento e óbito.')+
+ '<div class="grid kpis">'+card('Mobilidade observada',percent(s.mobility),fmt(s.moved)+' deslocamentos / '+fmt(s.comparable)+' comparáveis','geo',s.mobility)+card('Pares com locais conhecidos',fmt(s.comparable),'Nascimento e óbito com local','check')+card('Grupos para padronizar',fmt(s.placeIssues.length),'Variantes ou hierarquias incompletas','audit')+'</div>'+
+ '<div class="grid three">'+panel('Locais de nascimento','Principais registros.',rankList(s.birthPlaces,12))+panel('Locais de casamento','Principais registros.',rankList(s.marriagePlaces,12))+panel('Locais de óbito','Principais registros.',rankList(s.deathPlaces,12))+panel('Rotas de deslocamento','Origem → destino, segundo o arquivo.',rankList(s.routes,20)+'<p class="hint">A mobilidade usa somente indivíduos com ambos os locais. Diferenças de acento, caixa ou sufixos hierárquicos ausentes são tratadas como compatíveis; não há geocodificação ou inferência de trajetórias.</p>','full')+
+ panel('Padronização de localidades','Agrupamento por primeiro componente normalizado; locais com menos de três componentes são sinalizados.', '<div class="tools"><input id="place-search" class="search" aria-label="Buscar localidades" placeholder="Filtrar localidade…"><button class="btn small" data-action="csv-places">'+icon('download')+' CSV</button></div><div id="place-list"></div><p class="hint">Sugestões de revisão, não fusões automáticas. A mesma grafia pode corresponder a lugares distintos. Compare a hierarquia e as fontes.</p>','full')+'</div>';
+ placeList();
+}
+let placePage=0;
+function filteredPlaces(){const q=G.norm($('#place-search')?.value||'');return stats.placeIssues.filter(v=>!q||v.some(x=>G.norm(x.place).includes(q)));}
+function placeList(){const r=filteredPlaces();placePage=Math.max(0,Math.min(placePage,Math.ceil(r.length/recordsPerPage)-1));$('#place-list').innerHTML=table(['Localidades encontradas','Ocorrências','Motivo'],range(r,placePage).map(v=>[v.map(x=>'<div>'+esc(x.place)+'</div>').join(''),v.map(x=>'<div>'+fmt(x.count)+'</div>').join(''),esc([v.length>1?'Variações no mesmo grupo':'',v.some(x=>x.place.split(',').filter(y=>y.trim()).length<3)?'Hierarquia incompleta':''].filter(Boolean).join(' · '))]))+pager(r.length,placePage,'place');}
+function explorer(){
+ if(!selected||!db.people.has(selected))selected=db.people.keys().next().value;
+ $('#view').innerHTML=pageHead('06 / PESQUISA INDIVIDUAL','Explorador de indivíduos','Localize pessoas e percorra os vínculos registrados no GEDCOM.')+
+ '<div class="grid explorer">'+panel('Buscar pessoas','Nome, sobrenome ou ID GEDCOM.','<div class="tools"><input id="person-search" class="search" placeholder="Ex.: Maria, Sousa, @I1@" aria-label="Buscar indivíduo" value="'+esc(query)+'"></div><div id="person-results"></div>')+'<section class="panel" id="bio"></section></div>';
+ personList();bio();
+}
+function personList(){const q=G.norm(query),list=[...db.people.values()].filter(p=>!q||p.search.includes(q));personPage=Math.max(0,Math.min(personPage,Math.ceil(list.length/recordsPerPage)-1));$('#person-results').innerHTML='<div class="person-results">'+range(list,personPage).map(p=>'<button class="person-card '+(p.id===selected?'active':'')+'" data-person-local="'+esc(p.id)+'"><span class="avatar">'+esc(initial(p))+'</span><span><strong>'+esc(p.name)+'</strong><small>'+esc(p.id)+' · '+esc(life(p))+'</small></span></button>').join('')+(list.length?'':empty('Nenhuma pessoa encontrada.'))+'</div>'+pager(list.length,personPage,'person');}
+function related(ids){return ids.length?'<div class="relations">'+ids.map(id=>db.people.has(id)?'<button class="relation" data-person-local="'+esc(id)+'">'+esc(db.people.get(id).name)+' · '+esc(id)+'</button>':'<span class="tag neutral">'+esc(id)+' (não encontrado)</span>').join('')+'</div>':'<div class="hint">Não registrado</div>';}
+function citeList(s){return s.length?'<div class="source-note">'+s.map(x=>esc([x.title,x.id&&'('+x.id+')',x.page&&'Página: '+x.page,x.text,...x.notes].filter(Boolean).join(' · '))).join('<br>')+'</div>':'';}
+function bio(){
+ const p=db.people.get(selected),fe=p.fams.flatMap(id=>(db.families.get(id)?.events||[]).map(e=>({...e,family:id})));
+ const ev=[...p.events,...fe].sort((a,b)=>(G.yr(a)||99999)-(G.yr(b)||99999)||(a.date.month||0)-(b.date.month||0)||(a.date.day||0)-(b.date.day||0));
+ $('#bio').innerHTML='<div class="rev-toolbar"><button class="btn primary" data-rev-record="'+esc(p.id)+'">Editar este registro</button></div><div class="bio-head"><div class="avatar">'+esc(initial(p))+'</div><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.id)+' · '+esc(sexName(p.sex))+' · '+esc(life(p))+'</p></div></div><div class="taxonomy"><span class="tag">'+(p.dead?'Falecido':'Sem óbito confirmado')+'</span><span class="tag neutral">'+esc(p.surname||'Sobrenome não informado')+'</span></div>'+
+ '<div class="bio-section"><h3>Ancestralidade direta</h3><div class="ped-legend" aria-label="Legenda de sexo registrado"><span class="sex-m"><i aria-hidden="true"></i> Masculino</span><span class="sex-f"><i aria-hidden="true"></i> Feminino</span><span class="sex-u"><i aria-hidden="true"></i> Não informado</span></div><div class="ped-caption"><span>Pessoa focal</span><span>Pais</span><span>Avós</span><span>Bisavós</span></div><div class="ped-scroll"><div id="pedigree" class="pedigree"></div></div><p class="hint">Até 4 gerações incluindo a pessoa focal. Clique em um parente para navegar. Se houver várias famílias de origem, a primeira registrada é exibida na árvore; todos os pais aparecem abaixo.</p></div>'+
+ '<div class="bio-section"><h3>Pais ('+p.parents.length+')</h3>'+related(p.parents)+'<h3>Cônjuges ('+p.spouses.length+')</h3>'+related(p.spouses)+'<h3>Filhos ('+p.kids.length+')</h3>'+related(p.kids)+'</div>'+
+ '<div class="bio-section"><h3>Eventos e atributos</h3>'+table(['Evento','Data','Local, detalhes e fontes'],ev.map(e=>[esc(e.label)+(e.family?'<div class="hint">'+esc(e.family)+'</div>':''),esc(e.date.display||'Não informada'),'<div class="event-desc">'+esc([e.place,e.value&&!['Y','N'].includes(e.value)?e.value:'',...e.notes].filter(Boolean).join('\n')||'Não informado')+'</div>'+citeList(e.sources)]))+'</div>'+
+ (p.names.length>1?'<div class="bio-section"><h3>Outros nomes registrados</h3><div class="event-desc">'+esc(p.names.join('\n'))+'</div></div>':'')+
+ '<div class="bio-section"><h3>Fontes e notas do indivíduo</h3>'+ (p.sources.length?citeList(p.sources):'<p class="hint">Nenhuma fonte diretamente no indivíduo.</p>')+(p.notes.length?'<div class="event-desc">'+esc(p.notes.join('\n\n'))+'</div>':'')+'</div>';
+ drawTree(p);
+}
+function drawTree(p){
+ if(resizeObs)resizeObs.disconnect();
+ const cols=[[p.id]];for(let depth=1;depth<4;depth++){cols.push(cols[depth-1].flatMap(id=>{const person=db.people.get(id);if(!person)return [null,null];const f=person.famc.map(id=>db.families.get(id)).find(Boolean);if(!f)return [null,null];const a=f.husband||(f.wife?f.partners.find(x=>x!==f.wife):f.partners[0])||null;return [a,f.wife||f.partners.find(x=>x!==a)||null];}));}
+ const tree=$('#pedigree');
+ tree.innerHTML='<svg class="ped-lines" aria-hidden="true"></svg>'+cols.map((col,i)=>'<div class="ped-col">'+col.map((id,j)=>{const a=db.people.get(id);return a?'<button class="ped-node '+(a.sex==='M'?'sex-m':a.sex==='F'?'sex-f':'sex-u')+' '+(i===0?'selected':'')+'" data-node="'+i+'-'+j+'" data-person-local="'+esc(id)+'" aria-label="'+esc(a.name+' · '+sexName(a.sex)+' · '+life(a))+'"><strong>'+esc(a.name)+'</strong><small>'+esc(life(a))+'</small></button>':'<div class="ped-node unknown" data-node="'+i+'-'+j+'">Não registrado</div>';}).join('')+'</div>').join('');
+ function lines(){if(!tree.isConnected)return;const box=tree.getBoundingClientRect();let paths='';for(let i=0;i<3;i++){for(let j=0;j<cols[i].length;j++){const a=tree.querySelector('[data-node="'+i+'-'+j+'"]').getBoundingClientRect();for(let c=0;c<2;c++){const b=tree.querySelector('[data-node="'+(i+1)+'-'+(j*2+c)+'"]').getBoundingClientRect(),x1=a.right-box.left,y1=a.top+a.height/2-box.top,x2=b.left-box.left,y2=b.top+b.height/2-box.top,m=(x1+x2)/2;paths+='<path d="M'+x1+' '+y1+' H'+m+' V'+y2+' H'+x2+'" fill="none" stroke="var(--muted)" stroke-opacity="'+(cols[i+1][j*2+c]?'.65':'.25')+'" stroke-width="1.2" />';}}}tree.querySelector('svg').setAttribute('viewBox','0 0 '+box.width+' '+box.height);tree.querySelector('svg').innerHTML=paths;}
+ requestAnimationFrame(lines);if(typeof ResizeObserver!=='undefined'){resizeObs=new ResizeObserver(lines);resizeObs.observe(tree);}
+}
+function download(name,heads,rows){const blob=new Blob([G.csv(heads,rows)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function action(v){if(v.startsWith('rev-')){try{revisionAction(v);}catch(e){notice(e.message,true);}return;}switch(v){case 'upload':if(!$('#upload').disabled){$('#gedcom-url').value='';$('#gedcom-url').setCustomValidity('');$('#import-dialog').showModal();}break;case 'demo':load({demo:true});break;case 'csv-audit':download('auditoria_genealogica.csv',['Prioridade','Tipo de alerta','ID','Nome','Descrição'],filteredAudit().map(a=>[a.level,a.type,a.id,a.name,a.desc]));break;case 'csv-names':download('sobrenomes.csv',['Sobrenome','Contagem','Primeiro ano','Último ano'],filteredNames().map(x=>[x.name,x.count,x.min,x.max]));break;case 'csv-places':download('padronizacao_localidades.csv',['Grupo','Localidade registrada','Ocorrências','Motivo'],filteredPlaces().flatMap(v=>v.map(x=>[v[0].place.split(',')[0],x.place,x.count,[v.length>1?'Variação':'',x.place.split(',').filter(s=>s.trim()).length<3?'Hierarquia incompleta':''].filter(Boolean).join(' · ')])));break;}}
+$('#upload').innerHTML=icon('upload')+' Importar GEDCOM';$('#demo').innerHTML=icon('file')+' Carregar exemplo';$('#reset').innerHTML=icon('reset')+' Limpar arquivo';$('#menu').innerHTML=icon('menu');$('#drag-icon').innerHTML=icon('upload');
+$('#choose-local').onclick=()=>{$('#import-dialog').close();$('#file').click();};$('#import-cancel').onclick=()=>$('#import-dialog').close();$('#remote-form').onsubmit=e=>{e.preventDefault();const value=$('#gedcom-url').value.trim();try{normalizeGedcomUrl(value);}catch(err){$('#gedcom-url').setCustomValidity(err.message);$('#gedcom-url').reportValidity();return;}$('#import-dialog').close();$('#gedcom-url').value='';load({url:value});};$('#gedcom-url').oninput=()=>$('#gedcom-url').setCustomValidity('');$('#upload').onclick=()=>action('upload');$('#demo').onclick=()=>action('demo');$('#demo-choice').onchange=()=>action('demo');$('#file').onchange=e=>{if(e.target.files[0])load({file:e.target.files[0]});};$('#reset').onclick=()=>{clear();$('#upload').disabled=$('#demo').disabled=$('#demo-choice').disabled=false;};$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-action],[data-kind],[data-person],[data-person-local],[data-page]');if(a){if(a.hasAttribute('data-action'))action(a.dataset.action);else if(a.hasAttribute('data-kind')){auditType=a.dataset.kind;auditPage=0;auditView();}else if(a.dataset.person)openPerson(a.dataset.person);else if(a.dataset.personLocal){selected=a.dataset.personLocal;personList();bio();}else if(a.dataset.page){const [id,d]=a.dataset.page.split(':');const n=Number(d);if(id==='audit'){auditPage+=n;auditList();}if(id==='surname'){surnamePage+=n;surnameList();}if(id==='person'){personPage+=n;personList();}if(id==='place'){placePage+=n;placeList();}if(id==='revision'){revPage+=n;revisionList();}}}
+ if($('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar,#menu'))$('#sidebar').classList.remove('open');
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='audit-search'){auditQuery=t.value;auditPage=0;auditList();}else if(t.id==='surname-search'){surnameQuery=t.value;surnamePage=0;surnameList();}else if(t.id==='person-search'){query=t.value;personPage=0;personList();}else if(t.id==='place-search'){placePage=0;placeList();}});
+document.addEventListener('change',e=>{if(e.target.id==='audit-filter'){auditType=e.target.value;auditPage=0;auditView();}else if(e.target.id==='infants'){excludeInfants=e.target.checked;destroyCharts();demography();}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(pages.some(p=>p[0]===h))navigate(h);});
+let dragDepth=0;window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dragDepth++;$('#drag').hidden=false;}});window.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('#drag').hidden=true;}});window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('#drag').hidden=true;if(e.dataTransfer.files[0])load({file:e.dataTransfer.files[0]});});
+let theme='light';try{theme=localStorage.getItem('nta-tema-preferencia')||'light';}catch{}setTheme(theme==='dark'?'dark':'light',false);render();$('#demo-choice').value='historico';load({demo:true});
+})();
+</script>
+</body></html>
