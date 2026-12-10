@@ -46,5 +46,3 @@ HTML, CSS e JavaScript em um único arquivo autocontido. Gráficos SVG, leitura 
 ## Desenvolvimento e colaboração
 
 Para testar mudanças, abra `index.html` localmente em um navegador. Confira a importação GEDCOM, a seleção dos três exemplos, a navegação pelos seis módulos, os relatórios e os temas antes de publicar. Sugestões e relatos de erros podem ser registrados nas [Issues](https://github.com/jsinatro/nta/issues), sem incluir dados pessoais de terceiros.
-
-Endogamia Barbalhense
