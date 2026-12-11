@@ -5,7 +5,7 @@
 Portal da pesquisa de João Sinatro, centrada no Capitão Reinaldo Alves de Sousa e nas famílias de Barbalha e do Cariri, com identidade própria e o motor completo do Atlas das Linhagens.
 
 - `index.html`: página inicial, famílias prioritárias, descendência, caminho mínimo de conexão, cronologia, galeria, fontes e contribuições.
-- `portal-v3.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
+- `portal-v5.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
 - `acervo.html`: explorador completo com fichas, ascendência, descendência, leque Sosa até oito gerações, ancestrais repetidos, pan, zoom e tela cheia.
 - `data/catalogo-publico.json`: único catálogo histórico público desta versão; GEDCOM mestre e registros protegidos permanecem fora da publicação.
 - `sw.js`: cache offline de escopo próprio para portal, explorador e catálogo.
