@@ -5,7 +5,7 @@
 Portal da pesquisa de João Sinatro, centrada no Capitão Reinaldo Alves de Sousa e nas famílias de Barbalha e do Cariri, com identidade própria e o motor completo do Atlas das Linhagens.
 
 - `index.html`: página inicial, famílias prioritárias, descendência, caminho mínimo de conexão, cronologia, galeria, fontes e contribuições.
-- `portal-v7.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
+- `portal-v8.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
 - `acervo.html`: explorador completo com fichas, ascendência, descendência, leque Sosa até oito gerações, ancestrais repetidos, pan, zoom e tela cheia.
 - `data/catalogo-publico.json`: único catálogo histórico público desta versão; GEDCOM mestre e registros protegidos permanecem fora da publicação.
 - `sw.js`: cache offline de escopo próprio para portal, explorador e catálogo.
@@ -24,7 +24,7 @@ Revise o recorte e substitua `data/catalogo-publico.json` pelo resultado; publiq
 
 A página inicial permite buscar parentes falecidos, consultar os ramos dos filhos de Reinaldo, encontrar o caminho de filiação documentado até ele e guardar fichas para consulta posterior. Os guardados ficam exclusivamente no armazenamento local do navegador e podem ser removidos. Não há cadastro nem coleta de dados pessoais. A contagem de descendentes é deduplicada e limitada ao recorte público. Os ramos individuais podem se sobrepor.
 
-O explorador usa a mesma identidade contemporânea em branco, azul e turquesa que a página inicial, com cores distintas por sexo nos cartões da árvore e contraste escuro preservado no leque. Compartilhamento usa apenas o endereço público da ficha, nunca a lista local de guardados.
+O explorador usa a mesma identidade contemporânea em branco quente, verde mineral e areia que a página inicial, com azul acinzentado e malva discreto por sexo nos cartões da árvore, destaque âmbar para ancestrais repetidos e contraste escuro preservado no leque. A paleta compartilhada está centralizada em `tema-v8.css`. Compartilhamento usa apenas o endereço público da ficha, nunca a lista local de guardados.
 
 
 ## Biografias personalizadas

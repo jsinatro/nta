@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1837A8"><meta name="description" content="Endogamia Barbalhense — exploração independente de um acervo genealógico"><title>Endogamia Barbalhense | Arquivo Genealógico</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2D645C"><meta name="description" content="Endogamia Barbalhense — exploração independente de um acervo genealógico"><title>Endogamia Barbalhense | Arquivo Genealógico</title>
 <style>
 :root{color-scheme:dark;--ink:#eceef2;--muted:#a1a8b5;--cream:#101216;--border:#343943;--gold:#d5a777;--panel:#191c22;--surface:#20242c;--accent:#e2af81;--line:#697485;--male:#8cb8ed;--female:#d7a1d2;--neutral:#b4bac3}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.65 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
 .top{background:#14171c;display:flex;align-items:center;gap:30px;padding:13px clamp(20px,4vw,64px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}.logo{text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}.seal{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:700 15px system-ui;letter-spacing:-.08em;border-radius:8px}.logo b{font-size:12px;letter-spacing:.14em;display:block}.logo small{font-size:11px;display:block;color:var(--muted)}nav{display:flex;gap:25px;margin-left:auto}nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}nav a:hover{color:var(--accent)}.status{font-size:11px;color:var(--muted);border-left:1px solid var(--border);padding-left:17px}
@@ -47,8 +47,8 @@ body{font:15px/1.65 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",
 @media(max-width:850px){.top .logo b{font-size:17px}.hero h1{font-size:35px}.person-header h2{font-size:30px}}@media(max-width:520px){.hero h1{font-size:31px}}
 
 #bio-body p{margin:0 0 1em}#bio-body p:last-child{margin-bottom:0}#bio-body h3{font-size:1.13em;color:var(--ink);margin:1.4em 0 .6em}#bio-body ul,#bio-body ol{padding-left:1.6em;margin:.7em 0 1em}#bio-body blockquote{border-left:3px solid var(--accent);padding:.35em 1em;margin:1em 0;color:var(--muted)}#bio-body a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-</style></head>
-<body><header class="top"><a class="logo" href="./"><span class="seal">E·B</span><span><b>Endogamia Barbalhense</b><small>Memorial dos descendentes</small></span></a><nav><a href="./">Início do portal</a><a href="./#meu-ramo">Meu ramo</a><a href="#pesquisa">Explorar pessoas</a><a href="./#familias">Famílias</a><a href="./#memoria">Memória</a></nav><a class="nta-home" href="../" aria-label="Voltar ao catálogo NTA">← NTA</a><span class="status" id="status">Preparando acervo…</span></header>
+</style><link rel="stylesheet" href="./tema-v8.css"></head>
+<body class="memorial-acervo"><header class="top"><a class="logo" href="./"><span class="seal">E·B</span><span><b>Endogamia Barbalhense</b><small>Memorial dos descendentes</small></span></a><nav><a href="./">Início do portal</a><a href="./#meu-ramo">Meu ramo</a><a href="#pesquisa">Explorar pessoas</a><a href="./#familias">Famílias</a><a href="./#memoria">Memória</a></nav><a class="nta-home" href="../" aria-label="Voltar ao catálogo NTA">← NTA</a><span class="status" id="status">Preparando acervo…</span></header>
 <main><section class="hero" id="inicio"><div class="tag">ARQUIVO DE FAMÍLIA · CATÁLOGO DIGITAL</div><h1>Explore nossas raízes.<br><em>Uma família, muitas histórias.</em></h1><p>Explore os antepassados, descendentes e conexões do Capitão Reinaldo Alves de Sousa e das famílias do Cariri.</p><a class="action" href="#pesquisa">Explorar o acervo <span>↗</span></a><div class="stats"><div><b id="total">—</b><small>pessoas no catálogo histórico</small></div><div><b id="families">—</b><small>pares familiares identificados</small></div><div><b>GEDCOM</b><small>origem do acervo</small></div></div></section>
 <section class="app" id="pesquisa"><aside class="browse"><div class="tag">01 / EXPLORAÇÃO</div><h2>Encontre uma história</h2><p>Pesquise por nome ou local registrado.</p><label for="search">NOME OU LOCAL</label><input id="search" type="search" placeholder="Ex.: Reinaldo Alves de Sousa" autocomplete="off"><div class="res-head"><span>RESULTADOS</span><span id="count">—</span></div><div class="results" id="results"><p>Carregando catálogo…</p></div><button class="tool-btn" id="more-results" hidden>Mostrar mais pessoas</button></aside><article class="profile" id="profile"><div class="empty"><span>✳</span><h2>As pessoas dão forma à memória.</h2><p>Escolha um registro para explorar sua trajetória e relações genealógicas.</p></div></article></section>
 <section class="about" id="metodo"><div><div class="tag">02 / MÉTODO</div><h2>Pesquisa antes de narrativa.</h2></div><div><p>O Endogamia Barbalhense apresenta dados extraídos de uma coleção GEDCOM. As fichas exibem a biografia escrita no acervo quando disponível; nos demais casos, apresentam um resumo automático dos campos genealógicos. Nenhuma das duas substitui documentos ou transcrições.</p><p>O catálogo histórico do Endogamia Barbalhense é independente e contém apenas registros com óbito informado ou nascimento anterior a 1916, sem indicação de pessoa viva. Os vínculos foram limitados aos registros elegíveis; os demais permanecem fora desta publicação. Datas e relações ainda devem ser conferidas nas fontes.</p><p>Após a primeira abertura com conexão, esta página e o catálogo podem ser consultados sem internet, desde que o navegador mantenha seu cache.</p></div></section></main><footer><span>ENDOGAMIA BARBALHENSE · PESQUISA DE JOÃO SINATRO</span><span>Pesquisa genealógica · leitura sem internet após instalação</span></footer>
@@ -120,11 +120,11 @@ function buildFan(id,depth,source=people){
   walk(id,1,0,new Set());
   return {slots,counts,coverage,cycles,depth,total:slots.size-(slots.has(1)?1:0),possible:Math.pow(2,depth+1)-2,unique:counts.size-(slots.has(1)?1:0)};
 }
-const fanPalette={branch:['#294d6d','#315a7b','#396486','#325978','#294c69','#29475f','#243e55','#263b50'],maternal:['#654166','#754d77','#825781','#734b77','#66426d','#5b3e62','#513653','#49314c'],generation:['#356185','#4a7b81','#596689','#70618c','#906c84','#95694f','#946f55','#79715b']};
+const fanPalette={branch:['#355969','#436777','#496C79','#3E606C','#355560','#304E58','#2B454E','#283F49'],maternal:['#634A51','#73535B','#7D5963','#6F505B','#634952','#59434A','#513C44','#49383F'],generation:['#396173','#416961','#545F75','#655B73','#785760','#765441','#75654B','#626A52']};
 function fanFill(cell,sosa){
-  if(!cell)return '#191d24';if(sosa===1)return '#33323a';
+  if(!cell)return '#263735';if(sosa===1)return '#37534B';
   const level=cell.level;
-  if(fanColor==='sex')return cell.person.sex==='M'?'#2f5678':cell.person.sex==='F'?'#70466f':'#505563';
+  if(fanColor==='sex')return cell.person.sex==='M'?'#406878':cell.person.sex==='F'?'#815B69':'#596863';
   if(fanColor==='generation')return fanPalette.generation[level-1];
   return (sosa<Math.pow(2,level)*1.5?fanPalette.branch:fanPalette.maternal)[level-1];
 }
@@ -136,7 +136,7 @@ function fanSvg(data){
   const d=(ri,ro,a,b)=>'M '+pt(ro,a)+' A '+ro+' '+ro+' 0 0 1 '+pt(ro,b)+' L '+pt(ri,b)+' A '+ri+' '+ri+' 0 0 0 '+pt(ri,a)+' Z';
   const label=(x,y,t,cls,size,dy=0)=>'<text x="'+x+'" y="'+(y+dy)+'" text-anchor="middle" dominant-baseline="middle" class="'+cls+'" font-size="'+size+'">'+esc(t)+'</text>';
   const attr=cell=>' data-fan-slot="'+cell.sosa+'" tabindex="0" role="button" aria-label="'+esc('Sosa '+cell.sosa+', '+cell.person.name+', '+(cell.person.birthYear||'?')+' — '+(cell.person.deathYear||'?'))+'"';
-  let html='<svg class="fan-svg" xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+w+' '+Math.ceil(h)+'" role="group" aria-label="Leque de ascendência com '+data.depth+' gerações"><title>Endogamia Barbalhense · leque de ascendência</title><rect width="100%" height="100%" rx="8" fill="#111419"/>';
+  let html='<svg class="fan-svg" xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+w+' '+Math.ceil(h)+'" role="group" aria-label="Leque de ascendência com '+data.depth+' gerações"><title>Endogamia Barbalhense · leque de ascendência</title><rect width="100%" height="100%" rx="8" fill="#1B2928"/>';
   // Subtle circular guide, empty slots retained even when parents are unknown.
   for(let g=1;g<=data.depth;g++){
     const num=2**g,ri=hub+(g-1)*step,ro=ri+step,span=270/num;
@@ -158,19 +158,19 @@ function fanSvg(data){
       if(repeat){const q=point(ro-7,mid);html+='<circle class="fan-repeat-dot" cx="'+q[0]+'" cy="'+q[1]+'" r="'+Math.min(4,arc/6)+'"/>';}
       html+='</g>';
     }
-    const gpos=point(ro-8,-135);html+='<text x="'+(gpos[0]-3)+'" y="'+(gpos[1]+14)+'" font-size="10" fill="#a3aab6" text-anchor="end">G'+g+'</text>';
+    const gpos=point(ro-8,-135);html+='<text x="'+(gpos[0]-3)+'" y="'+(gpos[1]+14)+'" font-size="10" fill="#B6C9BD" text-anchor="end">G'+g+'</text>';
   }
   const root=data.slots.get(1);
   if(root){
     const p=root.person;const nameWords=String(p.name).split(/\s+/);const lines=[];let line='';
     for(const word of nameWords){if(line&&(line+' '+word).length>20){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
-    html+='<g'+attr(root)+'><title>'+esc(p.name)+'</title><circle class="fan-cell" cx="'+cx+'" cy="'+cy+'" r="'+(hub-5)+'" fill="#33323a"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(hub-13)+'" stroke="#b58c6b" fill="none" opacity=".7"/>'+label(cx,cy,'PESSOA CENTRAL','fan-sosa',10,-51);
+    html+='<g'+attr(root)+'><title>'+esc(p.name)+'</title><circle class="fan-cell" cx="'+cx+'" cy="'+cy+'" r="'+(hub-5)+'" fill="#37534B"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(hub-13)+'" stroke="#E0C098" fill="none" opacity=".7"/>'+label(cx,cy,'PESSOA CENTRAL','fan-sosa',10,-51);
     const visible=lines.slice(0,3);visible.forEach((line,i)=>{html+=label(cx,cy,fanShort(line,23),'fan-name',18,-23+i*20);});
     html+=label(cx,cy,(p.birthYear||'?')+' — '+(p.deathYear||'?'),'fan-date',14,44)+ '</g>';
   }
   const left=point(R*.58,-135),right=point(R*.58,135);
-  html+='<text x="'+cx+'" y="'+(cy+hub+18)+'" text-anchor="middle" font-size="11" fill="#a9aeb8" letter-spacing="2">ENDOGAMIA BARBALHENSE · SOSA-STRADONITZ</text>';
-  html+='<text x="'+left[0]+'" y="'+(left[1]+24)+'" text-anchor="middle" fill="#a6c7ea" font-size="12" font-weight="700" letter-spacing="1.6">RAMO PATERNO</text><text x="'+right[0]+'" y="'+(right[1]+24)+'" text-anchor="middle" fill="#e1b0db" font-size="12" font-weight="700" letter-spacing="1.6">RAMO MATERNO</text>';
+  html+='<text x="'+cx+'" y="'+(cy+hub+18)+'" text-anchor="middle" font-size="11" fill="#BACCC3" letter-spacing="2">ENDOGAMIA BARBALHENSE · SOSA-STRADONITZ</text>';
+  html+='<text x="'+left[0]+'" y="'+(left[1]+24)+'" text-anchor="middle" fill="#BCD6E0" font-size="12" font-weight="700" letter-spacing="1.6">RAMO PATERNO</text><text x="'+right[0]+'" y="'+(right[1]+24)+'" text-anchor="middle" fill="#E2C4CC" font-size="12" font-weight="700" letter-spacing="1.6">RAMO MATERNO</text>';
   return html+'</svg>';
 }
 function fanTrail(sosa){
@@ -179,8 +179,8 @@ function fanTrail(sosa){
 function fanRelation(sosa){if(sosa===1)return 'Pessoa central';const path=fanTrail(sosa).slice(1).map(n=>n%2?'mãe':'pai');return path.join(' → ');}
 function fanLegend(section){
   const legend=section.querySelector('.fan-legend');
-  const colors=fanColor==='sex'?[['#2f5678','Masculino'],['#70466f','Feminino'],['#505563','Não informado']]:fanColor==='generation'?fanPalette.generation.slice(0,fanDepth).map((c,i)=>[c,'G'+(i+1)]):[['#396486','Ramo paterno'],['#825781','Ramo materno']];
-  legend.innerHTML=colors.concat([['#303640','Sem registro público'],['#f0c78f','Ancestral repetido']]).map(([c,n])=>'<span><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
+  const colors=fanColor==='sex'?[['#406878','Masculino'],['#815B69','Feminino'],['#596863','Não informado']]:fanColor==='generation'?fanPalette.generation.slice(0,fanDepth).map((c,i)=>[c,'G'+(i+1)]):[['#496C79','Ramo paterno'],['#7D5963','Ramo materno']];
+  legend.innerHTML=colors.concat([['#415550','Sem registro público'],['#E0C098','Ancestral repetido']]).map(([c,n])=>'<span><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
 }
 function updateFanPanel(section){
   const data=fanData,panel=section.querySelector('.fan-panel');if(!data)return;
@@ -231,7 +231,7 @@ function exportFan(section){
   const svg=section.querySelector('.fan-svg');if(!svg)return;
   const copy=svg.cloneNode(true);copy.querySelectorAll('[tabindex]').forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role');g.removeAttribute('aria-pressed');g.classList.remove('fan-muted','fan-active','fan-trail','fan-matching');});
   const style=document.createElementNS('http://www.w3.org/2000/svg','style');
-  style.textContent='text{font-family:system-ui,sans-serif}.fan-cell{stroke:#101419;stroke-width:1.7}.fan-empty{fill:#191d24;stroke:#303640;stroke-width:1}.fan-name{fill:#f5f5f6;font-weight:650}.fan-date{fill:#c2c9d4}.fan-sosa{fill:#d6bd96}.fan-repeat-dot{fill:#f0c78f;stroke:#101419;stroke-width:1}';
+  style.textContent='text{font-family:system-ui,sans-serif}.fan-cell{stroke:#1B2928;stroke-width:1.7}.fan-empty{fill:#263735;stroke:#415550;stroke-width:1}.fan-name{fill:#F7F8F5;font-weight:650}.fan-date{fill:#E0E9E5}.fan-sosa{fill:#E5D0AE}.fan-repeat-dot{fill:#E0C098;stroke:#1B2928;stroke-width:1}';
   copy.insertBefore(style,copy.firstChild);
   const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='endogamia-leque-'+String(selected).replace(/[^a-z0-9_-]/gi,'_')+'-'+fanDepth+'-geracoes.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
