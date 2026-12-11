@@ -3,7 +3,7 @@ function parseAtlasGedcom(text){
  const lines=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/),records=[];let current=null,header=false,trailer=false;
  for(const line of lines){const m=line.trim().match(/^(\d+)\s+(?:(@[^@\s]+@)\s+)?([A-Z0-9_]+)(?:\s+(.*))?$/i);if(!m)continue;
  const level=Number(m[1]),tag=m[3].toUpperCase(),value=(m[4]||'').trim();
- if(level===0){if(tag==='HEAD')header=true;if(tag==='TRLR')trailer=true;current={id:m[2]?.slice(1,-1),tag,lines:[]};records.push(current);}
+ if(level===0){if(tag==='HEAD')header=true;if(tag==='TRLR')trailer=true;current={id:m[2]?.slice(1,-1),tag,value,lines:[]};records.push(current);}
  else if(current)current.lines.push({level,tag,value});}
  if(!header||!trailer)throw Error('Arquivo inválido: HEAD ou TRLR não encontrado.');
  const people=Object.create(null),families=[];
@@ -33,6 +33,19 @@ function parseAtlasGedcom(text){
   if(people[husband]&&people[wife]){add(people[husband],'spouseIds',wife);add(people[wife],'spouseIds',husband);}
   for(const child of children){if(people[husband]&&husband!==child){people[child].fatherId??=husband;add(people[husband],'childrenIds',child);}if(people[wife]&&wife!==child){people[child].motherId??=wife;add(people[wife],'childrenIds',child);}}
  }
+
+ const recMap=new Map(records.filter(r=>r.id).map(r=>[r.id,r]));
+ const valRef=v=>/^@([^@]+)@$/.exec(v)?.[1];
+ const direct=(r,t)=>r?.lines.find(x=>x.level===1&&x.tag===t)?.value||'';
+ function blocks(lines,level=1){const out=[];let cur;for(const x of lines){if(x.level===level){cur={...x,children:[]};out.push(cur)}else if(x.level>level&&cur)cur.children.push(x)}return out}
+ function fullText(node){let s=node.value||'';for(const x of node.children||[]){if(x.level===node.level+1&&(x.tag==='CONT'||x.tag==='CONC'))s+=(x.tag==='CONT'?'\n':'')+x.value}return s}
+ function note(n){const r=recMap.get(valRef(n.value));if(!r)return fullText(n);let s=r.value||direct(r,'TEXT');for(const x of r.lines)if(x.level===1&&(x.tag==='CONT'||x.tag==='CONC'))s+=(x.tag==='CONT'?'\n':'')+x.value;return s||n.value}
+ function source(n,context){const r=recMap.get(valRef(n.value));const title=r?(direct(r,'TITL')||direct(r,'ABBR')||n.value):fullText(n);return {title,context,page:n.children.find(x=>x.level===n.level+1&&x.tag==='PAGE')?.value||'',text:n.children.filter(x=>x.tag==='TEXT').map(x=>x.value).join('\n')}}
+ function media(n,context){const r=recMap.get(valRef(n.value)),ls=r?r.lines:n.children;return {title:ls.find(x=>x.tag==='TITL')?.value||'',files:ls.filter(x=>x.tag==='FILE').map(x=>x.value),context,ref:valRef(n.value)||''}}
+ const labels={BIRT:'Nascimento',CHR:'Batismo',BAPM:'Batismo',DEAT:'Falecimento',BURI:'Sepultamento',CREM:'Cremação',ADOP:'Adoção',RESI:'Residência',OCCU:'Ocupação',EDUC:'Escolaridade',EMIG:'Emigração',IMMI:'Imigração',CENS:'Censo',RELI:'Religião',NATU:'Naturalização',MARR:'Casamento',DIV:'Divórcio',ENGA:'Noivado',EVEN:'Evento',FACT:'Informação',WILL:'Testamento',PROB:'Inventário',RETI:'Aposentadoria',GRAD:'Formatura'};
+ function details(r){const events=[],sources=[],notes=[],mediaItems=[];if(!r)return {events,sources,notes,mediaItems};for(const n of blocks(r.lines)){if(n.tag==='SOUR')sources.push(source(n,'Registro'));if(['NOTE','SNOTE'].includes(n.tag))notes.push({text:note(n),context:'Registro'});if(n.tag==='OBJE')mediaItems.push(media(n,'Registro'));const child=tag=>n.children.find(x=>x.level===n.level+1&&x.tag===tag)?.value||'';const label=labels[n.tag]||(n.tag.startsWith('_')&&(child('DATE')||child('PLAC'))?n.tag:'');if(label)events.push({label:child('TYPE')||label,date:child('DATE'),year:getYear(child('DATE')),place:child('PLAC'),value:n.value==='Y'||n.value==='N'?'':n.value});for(const k of blocks(n.children,n.level+1)){const context=label||n.tag;if(k.tag==='SOUR')sources.push(source(k,context));if(['NOTE','SNOTE'].includes(k.tag))notes.push({text:note(k),context});if(k.tag==='OBJE')mediaItems.push(media(k,context))}}return {events,sources,notes,mediaItems}}
+ for(const person of Object.values(people)){Object.assign(person,details(recMap.get(person.id)));for(const f of person.unions){const d=details(recMap.get(f.id));for(const key of ['events','sources','notes','mediaItems'])person[key].push(...d[key])}}
+
  return {individuals:people,meta:{totalIndividuals:Object.keys(people).length,totalFamilies:families.length}};
 }
 function decodeAtlasGedcom(buffer){
