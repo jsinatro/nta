@@ -1,0 +1,6 @@
+dist/
+wrangler.toml
+.dev.vars
+.wrangler/
+admin.sql
+node_modules/

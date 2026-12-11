@@ -1,0 +1,32 @@
+# NTA — edição comercial (piloto)
+Código público; implantação comercial independente. Nenhum dado real, senha, ID de produção ou token no GitHub.
+
+## Implantação
+Em uma máquina com Node.js 22+, clone o repositório, entre em comercial e execute:
+```sh
+npx wrangler login
+npx wrangler d1 create nta-comercial
+npx wrangler r2 bucket create nta-acervos-privados
+cp wrangler.toml.example wrangler.toml
+```
+Substitua o ID fictício pelo database_id retornado. Não habilite acesso público ao bucket R2.
+```sh
+node build.mjs
+npx wrangler d1 migrations apply nta-comercial --remote
+node bootstrap-admin.mjs seu-email@example.com > admin.sql
+npx wrangler d1 execute nta-comercial --remote --file admin.sql
+npx wrangler deploy
+```
+A senha temporária é exibida no terminal. Guarde-a com segurança, troque-a no primeiro acesso e remova admin.sql após a execução. Use um domínio exclusivo da edição comercial, separado do GitHub Pages. Avalie CPU e custos (PBKDF2 pode exigir Workers Paid), configure proteção de tráfego, backups operacionais e testes com duas contas.
+
+## Modelo
+- Pagamento único registrado manualmente; licenças por ferramenta ou todas as quatro, sem expiração.
+- Sessões de sete dias com cookie HttpOnly, Secure, SameSite=Lax; token aleatório armazenado como hash. Senhas PBKDF2 SHA-256, 600 mil iterações, sal aleatório; troca obrigatória de senha temporária.
+- Autorização no Worker antes de servir ferramentas; cache offline comercial desativado. O código permanece público no GitHub, portanto a licença controla a hospedagem e serviços, não as cópias independentes.
+- Cofre R2: cinco arquivos de até 20 MB por conta Atlas. Upload manual e download; não é sincronização automática.
+- Atlas usa IndexedDB separado por ID de conta, mas sem criptografia local. Não use perfis de navegador compartilhados para dados pessoais; logout não apaga o armazenamento local.
+- O backup na nuvem não tem criptografia ponta a ponta; o operador da plataforma tem capacidade técnica de acesso. Necessários termos, política de privacidade, gestão de consentimento/base legal e mecanismos de exclusão e exportação.
+- Ponte depende de App Key oficial do FamilySearch. Custos operacionais e continuidade da hospedagem devem ser informados ao cliente.
+
+## Antes de cobrar
+Teste login, troca de senha, acesso direto a ferramenta, revogação, acesso cruzado entre usuários, upload/download e concorrência. Revise segurança, recuperação de conta, proteção de dados, orçamento e procedimento de incidentes. Este é um piloto, não produção homologada.
