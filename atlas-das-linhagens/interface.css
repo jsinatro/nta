@@ -84,3 +84,35 @@ footer{padding:12px clamp(14px,3vw,44px);font-size:10px;color:var(--muted)}
 
 /* Atlas tem uma única marca, no cabeçalho principal. */
 .nta-header .app-identity strong{font-size:19px;letter-spacing:-.04em}.nta-header .app-identity small{font-size:10px}.nta-header .app-identity img{width:30px;height:30px}.nta-header .nta-return{border-color:var(--nta-border)}@media(max-width:500px){.nta-header .app-identity strong{font-size:17px}}
+
+/* V22: controles do mapa sobre a área gráfica, independentes da câmera. */
+#genealogical-tree .tree-workspace>.tree-tools,
+#genealogical-tree .tree-workspace>.tree-controls{position:absolute;left:10px;z-index:12;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;pointer-events:none}
+#genealogical-tree .tree-workspace>.tree-tools{top:10px;right:10px}
+#genealogical-tree .tree-workspace>.tree-controls{bottom:10px;max-width:calc(100% - 70px)}
+#genealogical-tree .tree-tabs,#genealogical-tree .tree-depth-control,#genealogical-tree .tree-controls{border:1px solid var(--border);border-radius:8px;background:var(--panel);box-shadow:0 3px 12px #0002}
+#genealogical-tree .tree-tabs,#genealogical-tree .tree-depth-control,#genealogical-tree .tree-controls>button{pointer-events:auto;touch-action:manipulation}
+#genealogical-tree .tree-tabs{display:flex;gap:2px;padding:3px;max-width:100%;flex-wrap:wrap}
+#genealogical-tree .tree-tab{min-height:34px;white-space:nowrap;padding:6px 9px;color:var(--ink)}
+#genealogical-tree .tree-tab[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#genealogical-tree .tree-depth-control{display:flex;gap:6px;align-items:center;padding:3px 5px 3px 9px}
+#genealogical-tree .tree-depth-control label{margin:0;font-size:12px;color:var(--muted);white-space:nowrap}
+#genealogical-tree .tree-depth-control select{min-height:34px;padding:4px 6px}
+#genealogical-tree .tree-controls{padding:3px;gap:2px!important}
+#genealogical-tree .tree-controls .tool-btn{min-height:34px;border-color:transparent;padding:6px 8px;background:transparent;white-space:nowrap;color:var(--ink)}
+#genealogical-tree .tree-controls .tool-btn:hover:not(:disabled){background:var(--surface);color:var(--accent)}
+#genealogical-tree .tree-controls .tool-btn:disabled{opacity:.5;cursor:default}
+#genealogical-tree .tree-controls [hidden]{display:none!important}
+#genealogical-tree .tree-tab:focus-visible,#genealogical-tree .tree-controls .tool-btn:focus-visible,#genealogical-tree .tree-depth-control select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#genealogical-tree .fan-panel{top:calc(var(--atlas-toolbar-height,42px) + 18px);max-height:calc(100% - var(--atlas-toolbar-height,42px) - var(--atlas-bottom-height,42px) - 38px)}
+#genealogical-tree.expanded .tree-viewport{min-height:300px}
+@media(max-width:720px){
+ #genealogical-tree .tree-tab,#genealogical-tree .tree-depth-control select,#genealogical-tree .tree-controls .tool-btn{min-height:40px}
+ #genealogical-tree .tree-workspace>.tree-tools{left:8px;right:8px;top:8px;gap:5px}
+ #genealogical-tree .tree-workspace>.tree-controls{left:8px;bottom:8px;max-width:calc(100% - 74px)}
+ #genealogical-tree .tree-tabs{padding:2px;gap:1px}
+ #genealogical-tree .tree-tab{padding:5px 7px;font-size:12px}
+ #genealogical-tree .tree-controls .tool-btn{padding:5px 6px;font-size:11px}
+ #genealogical-tree .tree-viewport{min-height:360px}
+ #genealogical-tree.expanded .tree-viewport{min-height:360px}
+}

@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## Atlas v22 — Navegação dentro do mapa
+
+- Ascendência, Descendência, Leque e gerações em controles flutuantes sobre o mapa.
+- Voltar, tela cheia e abrir ramos também junto ao gráfico; zoom permanece no canto direito.
+- Ajuste inicial do enquadramento e do painel de detalhes do leque para evitar os controles; cache offline atualizado.
+- Motor genealógico, dados, integração pública e outros aplicativos preservados.
+
 ## Identidade dos aplicativos e documentação — Atlas v21
 
 - NTA permanece catálogo institucional; cada ferramenta possui marca e favicon próprios.

@@ -12,7 +12,7 @@
 4. Edite pessoas, famílias, fatos, notas e citações. Consulte **Pesquisa** para fontes, duplicatas e auditoria.
 5. Exporte um GEDCOM atualizado ou um backup completo antes de alterações importantes.
 
-O modo Clássico apresenta abas; o Completo apresenta as informações em sequência. Ambos aceitam tema claro ou escuro. Árvores de ascendência, descendência e leque oferecem zoom, arraste e tela cheia.
+O modo Clássico apresenta abas; o Completo apresenta as informações em sequência. Ambos aceitam tema claro ou escuro. Árvores de ascendência, descendência e leque oferecem zoom, arraste e tela cheia. O seletor de visualização e gerações e os comandos de navegação ficam sobre o próprio mapa, sem acompanhar o zoom ou arraste.
 
 ## Organização técnica
 
