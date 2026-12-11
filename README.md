@@ -6,7 +6,7 @@ Central de ferramentas genealógicas online, independente do portal Endogamia Ba
 
 | Ferramenta | Uso | Documentação |
 |---|---|---|
-| [Atlas das Linhagens](https://jsinatro.github.io/nta/atlas-das-linhagens/) | Importação GEDCOM por arquivo ou link, exportação, perfis, árvores e leque interativo com numeração Sosa, zoom e pan. | [README](atlas-das-linhagens/README.md) |
+| [Atlas](https://jsinatro.github.io/nta/atlas-das-linhagens/) | Importação GEDCOM por arquivo ou link, exportação, perfis, árvores e leque interativo com numeração Sosa, zoom e pan. | [README](atlas-das-linhagens/README.md) |
 | [Prisma Genealógico](https://jsinatro.github.io/nta/prisma-genealogico/) | Importação, análise, auditoria e revisão local de arquivos GEDCOM (antigo NTA). | [README](prisma-genealogico/README.md) |
 | [Ponte Genealógica](https://jsinatro.github.io/nta/ponte-genealogica/) | Conversão de ascendência FamilySearch em GEDCOM; demonstração fictícia disponível, login depende de autorização da API oficial. | [README](ponte-genealogica/README.md) |
 | [Constelação Genealógica](https://jsinatro.github.io/nta/constelacao-genealogica/) | Mapa interativo de vínculos familiares, com arranjo espacial, notas, SVG e restauração de arranjo JSON. | [README](constelacao-genealogica/README.md) |

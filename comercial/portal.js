@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const products={atlas:['Atlas das Linhagens','Sua árvore particular.','/atlas-das-linhagens/'],prisma:['Prisma Genealógico','Audite e revise seu GEDCOM.','/prisma-genealogico/'],ponte:['Ponte Genealógica','Integração FamilySearch pendente de aprovação.','/ponte-genealogica/'],constelacao:['Constelação Genealógica','Mesa de trabalho para facilitadores.','/constelacao-genealogica/']};
+const products={atlas:['Atlas','Sua árvore particular.','/atlas-das-linhagens/'],prisma:['Prisma Genealógico','Audite e revise seu GEDCOM.','/prisma-genealogico/'],ponte:['Ponte Genealógica','Integração FamilySearch pendente de aprovação.','/ponte-genealogica/'],constelacao:['Constelação Genealógica','Mesa de trabalho para facilitadores.','/constelacao-genealogica/']};
 function node(t,text,cls){const n=document.createElement(t);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function message(s='',error=false){$('message').textContent=s;$('message').dataset.error=String(error)}
 async function api(path,method='GET',data,headers={}){

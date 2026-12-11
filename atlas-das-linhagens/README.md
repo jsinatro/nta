@@ -1,4 +1,4 @@
-# Atlas das Linhagens
+# Atlas
 
 Ferramenta genealógica independente dentro do NTA. Exploração de fichas, árvores de ascendência e descendência, leque Sosa de até oito gerações, zoom, pan e tela cheia.
 
