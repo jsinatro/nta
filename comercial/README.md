@@ -37,3 +37,15 @@ Teste login, troca de senha, acesso direto a ferramenta, revogação, acesso cru
 - Opt-in explícito: enviar uma árvore local a uma posição vazia ou abrir uma árvore da nuvem. A árvore aberta e vinculada sincroniza após gravação local, ao retornar à aba/conexão e a cada minuto enquanto visível. Navegador fechado não sincroniza.
 - Escritas R2 condicionais (If-Match / If-None-Match) impedem substituição concorrente. Conflito interrompe o envio; abrir a versão remota como nova cópia preserva a anterior localmente. Não há fusão automática. Desvincular não exclui dados remotos. Exclusão remota e gestão de retenção ainda precisam de implementação antes de produção.
 - O Worker verifica licença, sessão e identidade da conta em todas as requisições de sincronização; limite de 120 tentativas de escrita em 15 minutos. Navegadores devem oferecer Web Locks. Estado de vínculo local não é criptografado; mantenha backups independentes. Teste concorrência real e falha de rede antes de habilitar para clientes.
+
+## Organização dos arquivos
+
+- `portal.html`, `portal.js`, `portal.css`: área do cliente e painel administrativo.
+- `worker.mjs`: roteamento autenticado, licenças, sessões, backups e sincronização.
+- `worker.test.mjs`: testes simulados do controle de acesso.
+- `build.mjs`: preparação dos ativos dos quatro aplicativos; o botão NTA retorna ao portal autenticado.
+- `bootstrap-admin.mjs`: geração local da conta inicial.
+- `wrangler.toml.example`: configuração sem identificadores reais.
+- `migrations/`: migrações D1.
+
+Não confunda o piloto com um ambiente homologado. O catálogo público permanece independente. A licença jurídica do código, a política de privacidade, o direito de exclusão e a revisão de segurança precisam ser definidos antes da comercialização.

@@ -1,3 +1,27 @@
-# Constelação Genealógica — NTA
-Ferramenta de representação espacial para facilitadores. A mesa abre vazia, permite criar representantes e elementos simbólicos, opcionalmente importar nomes de um GEDCOM, ajustar posições, dimensões, cores e orientação, ligar símbolos manualmente, registrar etapas e exportar sessões JSON ou imagens SVG. A aba Mapa GEDCOM mantém os vínculos documentais e a demonstração fictícia. 
-Os dados são processados no navegador; não há autosalvamento ou envio dos dados. Arquivos exportados podem conter informações privadas; obtenha consentimento e proteja-os. Posições simbólicas e observações não estabelecem fatos, diagnósticos ou causas psicológicas.
+# <img src="constelacao-logo.svg" width="40" alt=""> Constelação Genealógica
+
+Mesa de representação espacial independente, destinada a facilitadores, com um mapa documental GEDCOM separado. [Abrir aplicativo](https://jsinatro.github.io/nta/constelacao-genealogica/).
+
+## Uso
+
+- **Mesa do constelador:** crie representantes, ajuste posições, tamanho, cor e orientação, desenhe vínculos simbólicos, faça notas e registre etapas. Importe nomes de um GEDCOM apenas se necessário.
+- **Mapa GEDCOM:** explore relações registradas em uma coleção, com layouts e controles de profundidade, zoom e arraste.
+- Exporte a mesa em JSON para retomar a sessão ou SVG para obter uma imagem vetorial.
+
+## Arquivos
+
+| Arquivo | Função |
+|---|---|
+| `index.html`, `style.css` | Interface e mapa |
+| `model.js` | Modelo genealógico |
+| `app.js` | Navegação e visualização GEDCOM |
+| `facilitador.js`, `facilitador.css` | Mesa de representação e exportação |
+| `constelacao-logo.svg` | Marca exclusiva |
+
+A demonstração do mapa usa o GEDCOM fictício do Atlas. O botão NTA retorna ao catálogo.
+
+## Privacidade e limites
+
+Processamento local, sem autosalvamento ou envio automático. Salve as sessões antes de fechar a página. JSON e SVG podem conter informações particulares e não são criptografados. Obtenha consentimento e mantenha-os protegidos. Símbolos, posições e interpretações não estabelecem fatos genealógicos, diagnósticos nem causas psicológicas.
+
+Para desenvolvimento, sirva a raiz do NTA por HTTP local; teste ambas as abas, exportação/importação e temas.

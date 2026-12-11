@@ -1,0 +1,20 @@
+# Configuração e saídas locais
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/
+dist/
+admin.sql
+*.sqlite
+*.sqlite3
+*.db
+*.nta.json
+*.ged
+*.gedcom
+!atlas-das-linhagens/data/exemplo.ged
+!examples/dom-pedro-ii.ged
+__pycache__/
+.DS_Store

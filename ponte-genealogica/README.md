@@ -1,4 +1,4 @@
-# Ponte Genealógica — NTA
+# <img src="ponte-logo.svg" width="40" alt=""> Ponte Genealógica
 
 Conversor independente de ascendência FamilySearch em GEDCOM 5.5.1, sem servidor próprio. A demonstração usa exclusivamente dados fictícios, inclusive IDs fictícios. Não é uma ferramenta oficial do FamilySearch.
 
@@ -18,3 +18,13 @@ A consulta é de leitura e limitada a 1–8 gerações de ascendentes. A API usa
 Pessoas vivas ou sem óbito confirmado são anonimizadas por padrão; com opção explícita, os dados que a conta está autorizada a consultar podem ser incluídos. Nenhum token ou GEDCOM é mantido em armazenamento permanente; apenas o verificador OAuth e o estado ficam temporariamente na sessão para validar o retorno. A saída não inclui imagens, ordenanças, todas as fontes, descendentes ou todas as famílias alternativas.
 
 **Estado:** conversor e demonstração disponíveis. O login real não foi validado, pois ainda não há App Key autorizada. A compatibilidade do token/CORS e da operação contra a API real precisa ser verificada antes de divulgar o login como ativo.
+
+## Estrutura
+
+- `index.html` e `style.css`: interface.
+- `app.js`: sessão, OAuth, consulta e exportação.
+- `gedcom.js`: conversão de ascendência.
+- `config.js`: configuração pública; nunca inserir segredos.
+- `ponte-logo.svg`: marca exclusiva.
+
+[Abrir Ponte](https://jsinatro.github.io/nta/ponte-genealogica/) · [Catálogo NTA](https://jsinatro.github.io/nta/)

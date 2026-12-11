@@ -1,0 +1,30 @@
+# Histórico de mudanças
+
+## Identidade dos aplicativos e documentação — Atlas v21
+
+- NTA permanece catálogo institucional; cada ferramenta possui marca e favicon próprios.
+- Botão NTA retorna ao catálogo; no build comercial, retorna ao portal autenticado.
+- Documentação principal e por diretório revisada; adicionado guia de arquitetura, manutenção e segurança.
+- URLs, dados, motores e comportamento funcional preservados.
+
+## Atlas v20
+
+Interface centrada na ficha, menus contextuais, tema independente do modo Clássico/Completo.
+
+## Atlas v19
+
+Código de sincronização opcional por conta, armazenamento R2 e controle de conflitos. Implantação comercial pendente.
+
+## Atlas v18
+
+Biblioteca documental, fontes reutilizáveis e citações por evento, pessoa e família.
+
+## Atlas v17–v16
+
+Auditoria genealógica integrada e fusão conservadora de duplicatas.
+
+## Atlas v15–v13
+
+Zoom pelo scroll, gráficos padronizados, leque temático, nome Atlas e marca exclusiva.
+
+O histórico de commits registra os detalhes e versões anteriores. A lista é um resumo, não uma certificação de funcionamento em produção.

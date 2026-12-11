@@ -17,3 +17,6 @@
 @media(prefers-reduced-motion:reduce){.nta-header{transition:none}}
 
 [data-theme=dark] .nta-header .nta-theme{border-radius:3px;background:#172131} [data-theme=dark] .nta-header .nta-nav a:hover,[data-theme=dark] .nta-header .nta-theme:hover{background:#1b2e48}
+
+/* Identidade independente dos produtos. */
+.nta-header .app-identity strong{letter-spacing:0;font-size:17px}.nta-header .nta-return{border-color:var(--nta-border)}.nta-header .app-identity img{object-fit:contain}@media(max-width:500px){.nta-header .app-identity strong{font-size:12px}.nta-header .app-identity small{display:none}.nta-header .app-identity img{width:28px;height:28px}}

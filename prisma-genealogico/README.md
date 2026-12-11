@@ -1,8 +1,8 @@
-# Prisma Genealógico — NTA
+# <img src="prisma-logo.svg" width="40" alt=""> Prisma Genealógico
 
 **Observatório e estação de revisão genealógica (v2.0), para analisar, explorar, auditar e atualizar arquivos GEDCOM.**
 
-[**Acessar o Prisma online**](https://jsinatro.github.io/nta/prisma-genealogico/) · [Endogamia Barbalhense](https://jsinatro.github.io/endogamiabarbalhense/)
+[**Acessar o Prisma online**](https://jsinatro.github.io/nta/prisma-genealogico/) · [Catálogo NTA](https://jsinatro.github.io/nta/)
 
 O Prisma transforma registros genealógicos em indicadores, gráficos e instrumentos de pesquisa capazes de apoiar a preservação da memória familiar e a revisão documental. A aplicação funciona diretamente no navegador, sem exigir instalação ou cadastro.
 
@@ -23,7 +23,7 @@ A interface oferece temas claro e escuro, com diferenciação visual dos sexos r
 ## Como utilizar
 
 1. Abra [Prisma Genealógico](https://jsinatro.github.io/nta/prisma-genealogico/).
-2. Selecione um dos três exemplos GEDCOM. Dom Pedro II (família imperial brasileira) é o padrão; Os Simpsons e a genealogia de Jesus segundo Mateus 1 estão disponíveis no mesmo seletor.
+2. Abra o exemplo fictício Vale das Estrelas, selecionado por padrão.
 3. Para analisar seu acervo, clique em **Importar GEDCOM** e escolha **Selecionar arquivo local** ou **Importar por link (URL)**. Também é possível arrastar um arquivo `.ged` ou `.gedcom` para a página.
 4. Ao importar um arquivo real, abra a **Central de revisão** (automaticamente selecionada). Filtre alertas por tipo, prioridade (ordenação) ou texto, selecione um item e consulte os dados originais.
 5. Edite os campos necessários e registre a fonte/evidência em uma nota. Clique em **Aplicar correção**. Investigações sem alteração podem ser marcadas como investigadas ou adiadas, com justificativa.
@@ -51,14 +51,14 @@ Baixe o [arquivo HTML](https://raw.githubusercontent.com/jsinatro/nta/main/prism
 ## Privacidade e segurança
 
 - O processamento do GEDCOM ocorre localmente no navegador; o arquivo não é enviado a um servidor. Na importação por URL, o navegador baixa o arquivo diretamente do servidor informado, sem intermediários, sem cookies de autenticação e sem registrar o endereço no armazenamento local. Não publique GEDCOMs privados apenas para usar um link.
-- As demonstrações incorporadas são recortes públicos históricos (Dom Pedro II), ficcionais (Os Simpsons) e religiosos (Mateus 1). Não contêm dados privados de pessoas vivas. Não são genealogias exaustivas nem comprovação histórica de vínculos religiosos.
+- A demonstração disponível no seletor é a família fictícia Vale das Estrelas. O exemplo histórico de Dom Pedro II permanece na pasta examples para importação manual.
 - Os relatórios CSV são gerados localmente. Eles podem conter informações pessoais: guarde-os e compartilhe-os com cuidado.
 - Evite publicar arquivos GEDCOM reais no repositório, especialmente quando contiverem dados de pessoas vivas.
 
 ## Tecnologia
 
-HTML, CSS e JavaScript em um único arquivo autocontido. Gráficos SVG, leitura e revisão local, exportação CSV/GEDCOM e sessões privadas. Hospedagem estática pelo GitHub Pages.
+HTML, CSS e JavaScript em um único arquivo autocontido. A marca própria também está incorporada ao HTML para preservar o uso offline; o arquivo prisma-logo.svg é usado no catálogo e na documentação. Gráficos SVG, leitura e revisão local, exportação CSV/GEDCOM e sessões privadas. Hospedagem estática pelo GitHub Pages.
 
 ## Desenvolvimento e colaboração
 
-Para testar mudanças, abra `index.html` localmente em um navegador. Confira a importação GEDCOM, a seleção dos três exemplos, a navegação pelos sete módulos, os relatórios e os temas antes de publicar. Sugestões e relatos de erros podem ser registrados nas [Issues](https://github.com/jsinatro/nta/issues), sem incluir dados pessoais de terceiros.
+Para testar mudanças, abra `index.html` localmente em um navegador. Confira a importação GEDCOM, a demonstração fictícia, a navegação pelos sete módulos, os relatórios e os temas antes de publicar. Sugestões e relatos de erros podem ser registrados nas [Issues](https://github.com/jsinatro/nta/issues), sem incluir dados pessoais de terceiros.

@@ -81,3 +81,6 @@ footer{padding:12px clamp(14px,3vw,44px);font-size:10px;color:var(--muted)}
 #profile .person-header .atlas-menu-panel .atlas-moved-action{display:block!important}
 
 .atlas-context .atlas-feedback{flex-basis:100%;margin:0;min-height:0;font-size:12px;color:var(--muted)}.atlas-context .atlas-feedback:empty{display:none}.atlas-context .atlas-feedback[data-error=true]{color:var(--warning-fg)}#profile .edit-actions .atlas-menu-panel button[hidden]{display:none!important}
+
+/* Atlas tem uma única marca, no cabeçalho principal. */
+.nta-header .app-identity strong{font-size:19px;letter-spacing:-.04em}.nta-header .app-identity small{font-size:10px}.nta-header .app-identity img{width:30px;height:30px}.nta-header .nta-return{border-color:var(--nta-border)}@media(max-width:500px){.nta-header .app-identity strong{font-size:17px}}

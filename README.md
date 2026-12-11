@@ -1,26 +1,66 @@
-# NTA — Núcleo de Tecnologia Ancestral
+<div align="center">
+  <img src="logo.svg" width="72" alt="NTA">
+  <h1>NTA — Núcleo de Tecnologia Ancestral</h1>
+  <p>Aplicativos independentes para pesquisa, preservação e organização genealógica.</p>
+  <a href="https://jsinatro.github.io/nta/">Abrir catálogo de ferramentas</a>
+</div>
 
-Central de ferramentas genealógicas online, independente do portal Endogamia Barbalhense.
+## Aplicativos
 
-**[Abrir catálogo de ferramentas](https://jsinatro.github.io/nta/)**
-
-| Ferramenta | Uso | Documentação |
+| Aplicativo | Finalidade | Acesso e documentação |
 |---|---|---|
-| [Atlas](https://jsinatro.github.io/nta/atlas-das-linhagens/) | Importação GEDCOM por arquivo ou link, exportação, perfis, árvores e leque interativo com numeração Sosa, zoom e pan. | [README](atlas-das-linhagens/README.md) |
-| [Prisma Genealógico](https://jsinatro.github.io/nta/prisma-genealogico/) | Importação, análise, auditoria e revisão local de arquivos GEDCOM (antigo NTA). | [README](prisma-genealogico/README.md) |
-| [Ponte Genealógica](https://jsinatro.github.io/nta/ponte-genealogica/) | Conversão de ascendência FamilySearch em GEDCOM; demonstração fictícia disponível, login depende de autorização da API oficial. | [README](ponte-genealogica/README.md) |
-| [Constelação Genealógica](https://jsinatro.github.io/nta/constelacao-genealogica/) | Mapa interativo de vínculos familiares, com arranjo espacial, notas, SVG e restauração de arranjo JSON. | [README](constelacao-genealogica/README.md) |
+| <img src="atlas-das-linhagens/atlas-logo.svg" width="28" alt=""> **Atlas** | Árvore particular, fichas, ascendência, descendência, leque, editor GEDCOM, fontes e auditoria. | [Abrir](https://jsinatro.github.io/nta/atlas-das-linhagens/) · [Manual](atlas-das-linhagens/README.md) |
+| <img src="prisma-genealogico/prisma-logo.svg" width="28" alt=""> **Prisma Genealógico** | Análise, estatísticas, auditoria e revisão documental de GEDCOM. | [Abrir](https://jsinatro.github.io/nta/prisma-genealogico/) · [Manual](prisma-genealogico/README.md) |
+| <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
+| <img src="constelacao-genealogica/constelacao-logo.svg" width="28" alt=""> **Constelação Genealógica** | Mesa de representação espacial e mapa de vínculos GEDCOM. | [Abrir](https://jsinatro.github.io/nta/constelacao-genealogica/) · [Manual](constelacao-genealogica/README.md) |
 
-## Estrutura
+O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
 
-- `index.html`: catálogo de ferramentas e página inicial.
-- `logo.svg`: marca genealógica do NTA.
-- `constelacao-genealogica/`: cartografia de relações documentadas a partir de GEDCOM.
-- `ponte-genealogica/`: integração OAuth e conversor local GEDCOM.
-- `atlas-das-linhagens/`: aplicação completa, GEDCOM fictício inicial, importação/exportação e cache offline com escopo próprio.
-- `prisma-genealogico/`: aplicação autocontida; importa GEDCOMs sem enviá-los ao servidor.
-- `examples/`: demonstrações públicas existentes.
+## Organização
 
-O tema inicial do catálogo e das ferramentas é escuro; o tema claro está disponível no cabeçalho.
+```text
+nta/
+├── index.html                     # Catálogo NTA
+├── logo.svg                       # Marca institucional NTA
+├── nta-header.css / .js           # Cabeçalho e navegação compartilhados
+├── nta-theme.js                   # Preferência de tema
+├── atlas-das-linhagens/           # Atlas: interface, motor e armazenamento
+├── prisma-genealogico/            # Prisma: HTML autocontido
+├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
+├── constelacao-genealogica/       # Constelação: mesa e mapa
+├── comercial/                     # Piloto Cloudflare: contas e serviços
+│   └── migrations/                # Esquema D1
+├── examples/                      # Exemplos públicos
+├── endogamia-barbalhense/          # Redirecionamentos históricos
+└── docs/                          # Arquitetura e manutenção
+```
 
-O repositório NTA é o ponto de entrada para ferramentas futuras. Cada ferramenta tem pasta própria, documentação e endereço independente dentro do GitHub Pages. O Atlas usa apenas uma demonstração inteiramente fictícia e aceita GEDCOMs na sessão local. Não inclua arquivos de trabalho privados, sessões de revisão ou GEDCOMs reais nesta base pública.
+## Executar localmente
+
+Clone o repositório ou baixe uma cópia. Na raiz, execute:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Prisma também é autocontido e pode ser aberto diretamente do disco. A Ponte necessita de autorização oficial e URI de retorno cadastrada para consultas reais.
+
+## Situação do projeto
+
+- Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
+- Atlas: editor local com IndexedDB, histórico, fontes e documentos; cache offline disponível após carregamento bem-sucedido.
+- Cloudflare: código piloto de contas, licenças, armazenamento e sincronização; implantação e homologação pendentes.
+- FamilySearch: conversor demonstrativo; credencial e teste real pendentes.
+- Endogamia Barbalhense: projeto independente, com edição pública do Atlas sob regras próprias de privacidade.
+
+## Documentação
+
+- [Arquitetura e integração](docs/ARQUITETURA.md)
+- [Guia de manutenção](CONTRIBUTING.md)
+- [Segurança e privacidade](SECURITY.md)
+- [Implantação comercial](comercial/README.md)
+- [Registro de mudanças recentes](CHANGELOG.md)
+
+## Dados e licença
+
+Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotografias pessoais, senhas ou tokens em commits, issues, releases ou exemplos. A visibilidade pública do código não implica uma licença jurídica de reutilização; não há licença explícita definida neste repositório. A definição de licença depende do mantenedor. O acesso comercial à hospedagem é separado do código público.
