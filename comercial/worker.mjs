@@ -30,7 +30,51 @@ async function createSession(env,id){const t=token();await query(env,'INSERT INT
 async function audit(env,actor,action,target){await query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',actor,action,target,now()).run()}
 function safeTool(path){const segment=path.split('/')[1];return Object.keys(tools).find(k=>tools[k]===segment)}
 const validId=s=>typeof s==='string'&&/^[0-9a-f-]{36}$/.test(s);
+
+const syncLimit=20*1024*1024;
+const slotKey=(u,slot)=>'atlas-sync/v1/'+u.id+'/'+slot;
+const slotInfo=(slot,o)=>({slot,exists:!!o,etag:o?.httpEtag||null,name:o?.customMetadata?.name||'',size:o?.size||0,updated:o?.uploaded?.toISOString()||null});
+async function boundedUpload(req,limit){
+ const length=Number(req.headers.get('Content-Length'));
+ if(!Number.isSafeInteger(length)||length<1||length>limit||!req.body)throw err(413,'Pacote de sincronização limitado a 20 MB.');
+ const reader=req.body.getReader(),out=new Uint8Array(length);let pos=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;if(pos+value.byteLength>length)throw err(413,'Tamanho do pacote excedido.');out.set(value,pos);pos+=value.byteLength}if(pos!==length)throw err(400,'Tamanho incompatível.');return out}finally{try{await reader.cancel()}catch{}}
+}
+async function syncApi(req,env,path,u){
+ requireUser(u);if(!await allowed(env,u,'atlas'))throw err(403,'Licença Atlas necessária.');
+ // A stale tab belonging to another logged-in account must never upload to the current account.
+ if(req.headers.get('X-NTA-Account')!==u.id)throw err(403,'A sessão mudou. Reabra o Atlas pela sua conta.');
+ const method=req.method;
+ if(path==='/api/atlas/trees'&&method==='GET'){
+  const slots=await Promise.all([1,2,3,4,5].map(async slot=>slotInfo(slot,await env.VAULT.head(slotKey(u,slot)))));
+  return json({slots,limit:syncLimit});
+ }
+ const match=/^\/api\/atlas\/trees\/([1-5])$/.exec(path);if(!match)throw err(404,'Árvore não encontrada.');
+ const slot=Number(match[1]),key=slotKey(u,slot);
+ if(method==='GET'){
+  const condition=req.headers.get('If-None-Match'),options=condition?{onlyIf:new Headers({'If-None-Match':condition})}:undefined;
+  const o=await env.VAULT.get(key,options);if(!o)throw err(404,'Nenhuma árvore nesta posição.');
+  const headers={'ETag':o.httpEtag,'Content-Type':'application/octet-stream'};
+  if(!('body' in o))return secure(new Response(null,{status:304,headers}));
+  return secure(new Response(o.body,{headers:{...headers,'Content-Length':String(o.size)}}));
+ }
+ if(method==='PUT'){
+  const match=req.headers.get('If-Match'),none=req.headers.get('If-None-Match');
+  if(!((none==='*'&&!match)||(!none&&match&&/^"[a-fA-F0-9]{32}(?:-\d+)?"$/.test(match))))throw err(428,'Informe a versão anterior ou solicite criação sem sobrescrita.');
+  if(req.headers.get('Content-Type')!=='application/octet-stream')throw err(415,'Formato de pacote inválido.');
+  await rate(env,'atlas-sync:'+u.id,120);
+  let name;try{name=label(decodeURIComponent(req.headers.get('X-Atlas-Name')||''),200)}catch{throw err(400,'Nome de coleção inválido.')}
+  const bytes=await boundedUpload(req,syncLimit);
+  const onlyIf=new Headers(none?{'If-None-Match':'*'}:{'If-Match':match});
+  const o=await env.VAULT.put(key,bytes,{onlyIf,httpMetadata:{contentType:'application/octet-stream'},customMetadata:{name}});
+  if(!o)throw err(409,'Outra versão foi salva na nuvem. Nenhuma cópia foi sobrescrita.');
+  return json(slotInfo(slot,o),200,{'ETag':o.httpEtag});
+ }
+ throw err(405,'Método não permitido.');
+}
+
 async function api(req,env,path,u){const method=req.method;if(!['GET','HEAD'].includes(method))sameOrigin(req);
+ if(path==='/api/atlas/trees'||path.startsWith('/api/atlas/trees/'))return syncApi(req,env,path,u);
  if(path==='/api/login'&&method==='POST'){
   const b=await body(req),e=email(b.email);if(typeof b.password!=='string'||b.password.length>128)throw err(400,'Credenciais inválidas.');
   await rate(env,'ip:'+String(req.headers.get('CF-Connecting-IP')||'local'),35);await rate(env,'account:'+e,8);

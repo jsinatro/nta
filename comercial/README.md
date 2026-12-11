@@ -30,3 +30,10 @@ A senha temporária é exibida no terminal. Guarde-a com segurança, troque-a no
 
 ## Antes de cobrar
 Teste login, troca de senha, acesso direto a ferramenta, revogação, acesso cruzado entre usuários, upload/download e concorrência. Revise segurança, recuperação de conta, proteção de dados, orçamento e procedimento de incidentes. Este é um piloto, não produção homologada.
+
+## Atlas — sincronização opcional (v19)
+- Somente a edição comercial autenticada exibe Nuvem. GitHub Pages não envia acervos.
+- Cinco posições fixas por conta, separadas do cofre manual; pacote máximo de 20 MiB incluindo base64 do GEDCOM atual, original e anexos. O tamanho real útil é menor. O histórico de 15 revisões continua apenas no dispositivo.
+- Opt-in explícito: enviar uma árvore local a uma posição vazia ou abrir uma árvore da nuvem. A árvore aberta e vinculada sincroniza após gravação local, ao retornar à aba/conexão e a cada minuto enquanto visível. Navegador fechado não sincroniza.
+- Escritas R2 condicionais (If-Match / If-None-Match) impedem substituição concorrente. Conflito interrompe o envio; abrir a versão remota como nova cópia preserva a anterior localmente. Não há fusão automática. Desvincular não exclui dados remotos. Exclusão remota e gestão de retenção ainda precisam de implementação antes de produção.
+- O Worker verifica licença, sessão e identidade da conta em todas as requisições de sincronização; limite de 120 tentativas de escrita em 15 minutos. Navegadores devem oferecer Web Locks. Estado de vínculo local não é criptografado; mantenha backups independentes. Teste concorrência real e falha de rede antes de habilitar para clientes.
