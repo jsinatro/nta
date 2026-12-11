@@ -39,6 +39,15 @@ def person(xref, lines):
             events[event].setdefault(tag,val)
     fs = next(iter(tags["_FSFTID"]), "")
     name = re.sub(r"\s+", " ", next(iter(tags["NAME"]), "").replace("/", " ")).strip()
+    aliases = []
+    in_name = False
+    for level, tag, val in lines:
+        if level == 1:
+            in_name = tag == "NAME"
+        if (level == 1 and tag in ("NAME", "NICK", "_AKA")) or (level == 2 and in_name and tag in ("NICK", "_AKA")):
+            alt = re.sub(r"\s+", " ", val.replace("/", " ")).strip()
+            if alt and alt != name and alt not in aliases and not re.fullmatch(r"@[^@]+@",alt):
+                aliases.append(alt)
     b, d = events["BIRT"], events["DEAT"]
     by, dy = year(b.get("DATE","")), year(d.get("DATE",""))
     death = "Y" in [x.upper() for x in tags["DEAT"]] or bool(dy)
@@ -51,7 +60,7 @@ def person(xref, lines):
     if not re.fullmatch(r"[A-Z0-9]+-[A-Z0-9]+",fs):
         raise ValueError("Registro público sem ID estável FamilySearch; revise antes de publicar.")
     ident="0" if fs==ROOT_FS else fs
-    return dict(id=ident,gedcomId=xref.strip("@"),familySearchId=fs,name=name,sex=next(iter(tags["SEX"]), "U"),birthYear=by,deathYear=dy,birthDate=b.get("DATE",""),deathDate=d.get("DATE",""),deathRecorded=bool(death),isLiving=False,birthPlace=b.get("PLAC",""),deathPlace=d.get("PLAC",""),place=b.get("PLAC","") or d.get("PLAC",""),fatherId=None,motherId=None,spouseIds=[],childrenIds=[])
+    return dict(id=ident,gedcomId=xref.strip("@"),familySearchId=fs,name=name,alternateNames=aliases,sex=next(iter(tags["SEX"]), "U"),birthYear=by,deathYear=dy,birthDate=b.get("DATE",""),deathDate=d.get("DATE",""),deathRecorded=bool(death),isLiving=False,birthPlace=b.get("PLAC",""),deathPlace=d.get("PLAC",""),place=b.get("PLAC","") or d.get("PLAC",""),fatherId=None,motherId=None,spouseIds=[],childrenIds=[])
 
 def build(source, previous=None):
     allrecs=records(source)
