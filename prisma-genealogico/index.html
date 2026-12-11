@@ -405,6 +405,17 @@ html[data-theme=light]{color-scheme:light;--bg:#f5f7fa;--panel:#fff;--panel-alt:
 html[data-theme=dark] .portal-brand strong,html[data-theme=dark] .portal-brand small,html[data-theme=dark] .nav-label,html[data-theme=dark] .overline,html[data-theme=dark] .kpi-value{font-family:ui-monospace,Consolas,monospace}
 .portal-controls #theme{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
 @media(max-width:600px){.portal-controls #theme{font-size:0;width:35px;padding:0;justify-content:center;gap:0}}
+
+/* Tema terminal Linux. O conjunto de variáveis do tema claro não é alterado. */
+html[data-theme=dark]{color-scheme:dark;--bg:#080808;--panel:#111111;--panel-alt:#191919;--text:#f0f0f0;--muted:#b0b0b0;--line:#393939;--accent:#68dbe8;--accent-bg:#1c3032;--accent-line:#477d84;--nav:#0b0b0b;--nav-text:#bebebe;--nav-hover:#191919;--nav-active:#1c3032;--panel-soft:#151515;--nav-brand:#f0f0f0;--primary:#68dbe8;--primary-hover:#9ae8ef;--primary-text:#080808;--portal-bg:#0b0b0b;--portal-ink:#f0f0f0;--portal-muted:#b0b0b0;--portal-line:#393939;--grid-ink:#55555555;--accent2:#d5a0df;--accent3:#e3b785;--ped-m:#77cfe9;--ped-m-bg:#142429;--ped-f:#d8abe3;--ped-f-bg:#281d2b;--ped-u:#c4c4c4;--ped-u-bg:#242424;--shadow:none;--font:"Cascadia Code","DejaVu Sans Mono","Liberation Mono",Consolas,monospace;}
+html[data-theme=dark] body,html[data-theme=dark] .portal-brand strong,html[data-theme=dark] .portal-brand small,html[data-theme=dark] .brand strong,html[data-theme=dark] .brand small{font-family:var(--font)}
+html[data-theme=dark] .brand strong{letter-spacing:-.04em;font-size:21px}
+html[data-theme=dark] .kpi,html[data-theme=dark] .panel,html[data-theme=dark] .btn,html[data-theme=dark] .brand-icon,html[data-theme=dark] .kpi-icon,html[data-theme=dark] .portal-controls #theme,html[data-theme=dark] .portal-font-label{border-radius:3px}
+html[data-theme=dark] .kpi,html[data-theme=dark] .panel{border-top-color:#595959;box-shadow:none}
+html[data-theme=dark] .kpi-value{color:var(--accent)}
+html[data-theme=dark] .kpi-top span:first-child{font-family:var(--font);letter-spacing:.025em;text-transform:uppercase;font-size:10px}
+html[data-theme=dark] .overline:before{content:"> ";color:var(--accent)}
+html[data-theme=dark] .nav-link:hover,html[data-theme=dark] .portal-controls #theme:hover{color:var(--accent)}
 </style>
 
 </head>

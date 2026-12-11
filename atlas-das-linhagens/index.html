@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e14"><meta name="description" content="Atlas das Linhagens — exploração independente de um acervo genealógico"><title>Atlas das Linhagens | Arquivo Genealógico</title>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><meta name="description" content="Atlas das Linhagens — exploração independente de um acervo genealógico"><title>Atlas das Linhagens | Arquivo Genealógico</title>
 <style>
 :root{color-scheme:dark;--ink:#eceef2;--muted:#a1a8b5;--cream:#101216;--border:#343943;--gold:#d5a777;--panel:#191c22;--surface:#20242c;--accent:#e2af81;--line:#697485;--male:#8cb8ed;--female:#d7a1d2;--neutral:#b4bac3}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.65 system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
 .top{background:#14171c;display:flex;align-items:center;gap:30px;padding:13px clamp(20px,4vw,64px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}.logo{text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px}.seal{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:700 15px system-ui;letter-spacing:-.08em;border-radius:8px}.logo b{font-size:12px;letter-spacing:.14em;display:block}.logo small{font-size:11px;display:block;color:var(--muted)}nav{display:flex;gap:25px;margin-left:auto}nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}nav a:hover{color:var(--accent)}.status{font-size:11px;color:var(--muted);border-left:1px solid var(--border);padding-left:17px}
@@ -36,10 +36,10 @@
 .atlas-data{max-width:1240px;margin:0 auto 30px;padding:24px;border:1px solid var(--border);background:var(--panel);border-radius:12px;display:grid;gap:12px}.atlas-data h2,.atlas-data p{margin:0}.atlas-data p,.atlas-data small{color:var(--muted)}.atlas-data-actions{display:flex;gap:10px;flex-wrap:wrap}.atlas-file-label{cursor:pointer;display:inline-flex;align-items:center}.atlas-link{display:grid;gap:7px}.atlas-link label{font-size:12px;color:var(--muted);font-weight:700}.atlas-link>div{display:flex;gap:10px;flex-wrap:wrap}.atlas-link input{flex:1;min-width:160px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:11px}.atlas-data .atlas-source{color:var(--accent);font-weight:700}.atlas-feedback{min-height:1.3em}.atlas-feedback[data-error="true"]{color:#ffb4a8}.atlas-data .tool-btn:disabled{opacity:.5;cursor:not-allowed}@media(max-width:700px){.atlas-data{margin:0 12px 24px;padding:16px}}
 
 /* Paleta NTA compartilhada. */
-:root[data-theme=dark]{color-scheme:dark;--cream:#0b0e14;--panel:#111722;--surface:#181f2b;--ink:#e3e9f1;--muted:#9caabd;--border:#2c3645;--accent:#8cb7e9;--gold:#8cb7e9;--line:#6c7e94;--male:#8cb8ed;--female:#d7a1d2;--neutral:#b4bac3;--header:#0e131c;--canvas:#0b1018;--accent-bg:#1d3048;--on-accent:#0b0e14;--male-bg:#1b2d44;--female-bg:#33263b;--bio:#d4dce7;--warning-bg:#30251b;--warning-fg:#eec893}
+:root[data-theme=dark]{color-scheme:dark;--cream:#080808;--panel:#111722;--surface:#181f2b;--ink:#e3e9f1;--muted:#9caabd;--border:#2c3645;--accent:#8cb7e9;--gold:#8cb7e9;--line:#6c7e94;--male:#8cb8ed;--female:#d7a1d2;--neutral:#b4bac3;--header:#0e131c;--canvas:#0b1018;--accent-bg:#1d3048;--on-accent:#080808;--male-bg:#1b2d44;--female-bg:#33263b;--bio:#d4dce7;--warning-bg:#30251b;--warning-fg:#eec893}
 :root[data-theme=light]{color-scheme:light;--cream:#f5f7fa;--panel:#fff;--surface:#eef2f7;--ink:#1d2939;--muted:#526175;--border:#cbd5e1;--accent:#205c9e;--gold:#205c9e;--line:#9aaaba;--male:#205c9e;--female:#784b8a;--neutral:#657187;--header:#fff;--canvas:#f4f7fb;--accent-bg:#e4edf9;--on-accent:#fff;--male-bg:#e2edfa;--female-bg:#f1e6f4;--bio:#334155;--warning-bg:#fff5e4;--warning-fg:#775220}
 .top,footer{background:var(--header)}.browse{background:var(--panel)}input{background:var(--cream)}.person-result{border-bottom-color:var(--border)}.person-result:hover,.person-result.selected{background:var(--accent-bg)}.avatar,.tree-card.m{background:var(--male-bg);border-color:var(--male)}.avatar.f,.tree-card.f{background:var(--female-bg);border-color:var(--female)}.bio{color:var(--bio)}.warn{background:var(--warning-bg);color:var(--warning-fg)}.action,.tree-tab[aria-pressed=true]{color:var(--on-accent)}.action:hover{background:var(--accent);filter:brightness(.93)}.tree-tabs,.tree-toggle,.map-instructions,.fan-metric{background:var(--surface);border-color:var(--border)}.tree-card:not(.m):not(.f){background:var(--surface);border-color:var(--border)}.tree-card small{color:var(--muted)}.tree-viewport,.fan-mode .tree-viewport{background-color:var(--canvas);border-color:var(--border);scrollbar-color:var(--line) var(--canvas)}.results{scrollbar-color:var(--line) var(--panel)}.fan-cover-bar{background:var(--border)}.fan-settings [aria-pressed=true]{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
-[data-theme=dark] .hero{background:radial-gradient(ellipse at 88% 20%,#1a2a42,transparent 55%),linear-gradient(115deg,#111721,#0b0e14)}
+[data-theme=dark] .hero{background:radial-gradient(ellipse at 88% 20%,#1a2a42,transparent 55%),linear-gradient(115deg,#111721,#080808)}
 [data-theme=dark] .tag,[data-theme=dark] .logo b,[data-theme=dark] .seal,[data-theme=dark] footer{font-family:ui-monospace,Consolas,monospace}
 [data-theme=light] .hero{background:radial-gradient(ellipse at 88% 20%,#e1ebf9,transparent 55%),linear-gradient(115deg,#fff,#f3f6fa)}
 .theme-toggle{color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}.theme-toggle:hover{color:var(--accent);border-color:var(--accent)}
@@ -74,6 +74,44 @@
 [data-theme=light] .fan-svg [fill="#70466f"]{fill:#e8d1e9}
 [data-theme=light] .fan-svg [fill="#505563"]{fill:#d5dbe5}
 [data-theme=light] .fan-svg [fill="#33323a"]{fill:#e0e8f3}
+
+/* Tema escuro terminal — regras próprias, sem modificar a apresentação clara. */
+:root[data-theme=dark]{color-scheme:dark;--cream:#080808;--panel:#111111;--surface:#191919;--ink:#f0f0f0;--muted:#b0b0b0;--border:#393939;--accent:#68dbe8;--gold:#68dbe8;--line:#777777;--male:#77cfe9;--female:#d8abe3;--neutral:#c4c4c4;--header:#0b0b0b;--canvas:#090909;--accent-bg:#1c3032;--on-accent:#080808;--male-bg:#142429;--female-bg:#281d2b;--bio:#e1e1e1;--warning-bg:#2a2117;--warning-fg:#edc489;--terminal:"Cascadia Code","DejaVu Sans Mono","Liberation Mono",Consolas,monospace;}
+[data-theme=dark] body,[data-theme=dark] .hero h1,[data-theme=dark] .stats b,[data-theme=dark] .browse h2,[data-theme=dark] .about h2,[data-theme=dark] .person-result b,[data-theme=dark] .empty h2,[data-theme=dark] .avatar,[data-theme=dark] .person-header h2,[data-theme=dark] .tree-title,[data-theme=dark] .tree-card strong,[data-theme=dark] .theme-toggle,[data-theme=dark] .fan-svg{font-family:var(--terminal)}
+[data-theme=dark] .hero{background:#0b0b0b}
+[data-theme=dark] .hero:after{background-image:linear-gradient(#45454555 1px,transparent 1px),linear-gradient(90deg,#45454555 1px,transparent 1px);opacity:.75}
+[data-theme=dark] .hero h1{font-size:clamp(32px,4.6vw,58px);line-height:1.15}
+[data-theme=dark] .tag:before{content:"> ";color:var(--accent)}
+[data-theme=dark] .seal,[data-theme=dark] .action,[data-theme=dark] .theme-toggle,[data-theme=dark] .nta-home,[data-theme=dark] .atlas-data,[data-theme=dark] input,[data-theme=dark] .tree-tabs,[data-theme=dark] .tool-btn,[data-theme=dark] .tree-tab,[data-theme=dark] .tree-card,[data-theme=dark] .tree-viewport,[data-theme=dark] .fan-panel,[data-theme=dark] .avatar{border-radius:3px}
+[data-theme=dark] .tree-viewport,[data-theme=dark] .fan-mode .tree-viewport{background-image:radial-gradient(#60606055 1px,transparent 1px)}
+[data-theme=dark] .action{color:#080808}
+[data-theme=dark] .person-result:hover,[data-theme=dark] .person-result.selected{border-left-color:var(--accent)}
+[data-theme=dark] .tree-card.m{border-color:#477482;border-left-color:var(--male)}
+[data-theme=dark] .tree-card.f{border-color:#795b7f;border-left-color:var(--female)}
+[data-theme=dark] .fan-svg .fan-sosa{fill:#d0d0d0}
+[data-theme=dark] .fan-svg circle[fill="#33323a"]{fill:#232323}
+[data-theme=dark] .fan-svg circle[stroke="#b58c6b"]{stroke:#68dbe8}
+[data-theme=dark] .fan-svg text[fill="#a6c7ea"]{fill:var(--male)}
+[data-theme=dark] .fan-svg text[fill="#e1b0db"]{fill:var(--female)}
+[data-theme=dark] .fan-svg [fill="#294d6d"]{fill:#25444c}
+[data-theme=dark] .fan-svg [fill="#315a7b"]{fill:#2b5058}
+[data-theme=dark] .fan-svg [fill="#396486"]{fill:#305d66}
+[data-theme=dark] .fan-svg [fill="#325978"]{fill:#294b54}
+[data-theme=dark] .fan-svg [fill="#294c69"]{fill:#25454e}
+[data-theme=dark] .fan-svg [fill="#29475f"]{fill:#263e45}
+[data-theme=dark] .fan-svg [fill="#243e55"]{fill:#21353b}
+[data-theme=dark] .fan-svg [fill="#263b50"]{fill:#202e34}
+[data-theme=dark] .fan-svg [fill="#654166"]{fill:#513751}
+[data-theme=dark] .fan-svg [fill="#754d77"]{fill:#614363}
+[data-theme=dark] .fan-svg [fill="#825781"]{fill:#6b4a6c}
+[data-theme=dark] .fan-svg [fill="#734b77"]{fill:#5b405d}
+[data-theme=dark] .fan-svg [fill="#66426d"]{fill:#503853}
+[data-theme=dark] .fan-svg [fill="#5b3e62"]{fill:#49364b}
+[data-theme=dark] .fan-svg [fill="#513653"]{fill:#403044}
+[data-theme=dark] .fan-svg [fill="#49314c"]{fill:#392c3c}
+[data-theme=dark] .fan-svg [fill="#2f5678"]{fill:#2e5360}
+[data-theme=dark] .fan-svg [fill="#70466f"]{fill:#5b3b5b}
+[data-theme=dark] .fan-svg [fill="#505563"]{fill:#3a3a3a}
 </style></head>
 <body><header class="top"><a class="logo" href="#inicio"><span class="seal">A·L</span><span><b>ATLAS DAS LINHAGENS</b><small>Arquivo genealógico independente</small></span></a><nav><a href="#inicio">Visão geral</a><a href="#colecao">GEDCOM</a><a href="#pesquisa">Explorar pessoas</a><a href="#metodo">O projeto</a></nav><a class="nta-home" href="../" aria-label="Voltar ao catálogo NTA">← NTA</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ativar modo claro" aria-pressed="false">☀ Modo claro</button><span class="status" id="status">Preparando acervo…</span></header>
 <main><section class="hero" id="inicio"><div class="tag">FERRAMENTA GENEALÓGICA · GEDCOM LOCAL</div><h1>Suas histórias familiares.<br><em>Milhares de caminhos.</em></h1><p>Explore ascendentes, descendentes e vínculos de qualquer GEDCOM. Comece com uma coleção inteiramente fictícia ou importe a sua própria base.</p><a class="action" href="#pesquisa">Explorar o acervo <span>↗</span></a><div class="stats"><div><b id="total">—</b><small>pessoas na coleção</small></div><div><b id="families">—</b><small>famílias registradas</small></div><div><b>GEDCOM</b><small>origem do acervo</small></div></div></section>
@@ -446,4 +484,4 @@ S.addEventListener('input',showResults);
 let initialId='';try{if(location.hash.startsWith('#pessoa='))initialId=decodeURIComponent(location.hash.slice(8));}catch{}openDemo(initialId);
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script><script>(()=>{const root=document.documentElement,b=document.getElementById('theme-toggle'),meta=document.querySelector('meta[name="theme-color"]');function setTheme(t){root.dataset.theme=t;const light=t==='light';b.textContent=light?'☾ Modo escuro':'☀ Modo claro';b.setAttribute('aria-label',light?'Ativar modo escuro':'Ativar modo claro');b.setAttribute('aria-pressed',String(light));meta.content=light?'#ffffff':'#0b0e14'}setTheme('dark');b.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));window.addEventListener('pageshow',e=>{if(e.persisted)setTheme('dark')})})();</script></body></html>
+</script><script>(()=>{const root=document.documentElement,b=document.getElementById('theme-toggle'),meta=document.querySelector('meta[name="theme-color"]');function setTheme(t){root.dataset.theme=t;const light=t==='light';b.textContent=light?'☾ Modo escuro':'☀ Modo claro';b.setAttribute('aria-label',light?'Ativar modo escuro':'Ativar modo claro');b.setAttribute('aria-pressed',String(light));meta.content=light?'#ffffff':'#080808'}setTheme('dark');b.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));window.addEventListener('pageshow',e=>{if(e.persisted)setTheme('dark')})})();</script></body></html>

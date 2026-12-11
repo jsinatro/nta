@@ -5,7 +5,7 @@ let clientId=String(config.clientId||""),environment=envs[config.environment]?co
 const redirect=new URL("./",location.href);redirect.search="";redirect.hash="";
 const storageKey="nta-ponte-oauth-v1";
 const text=(id,v)=>{$(id).textContent=v;};
-const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(light));document.querySelector('meta[name="theme-color"]').content=light?"#ffffff":"#0b0e14";};
+const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(light));document.querySelector('meta[name="theme-color"]').content=light?"#ffffff":"#080808";};
 setTheme("dark");$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 function state(){
  $("login").disabled=!clientId||!!token||!!controller;
