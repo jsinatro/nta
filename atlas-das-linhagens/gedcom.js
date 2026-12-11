@@ -26,7 +26,7 @@ function parseAtlasGedcom(text){
  if(!Object.keys(people).length)throw Error('O GEDCOM não contém registros INDI.');
  const ref=v=>v.match(/^@([^@]+)@$/)?.[1],add=(p,key,id)=>{if(id&&people[id]&&!p[key].includes(id))p[key].push(id)};
  for(const fam of families){const husband=ref(fam.lines.find(x=>x.level===1&&x.tag==='HUSB')?.value||''),wife=ref(fam.lines.find(x=>x.level===1&&x.tag==='WIFE')?.value||'');const children=fam.lines.filter(x=>x.level===1&&x.tag==='CHIL').map(x=>ref(x.value)).filter(id=>people[id]);
-  const family={id:fam.id||'',parents:[husband,wife].filter(id=>id&&people[id]),children,marriageDate:'',marriagePlace:''};
+  const family={id:fam.id||'',parents:[husband,wife].filter(id=>id&&people[id]),husbandId:people[husband]?husband:null,wifeId:people[wife]?wife:null,children,marriageDate:'',marriagePlace:''};
   let inMarriage=false;for(const x of fam.lines){if(x.level===1)inMarriage=x.tag==='MARR';else if(inMarriage&&x.level===2){if(x.tag==='DATE')family.marriageDate=x.value;if(x.tag==='PLAC')family.marriagePlace=x.value;}}
   for(const id of new Set(family.parents))people[id].unions.push(family);
   for(const id of new Set(children))people[id].parentFamilies.push(family);
@@ -44,6 +44,16 @@ function parseAtlasGedcom(text){
  function media(n,context){const r=recMap.get(valRef(n.value)),ls=r?r.lines:n.children;return {title:ls.find(x=>x.tag==='TITL')?.value||'',files:ls.filter(x=>x.tag==='FILE').map(x=>x.value),context,ref:valRef(n.value)||''}}
  const labels={BIRT:'Nascimento',CHR:'Batismo',BAPM:'Batismo',DEAT:'Falecimento',BURI:'Sepultamento',CREM:'Cremação',ADOP:'Adoção',RESI:'Residência',OCCU:'Ocupação',EDUC:'Escolaridade',EMIG:'Emigração',IMMI:'Imigração',CENS:'Censo',RELI:'Religião',NATU:'Naturalização',MARR:'Casamento',DIV:'Divórcio',ENGA:'Noivado',EVEN:'Evento',FACT:'Informação',WILL:'Testamento',PROB:'Inventário',RETI:'Aposentadoria',GRAD:'Formatura'};
  function details(r){const events=[],sources=[],notes=[],mediaItems=[];if(!r)return {events,sources,notes,mediaItems};for(const n of blocks(r.lines)){if(n.tag==='SOUR')sources.push(source(n,'Registro'));if(['NOTE','SNOTE'].includes(n.tag))notes.push({text:note(n),context:'Registro'});if(n.tag==='OBJE')mediaItems.push(media(n,'Registro'));const child=tag=>n.children.find(x=>x.level===n.level+1&&x.tag===tag)?.value||'';const label=labels[n.tag]||(n.tag.startsWith('_')&&(child('DATE')||child('PLAC'))?n.tag:'');if(label)events.push({label:child('TYPE')||label,date:child('DATE'),year:getYear(child('DATE')),place:child('PLAC'),value:n.value==='Y'||n.value==='N'?'':n.value});for(const k of blocks(n.children,n.level+1)){const context=label||n.tag;if(k.tag==='SOUR')sources.push(source(k,context));if(['NOTE','SNOTE'].includes(k.tag))notes.push({text:note(k),context});if(k.tag==='OBJE')mediaItems.push(media(k,context))}}return {events,sources,notes,mediaItems}}
+
+ // Choose one coherent origin family; an explicit birth pedigree takes priority.
+ for(const [id,p] of Object.entries(people)){
+  const r=recMap.get(id),links=[];
+  for(const block of blocks(r?.lines||[])){if(block.tag==='FAMC'){links.push({id:valRef(block.value),pedigree:(block.children.find(x=>x.level===2&&x.tag==='PEDI')?.value||'').toLowerCase()})}}
+  const ordered=[...p.parentFamilies].sort((a,b)=>{const rank=f=>{const k=links.findIndex(x=>x.id===f.id);return k>=0&&links[k].pedigree==='birth'?0:k>=0?1:2};return rank(a)-rank(b)});
+  const primary=ordered[0];p.primaryParentFamilyId=primary?.id||null;
+  p.fatherId=primary?.husbandId!==id?primary?.husbandId||null:null;p.motherId=primary?.wifeId!==id?primary?.wifeId||null:null;
+ }
+
  for(const person of Object.values(people)){Object.assign(person,details(recMap.get(person.id)));for(const f of person.unions){const d=details(recMap.get(f.id));for(const key of ['events','sources','notes','mediaItems'])person[key].push(...d[key])}}
 
  return {individuals:people,meta:{totalIndividuals:Object.keys(people).length,totalFamilies:families.length}};
