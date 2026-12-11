@@ -30,3 +30,9 @@ A partir desses ramos, as árvores genealógicas permitem acompanhar os vínculo
 Reinaldo faleceu em Barbalha em 27 de novembro de 1910, aos 70 anos. Sua trajetória e os vínculos de seus descendentes constituem o eixo da pesquisa Endogamia Barbalhense.
 
 *Biografia editorial de exemplo, elaborada a partir do GEDCOM oficial fornecido para o memorial. As informações poderão ser ampliadas ou revisadas conforme a pesquisa documental.*
+
+## ID: G6ML-4LZ
+
+# Monsenhor Francisco Silvano de Sousa
+
+> Monsenhor Francisco Silvano de Sousa (1879–1968) foi um sacerdote católico, educador e jornalista brasileiro natural de Barbalha, no Ceará, com destacada atuação tanto no Nordeste quanto no Rio Grande do Sul.
