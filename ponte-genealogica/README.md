@@ -1,0 +1,20 @@
+# Ponte Genealógica — NTA
+
+Conversor independente de ascendência FamilySearch em GEDCOM 5.5.1, sem servidor próprio. A demonstração usa exclusivamente dados fictícios, inclusive IDs fictícios. Não é uma ferramenta oficial do FamilySearch.
+
+## Ativação oficial
+
+1. Solicite uma chave de aplicativo em https://developers.familysearch.org/ (Get Started). A liberação em produção depende do programa de compatibilidade e avaliação da FamilySearch. Verifique os critérios antes de solicitar; a aprovação não é garantida.
+2. Cadastre a URI de retorno exata: **https://jsinatro.github.io/nta/ponte-genealogica/**, sem parâmetros, no ambiente desejado (Beta ou Production).
+3. Cadastre o Client ID público no arquivo `config.js` e selecione o ambiente. Não insira senha, token ou client secret. Para testes, use a configuração de desenvolvedor da página com uma chave própria previamente autorizada.
+4. Valide o fluxo OAuth 2 Authorization Code + PKCE (S256), concessão de acesso, CORS da API e do endpoint de token, consulta de ID e ascendência no Beta, depois em produção quando autorizado.
+
+Links: [Getting Started](https://developers.familysearch.org/main/docs/getting-started), [OAuth](https://developers.familysearch.org/main/docs/authorization-code-flow), [Read Ancestry](https://developers.familysearch.org/main/reference/readancestry), [App Approval](https://developers.familysearch.org/main/docs/app-approval-considerations).
+
+## Funcionamento
+
+A consulta é de leitura e limitada a 1–8 gerações de ascendentes. A API usa a numeração Ahnentafel/Sosa para representar a ascendência. A exportação deduplica IDs, preserva lacunas, cria referências FAMC/FAMS e FAM coerentes, preserva nomes alternativos e fatos disponíveis (nascimento, óbito, batismo, sepultamento, residência e outros fatos mapeados). Não pressupõe casamento nem inventa parentes. A saída pode ser importada no Atlas ou no Prisma.
+
+Pessoas vivas ou sem óbito confirmado são anonimizadas por padrão; com opção explícita, os dados que a conta está autorizada a consultar podem ser incluídos. Nenhum token ou GEDCOM é mantido em armazenamento permanente; apenas o verificador OAuth e o estado ficam temporariamente na sessão para validar o retorno. A saída não inclui imagens, ordenanças, todas as fontes, descendentes ou todas as famílias alternativas.
+
+**Estado:** conversor e demonstração disponíveis. O login real não foi validado, pois ainda não há App Key autorizada. A compatibilidade do token/CORS e da operação contra a API real precisa ser verificada antes de divulgar o login como ativo.
