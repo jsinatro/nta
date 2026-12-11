@@ -5,7 +5,7 @@
   color-scheme: light;
   --paper: #F6F5F1; --cream: #F6F5F1; --card: #FFFFFF; --panel: #FFFFFF;
   --ink: #253431; --muted: #52635F; --line: #D8DFDB; --border: #D8DFDB;
-  --surface: #EEF1ED; --primary: #2D645C; --primary-deep: #234C47;
+  --surface: #EEF1ED; --soft: #EEF1ED; --primary: #2D645C; --primary-deep: #234C47;
   --accent: var(--primary); --olive: var(--primary); --blue: var(--primary);
   --blue-deep: var(--primary-deep); --teal: var(--primary);
   --light: #E8F0EC; --aqua: #B6D2CA; --gold: #805D45;
