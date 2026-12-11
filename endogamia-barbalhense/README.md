@@ -5,14 +5,20 @@
 Portal da pesquisa de João Sinatro, centrada no Capitão Reinaldo Alves de Sousa e nas famílias de Barbalha e do Cariri, com identidade própria e o motor completo do Atlas das Linhagens.
 
 - `index.html`: página inicial, famílias prioritárias, descendência, caminho mínimo de conexão, cronologia, galeria, fontes e contribuições.
-- `portal-v6.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
+- `portal-v7.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
 - `acervo.html`: explorador completo com fichas, ascendência, descendência, leque Sosa até oito gerações, ancestrais repetidos, pan, zoom e tela cheia.
 - `data/catalogo-publico.json`: único catálogo histórico público desta versão; GEDCOM mestre e registros protegidos permanecem fora da publicação.
 - `sw.js`: cache offline de escopo próprio para portal, explorador e catálogo.
 
 Fotografias, manuscrito, livro e narrativas editoriais são referenciados do portal de origem, sem publicar novos registros privados nem duplicar material fotográfico não elegível. O motor usa os IDs documentados da base pública; os retratos incorporados estão associados a registros presentes nessa base. O portal oficial anterior permanece intacto.
 
-Para atualizar o catálogo, substituir apenas a cópia pública previamente filtrada, mantendo os identificadores e vínculos consistentes. A cronologia, famílias e descendência são regeneradas no navegador.
+O arquivo mestre oficial é `Endogamia Barbalhense.ged` (mantido localmente, fora do GitHub). Para atualizar o catálogo, execute na pasta do portal:
+
+```sh
+python3 gerar_catalogo.py '/caminho/Endogamia Barbalhense.ged' catalogo-novo.json --previous data/catalogo-publico.json
+```
+
+Revise o recorte e substitua `data/catalogo-publico.json` pelo resultado; publique apenas o JSON. O script filtra dados privados, não publica notas e fontes do GEDCOM e usa IDs estáveis FamilySearch (o ID 0 continua reservado ao Capitão Reinaldo). IDs antigos confirmados são tratados como aliases; não se deve usar IDs sequenciais de exportação para biografias, pois podem mudar. O GEDCOM oficial possui 745 registros; o recorte desta atualização possui 481 pessoas e 152 famílias com ambos os cônjuges públicos. A cronologia, famílias e descendência são regeneradas no navegador.
 
 ## Experiência familiar
 
