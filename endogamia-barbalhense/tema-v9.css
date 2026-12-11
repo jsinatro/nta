@@ -189,21 +189,23 @@ footer a:focus-visible {outline-color:#CEE2D9}
 .memorial-gallery{margin:0;font:16px/1.6 system-ui,sans-serif}.memorial-gallery *{box-sizing:border-box}.gallery-header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(20px,calc((100vw - 1200px)/2));flex-wrap:wrap}.gallery-header .brand{display:flex;gap:10px;align-items:center;text-decoration:none}.gallery-header .brand b,.gallery-header .brand small{display:block}.gallery-header .brand b{font-size:19px;line-height:1.2}.gallery-header .brand small{font-size:11px;letter-spacing:.08em;text-transform:uppercase}.gallery-header .nav{display:flex;gap:3px;flex-wrap:wrap}.gallery-header .nav a{font-size:13px;font-weight:650;text-decoration:none}.gallery-main{width:min(1200px,calc(100% - 40px));margin:32px auto 60px}.gallery-back{font-size:13px;font-weight:650}.gallery-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 0;border-bottom:1px solid var(--border)}.gallery-intro h1{font-size:clamp(32px,5vw,58px);line-height:1.05;letter-spacing:-.055em;margin:8px 0 12px}.gallery-intro p{max-width:700px;color:var(--muted);margin:0}.gallery-intro .eyebrow{font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}.gallery-stats{background:var(--light);padding:18px 24px;border-radius:12px;min-width:180px;display:grid;text-align:center;color:var(--primary)}.gallery-stats strong{font-size:34px;line-height:1.1}.gallery-stats span{font-size:13px}.gallery-toolbar{display:flex;gap:16px;align-items:end;margin:24px 0;flex-wrap:wrap}.gallery-toolbar label{font-weight:650;font-size:13px;display:grid;gap:5px}.gallery-toolbar label:first-child{flex:1;min-width:200px}.gallery-toolbar input,.gallery-toolbar select{font:inherit;color:var(--ink);background:#fff;border:1px solid #ACBDB7;padding:10px 12px;border-radius:7px;min-height:44px}.gallery-toolbar>span{color:var(--muted);font-size:13px;padding-bottom:10px}.memorial-gallery .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:20px}.memorial-gallery .photo{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}.memorial-gallery .photo[hidden]{display:none}.memorial-gallery .photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:var(--memory)}.photo-details{padding:15px}.photo-details>strong{font-size:17px;line-height:1.35;display:block}.gallery-footer{padding:25px max(20px,calc((100vw - 1200px)/2));display:flex;justify-content:space-between;gap:14px}.gallery-footer a{color:#CEE2D9}
 @media(max-width:850px){.memorial-home .nav,.top nav,.gallery-header .nav{overflow-x:auto;flex-wrap:nowrap;max-width:100%;width:100%;padding:5px 0}.gallery-intro{align-items:flex-start;flex-direction:column}.gallery-stats{min-width:0;display:flex;align-items:center;gap:10px}.wa-cta{bottom:12px;right:12px}.wa-cta img{width:46px;height:46px}.gallery-header{gap:4px}.crest-showcase>img{width:min(280px,100%)}}
 
-/* Cabeçalho único em todas as páginas do memorial. */
-.eb-header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 2px 12px #25343108;color:var(--ink)}
-.eb-header-inner{width:min(1320px,calc(100% - 44px));min-height:78px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
-.eb-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
-.eb-brand img{width:48px;height:48px;object-fit:contain;display:block;flex:none}
-.eb-brand b{font:750 19px/1.15 system-ui,sans-serif;letter-spacing:-.04em;color:var(--ink);display:block}
-.eb-brand small{font:650 10px/1.5 system-ui,sans-serif;letter-spacing:.105em;text-transform:uppercase;color:var(--primary);display:block;margin-top:2px}
-.eb-nav{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin:0;flex-wrap:wrap}
-.eb-nav a{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:38px;padding:7px 10px;border:1px solid transparent;border-radius:7px;font:650 13px/1.3 system-ui,sans-serif;color:var(--ink);text-decoration:none;transition:background-color .15s,color .15s,border-color .15s}
-.eb-nav a[aria-current="page"]{background:var(--memory);color:var(--primary-deep)}
-.eb-nav a.eb-priority{background:var(--primary);color:#fff}
-.eb-nav a.eb-nta{border-color:var(--border);color:var(--primary)}
-.eb-nav a:hover,.eb-nav a:focus-visible{background:var(--primary-deep);color:#fff;border-color:var(--primary-deep)}
+/* Cabeçalho do memorial — marca e navegação em dois níveis. */
+.eb-header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border);color:var(--ink)}
+.eb-header-inner{width:min(1200px,calc(100% - 48px));margin:auto;display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative}
+.eb-brand{display:flex;align-items:center;align-self:flex-start;gap:11px;text-decoration:none;color:var(--ink);padding:10px 0}
+.eb-brand img{width:45px;height:45px;object-fit:contain;display:block;flex:none}
+.eb-brand b{font:700 19px/1.15 system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);display:block}
+.eb-brand small{font:600 10px/1.45 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:block;margin-top:3px}
+.eb-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:stretch;gap:6px;margin:0;border-top:1px solid var(--border);padding:7px 0 8px}
+.eb-nav a{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:41px;padding:7px 5px;border:1px solid var(--border);border-radius:7px;background:var(--card);font:650 13px/1.3 system-ui,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}
+.eb-nav a svg{flex:none}
+.eb-nav a[aria-current]{background:var(--light);color:var(--primary-deep);border-color:#ACC3B8;box-shadow:inset 0 -2px var(--primary)}
+.eb-nav a.eb-priority{background:var(--primary);color:#fff;border-color:var(--primary)}
+.eb-nav a.eb-priority[aria-current]{box-shadow:inset 0 -3px #adc9bc}
+.eb-nav a:hover,.eb-nav a:focus-visible{background:var(--light);color:var(--primary-deep);border-color:var(--primary)}
+.eb-nav a.eb-priority:hover,.eb-nav a.eb-priority:focus-visible{background:var(--primary-deep);color:#fff;border-color:var(--primary-deep)}
 .eb-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html{scroll-padding-top:100px}
+html{scroll-padding-top:142px}
 .memorial-home #colabore{background:var(--card)!important}
 .memorial-home #sobre{background:var(--paper)}
 .collab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
@@ -217,5 +219,26 @@ html{scroll-padding-top:100px}
 .gallery-intro-actions{display:grid;gap:10px;justify-items:stretch;min-width:205px}
 .gallery-contribute{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;border-radius:8px;padding:12px 16px;font:700 13px/1.4 system-ui,sans-serif;text-decoration:none}
 .gallery-contribute:hover,.gallery-contribute:focus-visible{background:var(--primary-deep);color:#fff}
-@media(max-width:1120px){.eb-header-inner{flex-wrap:wrap;gap:3px;padding:10px 0;justify-content:center}.eb-brand{margin-right:auto}.eb-nav{width:100%;justify-content:flex-start;gap:3px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0;scrollbar-width:thin}html{scroll-padding-top:130px}.collab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.eb-header-inner{width:calc(100% - 26px);padding:8px 0}.eb-brand img{width:40px;height:40px}.eb-brand b{font-size:17px}.eb-nav a{padding:7px 9px;min-height:36px;font-size:12px}.collab-grid{grid-template-columns:1fr}.gallery-intro-actions{width:100%}.gallery-intro-actions .gallery-stats{justify-content:center}}
+@media(max-width:1120px){.collab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.eb-nav{gap:5px}.eb-nav a{font-size:12px;gap:4px}.eb-nav a svg{width:15px;height:15px}}
+@media(max-width:900px){.eb-header-inner{width:calc(100% - 30px)}.eb-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.eb-nav a{min-height:36px}html{scroll-padding-top:175px}}
+@media(max-width:520px){.eb-header{position:relative}.eb-header-inner{width:calc(100% - 26px)}.eb-brand{padding:9px 0}.eb-brand img{width:40px;height:40px}.eb-brand b{font-size:17px}.eb-nav a{padding:6px 3px;flex-direction:column;gap:3px;min-height:46px;font-size:11px}html{scroll-padding-top:16px}.collab-grid{grid-template-columns:1fr}.gallery-intro-actions{width:100%}.gallery-intro-actions .gallery-stats{justify-content:center}}
+/* Ajustes de ritmo visual: o acervo e as ferramentas prevalecem sobre a decoração. */
+.memorial-home .hero{background:var(--paper);padding:36px 0 0}
+.memorial-home .hero h1{font-size:clamp(43px,5.3vw,72px);line-height:1.04;letter-spacing:-.06em}
+.memorial-home .hero-grid{gap:clamp(25px,4vw,54px)}
+.crest-showcase{box-shadow:none;border-radius:12px}
+.crest-showcase>img{width:min(100%,290px)}
+.memorial-home .stats{background:var(--card);border-radius:8px;margin-top:28px;margin-bottom:26px;padding:16px}
+.memorial-home .stats b{font-size:30px}
+.memorial-home .band,.memorial-home .band:nth-of-type(even){padding:46px 0}
+.memorial-home .panel,.memorial-home .tile,.memorial-home .branch-card,.memorial-gallery .photo{box-shadow:none}
+.memorial-home .branch-card:hover,.memorial-home .tile:hover{box-shadow:none;background:#F9FBFA}
+.memorial-acervo .hero::after{display:none}
+.collab-card{border-top:1px solid var(--border);background:var(--card);border-radius:8px}
+.memorial-home footer,.memorial-acervo footer,.gallery-footer{background:var(--card);color:var(--muted);border-top:1px solid var(--border)}
+footer .footer-brand{color:var(--ink);font:700 18px/1.3 system-ui,sans-serif}
+.memorial-home footer a,.memorial-home footer .share-site,.memorial-home footer .share-feedback,.gallery-footer a{color:var(--primary)}
+footer a:focus-visible{outline-color:var(--primary)}
+@media(max-width:700px){.memorial-home .hero{padding:28px 0 0}.memorial-home .hero h1{font-size:clamp(39px,9vw,58px)}.memorial-home .band,.memorial-home .band:nth-of-type(even){padding:30px 0}.memorial-home .stats{padding:13px 6px}.memorial-home .stats b{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.eb-nav a{transition:none}}
