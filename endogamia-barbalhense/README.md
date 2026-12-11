@@ -1,32 +1,50 @@
-# Endogamia Barbalhense — portal NTA
+# Endogamia Barbalhense — memorial familiar
 
-[Abrir o portal](https://jsinatro.github.io/nta/endogamia-barbalhense/) · [Explorador genealógico](https://jsinatro.github.io/nta/endogamia-barbalhense/acervo.html)
+[Abrir o memorial](https://jsinatro.github.io/nta/endogamia-barbalhense/) · [Explorador](https://jsinatro.github.io/nta/endogamia-barbalhense/acervo.html)
 
-Portal da pesquisa de João Sinatro, centrada no Capitão Reinaldo Alves de Sousa e nas famílias de Barbalha e do Cariri, com identidade própria e o motor completo do Atlas das Linhagens.
+Versão de desenvolvimento independente do portal oficial anterior. A pesquisa passa a ser alimentada exclusivamente por três componentes:
 
-- `index.html`: página inicial, famílias prioritárias, descendência, caminho mínimo de conexão, cronologia, galeria, fontes e contribuições.
-- `portal-v8.js`: módulos alimentados pelo catálogo público; não há duplicação dos dados genealógicos.
-- `acervo.html`: explorador completo com fichas, ascendência, descendência, leque Sosa até oito gerações, ancestrais repetidos, pan, zoom e tela cheia.
-- `data/catalogo-publico.json`: único catálogo histórico público desta versão; GEDCOM mestre e registros protegidos permanecem fora da publicação.
-- `sw.js`: cache offline de escopo próprio para portal, explorador e catálogo.
+1. **GEDCOM mestre**, mantido localmente. O gerador produz `data/catalogo-publico.json`, filtrando pessoas protegidas. O arquivo original nunca deve ser enviado ao GitHub público.
+2. **`biografias.md`** — blocos por ID estável. A ficha exibe o texto editorial quando preenchido; caso contrário, gera um resumo do catálogo.
+3. **`galeria/`** — fotografias e índice gerenciado pelo atualizador. O ID conecta a foto à ficha e à árvore. As imagens são otimizadas em WebP sem metadados EXIF; originais permanecem com o pesquisador.
 
-Fotografias, manuscrito, livro e narrativas editoriais são referenciados do portal de origem, sem publicar novos registros privados nem duplicar material fotográfico não elegível. O motor usa os IDs documentados da base pública; os retratos incorporados estão associados a registros presentes nessa base. O portal oficial anterior permanece intacto.
+## Atualização prática (Linux)
 
-O arquivo mestre oficial é `Endogamia Barbalhense.ged` (mantido localmente, fora do GitHub). Para atualizar o catálogo, execute na pasta do portal:
+Instalação uma única vez, em um terminal:
+
+```sh
+sudo apt install git python3-tk python3-pil
+git clone https://github.com/jsinatro/nta.git
+cd nta/endogamia-barbalhense
+sh ATUALIZAR.sh
+```
+
+Se o repositório já estiver clonado, use a cópia existente (sincronizada com a branch main), abra a pasta `endogamia-barbalhense` e execute `sh ATUALIZAR.sh`.
+
+Na janela **Atualizar o memorial**:
+- Escolha um novo GEDCOM, se houver. A prévia indica quantas pessoas e famílias serão públicas.
+- Marque **Atualizar biografia**, procure a pessoa pelo nome ou ID e escreva o texto. Opcionalmente carregue o texto anterior.
+- Escolha uma foto e selecione a pessoa correspondente; legenda e crédito são opcionais. Para associar uma foto já publicada, escolha-a em **Ou vincular foto existente**.
+- Clique em **Preparar atualização**. Revise a indicação de arquivos públicos.
+- Clique em **Publicar no GitHub**. O Git precisa estar autenticado e sincronizado; o envio é feito sem força e somente com confirmação.
+
+É possível atualizar apenas um componente por vez. Nunca coloque GEDCOMs privados no repositório público. O atualizador não copia o GEDCOM bruto, não pede tokens e não armazena credenciais.
+
+### Atualização manual (alternativa)
 
 ```sh
 python3 gerar_catalogo.py '/caminho/Endogamia Barbalhense.ged' catalogo-novo.json --previous data/catalogo-publico.json
 ```
 
-Revise o recorte e substitua `data/catalogo-publico.json` pelo resultado; publique apenas o JSON. O script filtra dados privados, não publica notas e fontes do GEDCOM e usa IDs estáveis FamilySearch (o ID 0 continua reservado ao Capitão Reinaldo). IDs antigos confirmados são tratados como aliases; não se deve usar IDs sequenciais de exportação para biografias, pois podem mudar. O GEDCOM oficial possui 745 registros; o recorte desta atualização possui 481 pessoas e 152 famílias com ambos os cônjuges públicos. A cronologia, famílias e descendência são regeneradas no navegador.
+Revise e substitua o catálogo público. Biografias podem ser editadas diretamente em `biografias.md`, com cabeçalhos `## ID: 0` (Reinaldo) ou o identificador FamilySearch exibido na ficha. Para galerias, o atualizador mantém `galeria/indice.json`; cada foto pode ter mais de um ID. IDs ausentes ficam sem ligação até constarem no GEDCOM.
 
-## Experiência familiar
+## Arquitetura
 
-A página inicial permite buscar parentes falecidos, consultar os ramos dos filhos de Reinaldo, encontrar o caminho de filiação documentado até ele e guardar fichas para consulta posterior. Os guardados ficam exclusivamente no armazenamento local do navegador e podem ser removidos. Não há cadastro nem coleta de dados pessoais. A contagem de descendentes é deduplicada e limitada ao recorte público. Os ramos individuais podem se sobrepor.
+- `index.html`, `portal-v9.js`: portal, pesquisa, ramos, parentesco, cronologia, galeria e biografias.
+- `acervo.html`: fichas, árvores, leque, zoom, pan e tela cheia.
+- `tema-v9.css`: paleta verde mineral, branco neutro, grafite e névoa azul; sem tons terra/âmbar.
+- `galeria.js`: conexão entre fotografias, biografias e IDs públicos.
+- `gerar_catalogo.py`, `atualizar.py`, `ATUALIZAR.sh`: ferramentas locais de atualização.
+- `sw.js`: cache de escopo próprio.
 
-O explorador usa a mesma identidade contemporânea em branco quente, verde mineral e areia que a página inicial, com azul acinzentado e malva discreto por sexo nos cartões da árvore, destaque âmbar para ancestrais repetidos e contraste escuro preservado no leque. A paleta compartilhada está centralizada em `tema-v8.css`. Compartilhamento usa apenas o endereço público da ficha, nunca a lista local de guardados.
-
-
-## Biografias personalizadas
-
-Edite apenas [`biografias.md`](./biografias.md). Cada bloco começa com `## ID: IDENTIFICADOR`, usando o identificador exato exibido na ficha pública (por exemplo, `## ID: 0` para Reinaldo). Escreva o texto abaixo do título; subtítulos internos podem usar `###`. São aceitos parágrafos, negrito, itálico, listas e links HTTP/HTTPS. Blocos vazios ou ausentes preservam a biografia automática do catálogo. Não é necessário alterar o GEDCOM, HTML nem JavaScript. O arquivo é carregado automaticamente pelo navegador e, se indisponível, a ficha mantém a biografia gerada. Como este repositório é público, não inclua dados privados ou de pessoas protegidas. A publicação de alterações segue o fluxo normal do GitHub Pages.
+Não há dependência de arquivos do portal antigo. Os registros, fotografias e biografias publicados são consultados localmente pelo navegador. O catálogo mantém a proteção de pessoas vivas e não publica o GEDCOM mestre. O repositório oficial anterior permanece intacto.

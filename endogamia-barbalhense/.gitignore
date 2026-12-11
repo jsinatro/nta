@@ -1,0 +1,4 @@
+*.ged
+*.gedcom
+__pycache__/
+*.tmp
