@@ -1,5 +1,10 @@
 # Histórico de mudanças
 
+## Atlas v23 — Fundo neutro da árvore
+
+- Área gráfica sem grade pontilhada, com cinza quase branco no tema claro e grafite no escuro.
+- Controles flutuantes da V22 incorporados à edição pública do Endogamia em atualização separada; catálogo e motor preservados.
+
 ## Atlas v22 — Navegação dentro do mapa
 
 - Ascendência, Descendência, Leque e gerações em controles flutuantes sobre o mapa.
