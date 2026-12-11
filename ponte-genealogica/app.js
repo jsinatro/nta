@@ -5,8 +5,8 @@ let clientId=String(config.clientId||""),environment=envs[config.environment]?co
 const redirect=new URL("./",location.href);redirect.search="";redirect.hash="";
 const storageKey="nta-ponte-oauth-v1";
 const text=(id,v)=>{$(id).textContent=v;};
-const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(light));document.querySelector('meta[name="theme-color"]').content=light?"#ffffff":"#080808";};
-setTheme("dark");$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(!light));document.querySelector('meta[name="theme-color"]').content=light?"#ffffff":"#080808";};
+setTheme("light");$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 function state(){
  $("login").disabled=!clientId||!!token||!!controller;
  $("logout").hidden=!token;
@@ -95,6 +95,6 @@ $("mine").onclick=myId;$("demo").onclick=()=>{demo=true;$("pid").value="D-001";r
 $("fetch").onclick=prepare;$("cancel").onclick=stop;$("clear").onclick=clear;
 $("download").onclick=()=>{if(!result)return;const url=URL.createObjectURL(new Blob([result.gedcom],{type:"application/x-gedcom;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=demo?"nta-ponte-exemplo-ficticio.ged":"nta-ascendencia-"+$("pid").value.trim().replace(/[^A-Z0-9-]/gi,"")+"-"+new Date().toISOString().slice(0,10)+".ged";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 for(const id of ["living","generations","pid"])$(id).addEventListener("change",()=>{if(result)clear();});
-window.addEventListener("pagehide",()=>{if(token||result){stop();token="";result=null;demo=false;$("preview").replaceChildren();$("pid").value="";}});window.addEventListener("pageshow",e=>{if(e.persisted){wipe();setTheme("dark");}});
+window.addEventListener("pagehide",()=>{if(token||result){stop();token="";result=null;demo=false;$("preview").replaceChildren();$("pid").value="";}});window.addEventListener("pageshow",e=>{if(e.persisted){wipe();setTheme("light");}});
 ready();callback();
 })();

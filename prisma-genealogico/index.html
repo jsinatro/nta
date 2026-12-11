@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Prisma Genealógico — análise, auditoria e revisão de GEDCOM diretamente no navegador.">
 <meta property="og:site_name" content="NTA — Núcleo de Tecnologia Ancestral">
 <meta property="og:title" content="Prisma Genealógico">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'sha256-cJSRC6UsKmEJstTLCbUlfUF0ZDlssm2CgMZ6xMBh4HY=' 'sha256-gsbyuvAxI5t3eilyeagxiVkKZ3utKUIqdq0C4D6Bfuk=' 'sha256-tZnzUR8XYhASLwFuJVHReNaMMyHuoRAvIoNIMzdZ9RQ='; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; connect-src https:; font-src 'self' file:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'sha256-cJSRC6UsKmEJstTLCbUlfUF0ZDlssm2CgMZ6xMBh4HY=' 'sha256-gsbyuvAxI5t3eilyeagxiVkKZ3utKUIqdq0C4D6Bfuk=' 'sha256-yb7HiZ/NWt6YF5pNrepWPl0mHYZ+C8473k2EhKpmpF0=' 'sha256-8nArBpSefjmnBWPKpF15q39Xf+AB9jhVv33T9OqXllU='; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; connect-src https:; font-src 'self' file:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <title>Prisma Genealógico | NTA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22NTA%20%E2%80%94%20%C3%A1rvore%20de%20gera%C3%A7%C3%B5es%22%3E%0A%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23111923%22%20stroke%3D%22%237499c8%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%238cb7e9%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M32%2048V36M16%2029v-6h32v6M16%2023v-6M48%2023v-6M10%2010v4h12v-4M42%2010v4h12v-4M16%2014v3M48%2014v3M16%2034v2h32v-2%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23dbe8f8%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%238cb7e9%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2232%22%20cy%3D%2250%22%20r%3D%226.5%22%20fill%3D%22%23dbe8f8%22%2F%3E%0A%3C%2Fsvg%3E%0A" type="image/svg+xml">
 <style>
@@ -358,8 +358,8 @@ html[data-theme=dark]{--portal-bg:#1c272f;--portal-ink:#e9f0f4;--portal-muted:#a
 .portal-font-check:focus-visible+.portal-font-label{outline:2px solid var(--accent);outline-offset:3px}
 html:has(.portal-font-check:checked) .content{zoom:1.12}
 .layout,main{min-height:calc(100vh - var(--portal-header-height))}
-.sidebar{top:var(--portal-header-height)}
-.topbar{top:var(--portal-header-height)}
+.sidebar{top:var(--nta-offset,66px)}
+.topbar{top:var(--nta-offset,66px)}
 @media(max-width:1160px){.portal-header-inner{padding:0 18px}}
 @media(max-width:760px){:root{--portal-header-height:64px}.portal-header-inner{padding:0 12px;gap:8px}.portal-brand{gap:9px}.portal-brand img{width:41px;height:41px}.portal-brand strong{font-size:17px}.portal-brand small{font-size:9px;letter-spacing:.10em}.portal-controls{gap:1px}.portal-controls #theme,.portal-font-label{width:35px;height:35px}.topbar{top:auto}}
 @media(max-width:360px){.portal-brand strong{font-size:15px}.portal-brand small{font-size:8px}.portal-brand img{width:35px;height:35px}.portal-controls #theme,.portal-font-label{width:31px}}
@@ -418,22 +418,27 @@ html[data-theme=dark] .overline:before{content:"> ";color:var(--accent)}
 html[data-theme=dark] .nav-link:hover,html[data-theme=dark] .portal-controls #theme:hover{color:var(--accent)}
 </style>
 
-</head>
+<style>.nta-header{--nta-bg:#fff;--nta-fg:#25364b;--nta-sub:#65758a;--nta-border:#dbe2ea;--nta-accent:#205c9e;position:sticky;top:0;z-index:100;display:block;width:100%;height:66px;background:var(--nta-bg);color:var(--nta-fg);border-bottom:1px solid var(--nta-border);padding:0;transform:translateY(0);transition:transform .22s ease;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+[data-theme=dark] .nta-header{--nta-bg:#080808;--nta-fg:#ebedf0;--nta-sub:#a5abb2;--nta-border:#333;--nta-accent:#68dbe8;font-family:"DejaVu Sans Mono",Consolas,monospace}
+.nta-header.nta-retracted{transform:translateY(-100%);pointer-events:none}
+.nta-header .nta-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(12px,4vw,64px);height:100%;max-width:none;margin:0 auto}
+.nta-header .nta-brand{display:flex;align-items:center;gap:10px;color:var(--nta-fg);text-decoration:none;min-width:0}
+.nta-header .nta-brand img{width:40px;height:40px;flex:none}
+.nta-header .nta-brand strong,.nta-header .nta-brand small{display:block;line-height:1.3}
+.nta-header .nta-brand strong{font-size:15px;font-weight:800;letter-spacing:.12em}
+.nta-header .nta-brand small{font-size:10px;color:var(--nta-sub);white-space:nowrap}
+.nta-header .nta-nav{display:flex;align-items:center;gap:8px;margin:0;font-size:12px}
+.nta-header .nta-nav a,.nta-header .nta-theme{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--nta-fg);font:inherit;font-weight:650;text-decoration:none;white-space:nowrap;cursor:pointer;width:auto;height:auto}
+.nta-header .nta-theme{border-color:var(--nta-border)}
+.nta-header .nta-nav a:hover,.nta-header .nta-theme:hover{border-color:var(--nta-accent);color:var(--nta-accent)}
+.nta-header .nta-theme svg{width:16px;height:16px;flex:none}
+.nta-header .nta-nav a:focus-visible,.nta-header .nta-theme:focus-visible,.nta-header .nta-brand:focus-visible{outline:2px solid var(--nta-accent);outline-offset:2px}
+@media(max-width:500px){.nta-header{height:58px}.nta-header .nta-brand img{width:34px;height:34px}.nta-header .nta-brand small{display:none}.nta-header .nta-nav{gap:2px}.nta-header .nta-nav a,.nta-header .nta-theme{padding:6px 8px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.nta-header{transition:none}}
+</style></head>
 <body>
 <a class="skip" href="#main">Ir para o conteúdo</a>
-<header class="portal-header" aria-label="NTA — Catálogo de ferramentas">
-  <div class="portal-header-inner">
-    <a class="portal-brand" href="../" aria-label="Voltar ao catálogo NTA">
-      <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22NTA%20%E2%80%94%20%C3%A1rvore%20de%20gera%C3%A7%C3%B5es%22%3E%0A%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23111923%22%20stroke%3D%22%237499c8%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%238cb7e9%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M32%2048V36M16%2029v-6h32v6M16%2023v-6M48%2023v-6M10%2010v4h12v-4M42%2010v4h12v-4M16%2014v3M48%2014v3M16%2034v2h32v-2%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23dbe8f8%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%238cb7e9%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2232%22%20cy%3D%2250%22%20r%3D%226.5%22%20fill%3D%22%23dbe8f8%22%2F%3E%0A%3C%2Fsvg%3E%0A" width="44" height="44" alt="">
-      <span><strong>Núcleo de Tecnologia Ancestral</strong><small>← Voltar ao catálogo de ferramentas</small></span>
-    </a>
-    <div class="portal-controls">
-      <button id="theme" type="button" title="Alternar tema"></button>
-      <input id="portal-font-large" class="portal-font-check" type="checkbox" aria-label="Aumentar tamanho do conteúdo">
-      <label class="portal-font-label" for="portal-font-large" title="Aumentar ou restaurar tamanho do conteúdo">A+</label>
-    </div>
-  </div>
-</header>
+<header id="nta-header" class="nta-header" aria-label="NTA"><div class="nta-inner"><a class="nta-brand" href="../" aria-label="NTA — catálogo de ferramentas"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22NTA%20%E2%80%94%20%C3%A1rvore%20de%20gera%C3%A7%C3%B5es%22%3E%0A%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2212%22%20fill%3D%22%23111923%22%20stroke%3D%22%237499c8%22%20stroke-width%3D%222%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%238cb7e9%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M32%2048V36M16%2029v-6h32v6M16%2023v-6M48%2023v-6M10%2010v4h12v-4M42%2010v4h12v-4M16%2014v3M48%2014v3M16%2034v2h32v-2%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23dbe8f8%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%238cb7e9%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2230%22%20r%3D%225%22%2F%3E%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2232%22%20cy%3D%2250%22%20r%3D%226.5%22%20fill%3D%22%23dbe8f8%22%2F%3E%0A%3C%2Fsvg%3E%0A" width="40" height="40" alt=""><span><strong>NTA</strong><small>Núcleo de Tecnologia Ancestral</small></span></a><nav class="nta-nav" aria-label="Menu NTA"><a href="../">Catálogo</a><button id="theme" class="nta-theme" type="button" aria-pressed="false" aria-label="Ativar modo escuro">☾ Modo escuro</button></nav></div></header>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="#visao"><span class="brand-icon"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V19M20 25L9 15M20 25l11-10M20 18L12 8M20 18l8-10M9 31h22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="15" r="3" fill="currentColor"/><circle cx="31" cy="15" r="3" fill="currentColor"/><circle cx="12" cy="8" r="3" fill="currentColor"/><circle cx="28" cy="8" r="3" fill="currentColor"/><circle cx="20" cy="5" r="2.5" fill="currentColor"/></svg></span><span><strong>Prisma Genealógico</strong><small>Observatório e revisão<br>de GEDCOM</small></span></a>
@@ -449,7 +454,8 @@ html[data-theme=dark] .nav-link:hover,html[data-theme=dark] .portal-controls #th
 <main id="main">
   <header class="topbar">
     <div class="top-left"><button id="menu" class="icon-btn mobile-menu" aria-label="Abrir menu"></button><span class="breadcrumb">Prisma <span> / </span><strong id="crumb">Visão geral</strong></span></div>
-    <div class="top-actions"><div class="demo-picker"><label for="demo-choice">Exemplo GEDCOM</label><select id="demo-choice" aria-label="Escolher exemplo GEDCOM"><option value="historico" selected>Dom Pedro II</option><option value="simpsons">Os Simpsons</option><option value="jesus">Genealogia de Jesus</option></select><button id="demo" class="btn secondary" type="button">Carregar exemplo</button></div><button id="upload" class="btn primary">Importar GEDCOM</button></div>
+    <div class="top-actions"><input id="portal-font-large" class="portal-font-check" type="checkbox" aria-label="Aumentar tamanho do conteúdo">
+      <label class="portal-font-label" for="portal-font-large" title="Aumentar ou restaurar tamanho do conteúdo">A+</label><div class="demo-picker"><label for="demo-choice">Exemplo GEDCOM</label><select id="demo-choice" aria-label="Escolher exemplo GEDCOM"><option value="historico" selected>Dom Pedro II</option><option value="simpsons">Os Simpsons</option><option value="jesus">Genealogia de Jesus</option></select><button id="demo" class="btn secondary" type="button">Carregar exemplo</button></div><button id="upload" class="btn primary">Importar GEDCOM</button></div>
     <input id="file" type="file" accept=".ged,.gedcom" hidden>
   </header>
   <div class="content">
@@ -860,7 +866,7 @@ const sexName=s=>s==='M'?'Masculino':s==='F'?'Feminino':'Desconhecido';
 const life=p=>(fmtYear(G.yr(p.birth))||'?')+' – '+(p.dead?fmtYear(G.yr(p.death)||G.yr(p.burial))||'óbito sem ano':'?');
 const initial=p=>p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 function notice(t='',error=false){const e=$('#notice');e.hidden=!t;e.textContent=t;e.classList.toggle('error',error);}
-function setTheme(theme){document.documentElement.dataset.theme=theme;const b=$('#theme');b.innerHTML=icon(theme==='dark'?'sun':'moon')+' '+(theme==='dark'?'Modo claro':'Modo escuro');b.setAttribute('aria-label',theme==='dark'?'Ativar modo claro':'Ativar modo escuro');b.setAttribute('aria-pressed',String(theme==='light'));if(stats)render();}
+function setTheme(theme){document.documentElement.dataset.theme=theme;const b=$('#theme');b.textContent=theme==='dark'?'☀ Modo claro':'☾ Modo escuro';b.setAttribute('aria-label',theme==='dark'?'Ativar modo claro':'Ativar modo escuro');b.setAttribute('aria-pressed',String(theme==='dark'));if(stats)render();}
 function nav(){ $('#nav').innerHTML=pages.map(([id,label,ic])=>'<a class="nav-link '+(page===id?'active':'')+'" href="#'+id+'" '+(page===id?'aria-current="page"':'')+'>'+icon(ic)+'<span>'+label+'</span>'+(id==='auditoria'&&stats?.alerts.length?'<span class="count">'+fmt(stats.alerts.length)+'</span>':'')+'</a>').join('');$('#crumb').textContent=pages.find(p=>p[0]===page)?.[1]||'Visão geral';}
 function updateFile(){const b=$('#filebar');b.innerHTML=db?'<span class="file-icon">'+icon('file')+'</span><div class="file-info"><strong>'+esc(fileName)+'</strong><small>GEDCOM '+esc(db.version)+' · '+esc(db.encoding)+' · '+fmt(stats.count)+' indivíduos · '+fmt(stats.familyCount)+' famílias</small>'+(isDemo?'<small class="demo-context">'+esc(demoContext)+'</small>':'')+'</div><span class="tag '+(isDemo?'warn':'')+'">'+(isDemo?esc(demoKind):fromLink?'Importado por link':'Arquivo local')+'</span><span class="tag">'+icon('check')+' Processado</span>':'<span class="file-icon">'+icon('upload')+'</span><div class="file-info"><strong>Nenhum arquivo carregado</strong><small>Importe seu arquivo ou experimente uma das três bases demonstrativas.</small></div>'; $('#reset').disabled=!db;}
 function clear(){if((revHistory.length||revDecisions.size)&&!confirm('Descartar alterações ou decisões desta sessão? Exporte antes de limpar.'))return;revisionDoc=revisionOriginal=null;revHistory=[];revRedo=[];revDecisions.clear();token++;if(remoteController){remoteController.abort();remoteController=null;}if(worker){worker.terminate();worker=null;}db=stats=null;selected=null;fileName='';isDemo=false;fromLink=false;demoKind=demoContext='';notice();render();}
@@ -1044,7 +1050,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='audit-search')
 document.addEventListener('change',e=>{if(e.target.id==='audit-filter'){auditType=e.target.value;auditPage=0;auditView();}else if(e.target.id==='infants'){excludeInfants=e.target.checked;destroyCharts();demography();}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(pages.some(p=>p[0]===h))navigate(h);});
 let dragDepth=0;window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dragDepth++;$('#drag').hidden=false;}});window.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('#drag').hidden=true;}});window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('#drag').hidden=true;if(e.dataTransfer.files[0])load({file:e.dataTransfer.files[0]});});
-setTheme('dark');window.addEventListener('pageshow',e=>{if(e.persisted)setTheme('dark')});render();$('#demo-choice').value='historico';load({demo:true});
+setTheme('light');window.addEventListener('pageshow',e=>{if(e.persisted)setTheme('light')});render();$('#demo-choice').value='historico';load({demo:true});
 })();
 </script>
-</body></html>
+<script>(()=>{const h=document.getElementById("nta-header");if(!h)return;let last=window.scrollY,hidden=false;const root=document.documentElement;function show(v){hidden=!v;h.classList.toggle("nta-retracted",hidden);root.style.setProperty("--nta-offset",v?h.offsetHeight+"px":"0px")}show(true);window.addEventListener("scroll",()=>{const y=Math.max(0,window.scrollY);if(y<12||y<last-5)show(true);else if(y>last+5&&y>h.offsetHeight)show(false);if(Math.abs(y-last)>5||y<12)last=y},{passive:true});window.addEventListener("resize",()=>show(!hidden));h.addEventListener("focusin",()=>show(true));window.addEventListener("pageshow",()=>{last=window.scrollY;show(true)});})();
+</script></body></html>
