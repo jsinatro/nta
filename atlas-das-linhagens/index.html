@@ -282,6 +282,45 @@
 .fan-svg .fan-name{font-weight:680;letter-spacing:0}.fan-svg .fan-date{font-weight:450}.fan-svg .fan-cell{transition:none!important}
 .fan-svg .fan-empty{opacity:.78}
 @media(prefers-reduced-motion:reduce){.tree-canvas,.fan-svg *{transition:none!important}}
+</style><style id="atlas-unified-camera">
+#genealogical-tree{--atlas-map-bg:var(--canvas,var(--surface));--atlas-map-grid:#889baf35;--atlas-fan-p0:#dce9f8;--atlas-fan-p1:#cbdff3;--atlas-fan-p2:#d4e5f5;--atlas-fan-p3:#dfebf7;--atlas-fan-p4:#c6dcef;--atlas-fan-p5:#d0e3f1;--atlas-fan-p6:#dbe8f4;--atlas-fan-p7:#e3edf7;--atlas-fan-m0:#efdeed;--atlas-fan-m1:#e6d0e4;--atlas-fan-m2:#edd9eb;--atlas-fan-m3:#f1e3ef;--atlas-fan-m4:#e3cbe2;--atlas-fan-m5:#ead5e9;--atlas-fan-m6:#f0e0ee;--atlas-fan-m7:#f4e8f1;--atlas-fan-u:#e2e7ed;--atlas-fan-hub:#e0e9f3;--atlas-fan-repeat:#a66b22;--atlas-fan-g0:#dce9f8;--atlas-fan-g1:#d5e8df;--atlas-fan-g2:#e3def2;--atlas-fan-g3:#ead9eb;--atlas-fan-g4:#f2e1cf;--atlas-fan-g5:#e4e9d3;--atlas-fan-g6:#d7e7e9;--atlas-fan-g7:#e3e5ef}
+[data-theme=dark] #genealogical-tree{--atlas-map-grid:#50698750;--atlas-fan-p0:#294d6d;--atlas-fan-p1:#315a7b;--atlas-fan-p2:#396486;--atlas-fan-p3:#325978;--atlas-fan-p4:#294c69;--atlas-fan-p5:#29475f;--atlas-fan-p6:#243e55;--atlas-fan-p7:#263b50;--atlas-fan-m0:#654166;--atlas-fan-m1:#754d77;--atlas-fan-m2:#825781;--atlas-fan-m3:#734b77;--atlas-fan-m4:#66426d;--atlas-fan-m5:#5b3e62;--atlas-fan-m6:#513653;--atlas-fan-m7:#49314c;--atlas-fan-u:#505563;--atlas-fan-hub:#243b54;--atlas-fan-repeat:#f0c78f;--atlas-fan-g0:#356185;--atlas-fan-g1:#396b68;--atlas-fan-g2:#596689;--atlas-fan-g3:#70618c;--atlas-fan-g4:#77556d;--atlas-fan-g5:#775941;--atlas-fan-g6:#746047;--atlas-fan-g7:#66614c}
+#genealogical-tree .tree-workspace{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;gap:0}
+#genealogical-tree .tree-viewport{height:clamp(340px,62vh,680px);min-height:280px;width:100%;background-color:var(--atlas-map-bg);background-image:radial-gradient(var(--atlas-map-grid) 1px,transparent 1px);border-color:var(--border);border-radius:8px;overflow:hidden}
+#genealogical-tree.expanded .tree-workspace{display:flex;flex:1;min-height:180px}
+#genealogical-tree.expanded .tree-viewport{height:auto;min-height:180px;flex:1}
+#genealogical-tree .atlas-map-controls{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:32px;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--border);border-radius:8px;z-index:10;box-shadow:0 3px 12px #0002;cursor:default;touch-action:manipulation;user-select:none}
+#genealogical-tree .atlas-map-controls button{display:grid;place-items:center;width:32px;height:32px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:5px;background:transparent;color:var(--ink);font:650 19px/1 system-ui;cursor:pointer}
+#genealogical-tree .atlas-map-controls button:hover{background:var(--surface);color:var(--accent)}
+#genealogical-tree .atlas-map-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#genealogical-tree .atlas-map-controls .zoom-value{font:600 9px/1 system-ui;text-align:center;color:var(--muted);padding:4px 0}
+#genealogical-tree .atlas-map-controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#genealogical-tree .fan-svg{background:transparent}
+#genealogical-tree .fan-svg .atlas-fan-background{fill:var(--atlas-map-bg)}
+#genealogical-tree .fan-svg .fan-cell{stroke:var(--border);stroke-width:1.1}
+#genealogical-tree .fan-svg .fan-empty{fill:var(--surface);stroke:var(--border);opacity:.7}
+#genealogical-tree .fan-svg .fan-name{fill:var(--ink)}
+#genealogical-tree .fan-svg .fan-date,#genealogical-tree .fan-svg .fan-sosa,#genealogical-tree .fan-svg .atlas-fan-caption{fill:var(--muted)}
+#genealogical-tree .fan-svg .atlas-fan-paternal{fill:var(--male)}
+#genealogical-tree .fan-svg .atlas-fan-maternal{fill:var(--female)}
+#genealogical-tree .fan-svg .fan-repeat-dot{fill:var(--atlas-fan-repeat);stroke:var(--panel)}
+#genealogical-tree .fan-svg .atlas-fan-hub-outline{stroke:var(--accent)}
+#genealogical-tree .fan-svg [data-fan-slot]:hover .fan-cell,#genealogical-tree .fan-svg [data-fan-slot]:focus-visible .fan-cell,#genealogical-tree .fan-svg .fan-active .fan-cell{stroke:var(--accent);stroke-width:3}
+#genealogical-tree .fan-svg .fan-trail .fan-cell{stroke:var(--accent);stroke-width:2}
+#genealogical-tree .fan-svg .fan-matching .fan-cell{stroke:var(--atlas-fan-repeat);stroke-width:2.5}
+#genealogical-tree .fan-panel{display:none;position:absolute;left:10px;top:10px;bottom:auto;width:min(270px,calc(100% - 78px));max-height:calc(100% - 20px);height:auto;overflow:auto;z-index:11;background:var(--panel);color:var(--ink);border:1px solid var(--border);box-shadow:0 4px 20px #0002;overscroll-behavior:contain;touch-action:pan-y}
+#genealogical-tree.fan-mode.atlas-details-open .fan-panel{display:block}
+#genealogical-tree .fan-panel .tag,#genealogical-tree .fan-panel .fan-repeat-item button{color:var(--accent)}
+#genealogical-tree .fan-panel .tool-btn{background:var(--surface);color:var(--ink);border-color:var(--border)}
+#genealogical-tree .fan-panel .tool-btn:hover{background:var(--accent-bg,var(--surface));color:var(--accent)}
+#genealogical-tree .fan-panel p,#genealogical-tree .fan-panel .fan-coverage,#genealogical-tree .fan-panel .fan-metric small{color:var(--muted)}
+#genealogical-tree .fan-panel .fan-metric{background:var(--surface);border-color:var(--border)}
+#genealogical-tree .fan-panel .fan-metric strong,#genealogical-tree .fan-panel .fan-repeat-item b{color:var(--ink)}
+#genealogical-tree .fan-panel .fan-repeat{color:var(--atlas-fan-repeat)!important}
+#genealogical-tree .fan-cover-bar{background:var(--border)}#genealogical-tree .fan-cover-bar i{background:var(--accent)}
+#genealogical-tree .atlas-fan-close{margin-bottom:8px;width:auto!important}
+#genealogical-tree .map-instructions .map-desktop{display:inline}
+@media(max-width:720px){#genealogical-tree .tree-viewport{height:55vh;min-height:300px}#genealogical-tree.expanded .tree-viewport{height:auto;min-height:180px}#genealogical-tree .atlas-map-controls{grid-template-columns:40px}#genealogical-tree .atlas-map-controls button{width:40px;height:40px}#genealogical-tree .fan-panel{width:min(280px,calc(100% - 78px));max-height:70%}}
 </style></head>
 <body><header id="nta-header" class="nta-header" aria-label="NTA"><div class="nta-inner"><a class="nta-brand" href="../" aria-label="NTA — ferramentas genealógicas"><img src="../logo.svg?v=2" width="40" height="40" alt=""><span><strong>NTA</strong><small>Núcleo de Tecnologia Ancestral</small></span></a><nav class="nta-nav" aria-label="Menu NTA"><a href="../">Ferramentas</a><button id="theme-toggle" class="nta-theme" type="button" aria-pressed="false" aria-label="Ativar modo escuro">☾ Modo escuro</button></nav></div></header><div class="atlas-local"><a class="atlas-identity" href="./" aria-label="Atlas"><img src="./atlas-logo.svg" alt="" width="30" height="30"><strong>Atlas</strong></a><nav aria-label="Navegação do Atlas"><a href="#inicio">Visão geral</a><a href="#colecao">GEDCOM</a><a href="#pesquisa">Explorar pessoas</a><a href="#metodo">O projeto</a></nav><div class="fs-workbar" aria-label="Área de trabalho genealógica"><button type="button" id="fs-home">Minha árvore</button><button type="button" id="fs-person">Pessoa</button><button type="button" id="fs-search">Buscar pessoa</button><button type="button" id="fs-memories">Memórias</button><button type="button" id="fs-back" disabled>← Pessoa anterior</button><select id="fs-recent" aria-label="Pessoas recentes"><option value="">Recentes</option></select><button type="button" id="fs-ged">Meu GEDCOM</button><button type="button" id="fs-library">Minhas árvores</button><button type="button" id="fs-add">Nova pessoa</button><button type="button" id="fs-history">Histórico</button><button type="button" id="fs-backup">Backup</button></div><div class="atlas-modes" role="group" aria-label="Modo de interface do Atlas"><button id="atlas-standard" type="button" aria-pressed="true" title="Interface clara original do Atlas">Modo claro</button><button id="atlas-fs" type="button" aria-pressed="false" title="Interface de pesquisa por fichas e abas">Modo Clássico</button></div><span class="status" id="status">Preparando acervo…</span></div><div id="workspace-status" role="status" class="workspace-status">Preparando armazenamento local…</div>
 <main><section class="hero" id="inicio"><div class="tag">FERRAMENTA GENEALÓGICA · GEDCOM LOCAL</div><h1>Suas histórias familiares.<br><em>Milhares de caminhos.</em></h1><p>Explore ascendentes, descendentes e vínculos de qualquer GEDCOM. Comece com uma coleção inteiramente fictícia ou importe a sua própria base.</p><a class="action" href="#pesquisa">Explorar o acervo <span>↗</span></a><div class="stats"><div><b id="total">—</b><small>pessoas na coleção</small></div><div><b id="families">—</b><small>famílias registradas</small></div><div><b>GEDCOM</b><small>origem do acervo</small></div></div></section>
@@ -374,13 +413,13 @@ function buildFan(id,depth,source=people){
   walk(id,1,0,new Set());
   return {slots,counts,byPerson,coverage,cycles,depth,total:slots.size-(slots.has(1)?1:0),possible:Math.pow(2,depth+1)-2,unique:counts.size-(slots.has(1)?1:0)};
 }
-const fanPalette={branch:['#294d6d','#315a7b','#396486','#325978','#294c69','#29475f','#243e55','#263b50'],maternal:['#654166','#754d77','#825781','#734b77','#66426d','#5b3e62','#513653','#49314c'],generation:['#356185','#4a7b81','#596689','#70618c','#906c84','#95694f','#946f55','#79715b']};
+const fanPalette={branch:Array.from({length:8},(_,i)=>'var(--atlas-fan-p'+i+')'),maternal:Array.from({length:8},(_,i)=>'var(--atlas-fan-m'+i+')'),generation:Array.from({length:8},(_,i)=>'var(--atlas-fan-g'+i+')')};
 function fanFill(cell,sosa){
-  if(!cell)return '#191d24';if(sosa===1)return '#33323a';
-  const level=cell.level;
-  if(fanColor==='sex')return cell.person.sex==='M'?'#2f5678':cell.person.sex==='F'?'#70466f':'#505563';
-  if(fanColor==='generation')return fanPalette.generation[level-1];
-  return (sosa<Math.pow(2,level)*1.5?fanPalette.branch:fanPalette.maternal)[level-1];
+ if(!cell)return 'var(--surface)';if(sosa===1)return 'var(--atlas-fan-hub)';
+ const level=cell.level;
+ if(fanColor==='sex')return cell.person.sex==='M'?fanPalette.branch[1]:cell.person.sex==='F'?fanPalette.maternal[1]:'var(--atlas-fan-u)';
+ if(fanColor==='generation')return fanPalette.generation[level-1];
+ return (sosa<Math.pow(2,level)*1.5?fanPalette.branch:fanPalette.maternal)[level-1];
 }
 function fanShort(name,len){const a=Array.from(String(name||''));return a.length<=len?a.join(''):a.slice(0,Math.max(1,len-1)).join('')+'…';}
 function fanSvg(data){
@@ -390,7 +429,7 @@ function fanSvg(data){
   const d=(ri,ro,a,b)=>'M '+pt(ro,a)+' A '+ro+' '+ro+' 0 0 1 '+pt(ro,b)+' L '+pt(ri,b)+' A '+ri+' '+ri+' 0 0 0 '+pt(ri,a)+' Z';
   const label=(x,y,t,cls,size,dy=0)=>'<text x="'+x+'" y="'+(y+dy)+'" text-anchor="middle" dominant-baseline="middle" class="'+cls+'" font-size="'+size+'">'+esc(t)+'</text>';
   const attr=cell=>' data-fan-slot="'+cell.sosa+'" tabindex="0" role="button" aria-label="'+esc('Sosa '+cell.sosa+', '+cell.person.name+', '+(cell.person.birthYear||'?')+' — '+(cell.person.deathYear||'?'))+'"';
-  let html='<svg class="fan-svg" xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+w+' '+Math.ceil(h)+'" role="group" aria-label="Leque de ascendência com '+data.depth+' gerações"><title>Atlas · leque de ascendência</title><rect width="100%" height="100%" rx="8" fill="#111419"/>';
+  let html='<svg class="fan-svg" xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+w+' '+Math.ceil(h)+'" role="group" aria-label="Leque de ascendência com '+data.depth+' gerações"><title>Atlas · leque de ascendência</title><rect class="atlas-fan-background" width="100%" height="100%" rx="8" fill="var(--atlas-map-bg)"/>';
   // Subtle circular guide, empty slots retained even when parents are unknown.
   for(let g=1;g<=data.depth;g++){
     const num=2**g,ri=hub+(g-1)*step,ro=ri+step,span=270/num;
@@ -412,19 +451,19 @@ function fanSvg(data){
       if(repeat){const q=point(ro-7,mid);html+='<circle class="fan-repeat-dot" cx="'+q[0]+'" cy="'+q[1]+'" r="'+Math.min(4,arc/6)+'"/>';}
       html+='</g>';
     }
-    const gpos=point(ro-8,-135);html+='<text x="'+(gpos[0]-3)+'" y="'+(gpos[1]+14)+'" font-size="10" fill="#a3aab6" text-anchor="end">G'+g+'</text>';
+    const gpos=point(ro-8,-135);html+='<text x="'+(gpos[0]-3)+'" y="'+(gpos[1]+14)+'" font-size="10" class="atlas-fan-caption" text-anchor="end">G'+g+'</text>';
   }
   const root=data.slots.get(1);
   if(root){
     const p=root.person;const nameWords=String(p.name).split(/\s+/);const lines=[];let line='';
     for(const word of nameWords){if(line&&(line+' '+word).length>20){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
-    html+='<g'+attr(root)+'><title>'+esc(p.name)+'</title><circle class="fan-cell" cx="'+cx+'" cy="'+cy+'" r="'+(hub-5)+'" fill="#33323a"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(hub-13)+'" stroke="#b58c6b" fill="none" opacity=".7"/>'+label(cx,cy,'PESSOA CENTRAL','fan-sosa',10,-51);
+    html+='<g'+attr(root)+'><title>'+esc(p.name)+'</title><circle class="fan-cell" cx="'+cx+'" cy="'+cy+'" r="'+(hub-5)+'" fill="var(--atlas-fan-hub)"/><circle class="atlas-fan-hub-outline" cx="'+cx+'" cy="'+cy+'" r="'+(hub-13)+'" stroke="#b58c6b" fill="none" opacity=".7"/>'+label(cx,cy,'PESSOA CENTRAL','fan-sosa',10,-51);
     const visible=lines.slice(0,3);visible.forEach((line,i)=>{html+=label(cx,cy,fanShort(line,23),'fan-name',18,-23+i*20);});
     html+=label(cx,cy,(p.birthYear||'?')+' — '+(p.deathYear||'?'),'fan-date',14,44)+ '</g>';
   }
   const left=point(R*.58,-135),right=point(R*.58,135);
-  html+='<text x="'+cx+'" y="'+(cy+hub+18)+'" text-anchor="middle" font-size="11" fill="#a9aeb8" letter-spacing="2">ATLAS · SOSA-STRADONITZ</text>';
-  html+='<text x="'+left[0]+'" y="'+(left[1]+24)+'" text-anchor="middle" fill="#a6c7ea" font-size="12" font-weight="700" letter-spacing="1.6">RAMO PATERNO</text><text x="'+right[0]+'" y="'+(right[1]+24)+'" text-anchor="middle" fill="#e1b0db" font-size="12" font-weight="700" letter-spacing="1.6">RAMO MATERNO</text>';
+  html+='<text x="'+cx+'" y="'+(cy+hub+18)+'" text-anchor="middle" font-size="11" class="atlas-fan-caption" letter-spacing="2">ATLAS · SOSA-STRADONITZ</text>';
+  html+='<text x="'+left[0]+'" y="'+(left[1]+24)+'" text-anchor="middle" class="atlas-fan-paternal" font-size="12" font-weight="700" letter-spacing="1.6">RAMO PATERNO</text><text x="'+right[0]+'" y="'+(right[1]+24)+'" text-anchor="middle" class="atlas-fan-maternal" font-size="12" font-weight="700" letter-spacing="1.6">RAMO MATERNO</text>';
   return html+'</svg>';
 }
 function fanTrail(sosa){
@@ -433,8 +472,12 @@ function fanTrail(sosa){
 function fanRelation(sosa){if(sosa===1)return 'Pessoa central';const path=fanTrail(sosa).slice(1).map(n=>n%2?'mãe':'pai');return path.join(' → ');}
 function fanLegend(section){
   const legend=section.querySelector('.fan-legend');
-  const colors=fanColor==='sex'?[['#2f5678','Masculino'],['#70466f','Feminino'],['#505563','Não informado']]:fanColor==='generation'?fanPalette.generation.slice(0,fanDepth).map((c,i)=>[c,'G'+(i+1)]):[['#396486','Ramo paterno'],['#825781','Ramo materno']];
-  legend.innerHTML=colors.concat([['#303640','Sem registro'],['#f0c78f','Ancestral repetido']]).map(([c,n])=>'<span><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
+  const colors=fanColor==='sex'?[[fanPalette.branch[1],'Masculino'],[fanPalette.maternal[1],'Feminino'],['var(--atlas-fan-u)','Não informado']]:fanColor==='generation'?fanPalette.generation.slice(0,fanDepth).map((c,i)=>[c,'G'+(i+1)]):[[fanPalette.branch[0],'Ramo paterno'],[fanPalette.maternal[0],'Ramo materno']];
+  legend.innerHTML=colors.concat([['var(--surface)','Sem registro'],['var(--atlas-fan-repeat)','Ancestral repetido']]).map(([c,n])=>'<span><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
+}
+function atlasFanDetails(section,open){
+ section.classList.toggle('atlas-details-open',open);
+ const button=section.querySelector('[data-action="details"]');if(button)button.setAttribute('aria-pressed',String(open));
 }
 function updateFanPanel(section){
   const data=fanData,panel=section.querySelector('.fan-panel');if(!data)return;
@@ -444,7 +487,8 @@ function updateFanPanel(section){
   const repeated=data.total-data.unique;
   const groups=[...data.counts].filter(([id,n])=>n>1).sort((a,b)=>b[1]-a[1]);
   const repeatList=groups.length?'<div class="rule"></div><div class="tag">ANCESTRAIS REPETIDOS</div><div class="fan-repeat-list">'+groups.map(([id,n])=>{const cells=data.byPerson.get(id)||[];return '<div class="fan-repeat-item"><b>'+esc(cells[0].person.name)+' · '+n+'×</b>'+cells.map(c=>'<button class="tool-btn" data-fan-jump="'+c.sosa+'" aria-label="'+esc('Localizar '+c.person.name+', Sosa '+c.sosa)+'">#'+c.sosa+'</button>').join('')+'</div>';}).join('')+'</div>':'';
-  panel.innerHTML='<div class="tag">NAVEGADOR · Nº '+cell.sosa+'</div><h4>'+esc(p.name)+'</h4><p>'+esc((p.birthYear||'?')+' — '+(p.deathYear||'?'))+(p.birthPlace||p.place?' · '+esc(p.birthPlace||p.place):'')+'</p><p class="fan-path"><strong>'+esc(cell.level?'Geração '+cell.level:'Pessoa central')+'</strong><br>'+esc(cell.level?fanRelation(cell.sosa):'Origem do leque')+'</p>'+(occ>1?'<p class="fan-repeat">◆ Este ancestral aparece '+occ+' vezes no leque.</p>':'')+'<button class="tool-btn" data-fan-action="focus" '+(cell.sosa===1?'disabled':'')+'>◎ Tornar pessoa central</button><button class="tool-btn" data-fan-action="profile">↗ Abrir ficha genealógica</button><div class="rule"></div><div class="tag">COBERTURA DO LEQUE</div><div class="fan-metrics"><div class="fan-metric"><strong>'+data.total+'</strong><small>Posições preenchidas</small></div><div class="fan-metric"><strong>'+data.unique+'</strong><small>Ancestrais únicos</small></div><div class="fan-metric"><strong>'+repeated+'</strong><small>Repetições</small></div><div class="fan-metric"><strong>'+percent.toFixed(1).replace('.',',')+'%</strong><small>Cobertura</small></div></div><div class="fan-coverage">'+data.coverage.slice(1).map((n,i)=>{const possible=2**(i+1);return '<div class="fan-cover-row"><span>G'+(i+1)+'</span><span class="fan-cover-bar"><i style="width:'+(n/possible*100)+'%"></i></span><span>'+n+'/'+possible+'</span></div>';}).join('')+'</div><p>'+missing+' posições sem registro disponível. Repetição é uma ocorrência adicional da mesma pessoa, não uma prova isolada de parentesco entre cônjuges.</p>'+repeatList;
+  panel.innerHTML='<button type="button" class="tool-btn atlas-fan-close" aria-label="Fechar detalhes">Fechar detalhes ×</button><div class="tag">NAVEGADOR · Nº '+cell.sosa+'</div><h4>'+esc(p.name)+'</h4><p>'+esc((p.birthYear||'?')+' — '+(p.deathYear||'?'))+(p.birthPlace||p.place?' · '+esc(p.birthPlace||p.place):'')+'</p><p class="fan-path"><strong>'+esc(cell.level?'Geração '+cell.level:'Pessoa central')+'</strong><br>'+esc(cell.level?fanRelation(cell.sosa):'Origem do leque')+'</p>'+(occ>1?'<p class="fan-repeat">◆ Este ancestral aparece '+occ+' vezes no leque.</p>':'')+'<button class="tool-btn" data-fan-action="focus" '+(cell.sosa===1?'disabled':'')+'>◎ Tornar pessoa central</button><button class="tool-btn" data-fan-action="profile">↗ Abrir ficha genealógica</button><div class="rule"></div><div class="tag">COBERTURA DO LEQUE</div><div class="fan-metrics"><div class="fan-metric"><strong>'+data.total+'</strong><small>Posições preenchidas</small></div><div class="fan-metric"><strong>'+data.unique+'</strong><small>Ancestrais únicos</small></div><div class="fan-metric"><strong>'+repeated+'</strong><small>Repetições</small></div><div class="fan-metric"><strong>'+percent.toFixed(1).replace('.',',')+'%</strong><small>Cobertura</small></div></div><div class="fan-coverage">'+data.coverage.slice(1).map((n,i)=>{const possible=2**(i+1);return '<div class="fan-cover-row"><span>G'+(i+1)+'</span><span class="fan-cover-bar"><i style="width:'+(n/possible*100)+'%"></i></span><span>'+n+'/'+possible+'</span></div>';}).join('')+'</div><p>'+missing+' posições sem registro disponível. Repetição é uma ocorrência adicional da mesma pessoa, não uma prova isolada de parentesco entre cônjuges.</p>'+repeatList;
+  panel.querySelector('.atlas-fan-close').onclick=()=>{atlasFanDetails(section,false);section.querySelector('[data-action="details"]').focus({preventScroll:true})};
   panel.querySelectorAll('[data-fan-jump]').forEach(b=>b.onclick=()=>{fanSelected=Number(b.dataset.fanJump);highlightFan(section);const v=section.querySelector('.tree-viewport'),g=section.querySelector('[data-fan-slot="'+fanSelected+'"]');if(g){focusTreeElement(section,g);g.focus({preventScroll:true});}updateFanPanel(section);});
   panel.querySelector('[data-fan-action="focus"]').onclick=()=>{showPerson(p.id);if(!treeFull)P.querySelector('#genealogical-tree')?.scrollIntoView({block:'start'});};
   panel.querySelector('[data-fan-action="profile"]').onclick=()=>{if(treeFull)setTreeFull(section,false);showPerson(p.id);};
@@ -472,7 +516,7 @@ function renderFan(section,reset){
   section.querySelector('#fan-color').value=fanColor;section.querySelector('#fan-search').value=fanQuery;
   section.querySelector('.tree-foot').textContent=fanData.total+' posições ancestrais preenchidas de '+fanData.possible+' possíveis · '+fanData.unique+' pessoas distintas'+(fanData.cycles?' · '+fanData.cycles+' ciclos omitidos':'')+'. Os setores vazios representam posições sem registro disponível nesta coleção.';
   fanLegend(section);updateFanPanel(section);highlightFan(section);
-  function select(n,focus=false){fanSelected=n;highlightFan(section);updateFanPanel(section);if(focus)canvas.querySelector('[data-fan-slot="'+n+'"]')?.focus();}
+  function select(n,focus=false){fanSelected=n;highlightFan(section);updateFanPanel(section);atlasFanDetails(section,true);if(focus)canvas.querySelector('[data-fan-slot="'+n+'"]')?.focus();}
   canvas.querySelectorAll('[data-fan-slot]').forEach(g=>{
     const n=Number(g.dataset.fanSlot);
     g.onclick=()=>select(n);
@@ -499,7 +543,7 @@ function treeNodeHtml(n){
   return '<div class="tree-node"><div class="tree-nodebox"><button type="button" class="tree-card '+sex+(n.level===0?' root':'')+'"'+attrs+'><strong>'+esc(p.name)+'</strong><small>'+esc(dates)+'</small></button>'+toggle+'</div>'+(n.children.length?'<div class="tree-children">'+n.children.map(c=>'<div class="tree-branch">'+treeNodeHtml(c)+'</div>').join('')+'</div>':'')+'</div>';
 }
 function treeMarkup(){
-  return '<section class="tree-section" id="genealogical-tree" aria-label="Árvores genealógicas"><h3 class="tree-title">Atlas de parentesco</h3><p class="tree-intro">Navegue como em um mapa. Arraste a árvore, amplie e recolha ramos com + ou −. Clique no nome para abrir a ficha.</p><div class="tree-tools"><div class="tree-tabs" role="group" aria-label="Tipo de árvore"><button type="button" class="tree-tab" data-mode="ancestors">Ascendência</button><button type="button" class="tree-tab" data-mode="descendants">Descendência</button><button type="button" class="tree-tab" data-mode="fan">◔ Leque</button></div><label for="tree-depth">Gerações:</label><select id="tree-depth" aria-label="Gerações a partir da pessoa">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(n===treeDepth?' selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="tree-controls" role="group" aria-label="Navegação da árvore"><button class="tool-btn" data-action="back" title="Voltar à pessoa anterior">← Voltar</button><button class="tool-btn" data-action="minus" aria-label="Diminuir zoom">−</button><span class="zoom-value" aria-live="polite">100%</span><button class="tool-btn" data-action="plus" aria-label="Aumentar zoom">+</button><button class="tool-btn" data-action="fit" title="Ajustar toda a árvore à janela">Ajustar</button><button class="tool-btn" data-action="center" title="Centralizar a pessoa inicial">⌖ Centralizar</button><button class="tool-btn" data-action="expand">⛶ Tela cheia</button><button class="tool-btn" data-action="unfold" title="Restaurar ramos recolhidos">Abrir ramos</button></div><div class="fan-settings fan-only"><label for="fan-color">CORES</label><select id="fan-color"><option value="branch">Ramos paterno / materno</option><option value="sex">Sexo</option><option value="generation">Gerações</option></select><input id="fan-search" type="search" placeholder="Localizar ancestral no leque" aria-label="Localizar ancestral no leque"><span class="fan-status" aria-live="polite"></span><button class="tool-btn" data-action="repeats" aria-pressed="false">◆ Repetidos</button><button class="tool-btn" data-action="export">Exportar SVG</button></div><div class="fan-legend fan-only"></div><div class="tree-legend"><span><i class="tree-dot m"></i> Masculino</span><span><i class="tree-dot f"></i> Feminino</span><span><i class="tree-dot u"></i> Não informado</span></div><div class="map-instructions"><b>Mapa genealógico</b><span class="map-desktop">Arraste para navegar · <span class="map-full-help">Roda do mouse para zoom</span><span class="map-inline-help">Ctrl + roda para zoom</span> · duplo clique no fundo para aproximar</span><span>Toque: arraste e faça pinça</span></div><div class="tree-workspace"><div class="tree-viewport" tabindex="0" aria-label="Mapa genealógico interativo; arraste ou use as setas, aproxime com mais e afaste com menos"><div class="tree-canvas"></div></div><aside class="fan-panel" aria-label="Detalhes do leque"></aside></div><div class="tree-foot" aria-live="polite"></div></section>';
+  return '<section class="tree-section" id="genealogical-tree" aria-label="Árvores genealógicas"><h3 class="tree-title">Atlas de parentesco</h3><p class="tree-intro">Navegue como em um mapa. Arraste a árvore, amplie e recolha ramos com + ou −. Clique no nome para abrir a ficha.</p><div class="tree-tools"><div class="tree-tabs" role="group" aria-label="Tipo de árvore"><button type="button" class="tree-tab" data-mode="ancestors">Ascendência</button><button type="button" class="tree-tab" data-mode="descendants">Descendência</button><button type="button" class="tree-tab" data-mode="fan">◔ Leque</button></div><label for="tree-depth">Gerações:</label><select id="tree-depth" aria-label="Gerações a partir da pessoa">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(n===treeDepth?' selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="tree-controls" role="group" aria-label="Navegação da árvore"><button class="tool-btn" data-action="back" title="Voltar à pessoa anterior">← Voltar</button><button class="tool-btn" data-action="expand">⛶ Tela cheia</button><button class="tool-btn" data-action="unfold" title="Restaurar ramos recolhidos">Abrir ramos</button></div><div class="fan-settings fan-only"><label for="fan-color">CORES</label><select id="fan-color"><option value="branch">Ramos paterno / materno</option><option value="sex">Sexo</option><option value="generation">Gerações</option></select><input id="fan-search" type="search" placeholder="Localizar ancestral no leque" aria-label="Localizar ancestral no leque"><span class="fan-status" aria-live="polite"></span><button class="tool-btn" data-action="repeats" aria-pressed="false">◆ Repetidos</button><button class="tool-btn" data-action="details" aria-pressed="false">Detalhes do leque</button><button class="tool-btn" data-action="export">Exportar SVG</button></div><div class="fan-legend fan-only"></div><div class="tree-legend"><span><i class="tree-dot m"></i> Masculino</span><span><i class="tree-dot f"></i> Feminino</span><span><i class="tree-dot u"></i> Não informado</span></div><div class="map-instructions"><b>Mapa genealógico</b><span class="map-desktop">Arraste para navegar · Roda do mouse para zoom · duplo clique no fundo para aproximar</span><span>Toque: arraste e faça pinça</span></div><div class="tree-workspace"><div class="tree-viewport" tabindex="0" aria-label="Mapa genealógico interativo; arraste ou use as setas, aproxime com mais e afaste com menos"><div class="tree-canvas"></div><div class="atlas-map-controls" role="group" aria-label="Controles do mapa"><button type="button" data-action="plus" title="Aumentar zoom" aria-label="Aumentar zoom">+</button><span class="zoom-value" aria-live="polite">100%</span><button type="button" data-action="minus" title="Diminuir zoom" aria-label="Diminuir zoom">−</button><button type="button" data-action="center" title="Centralizar pessoa inicial" aria-label="Centralizar pessoa inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button type="button" data-action="fit" title="Ajustar gráfico à janela" aria-label="Ajustar gráfico à janela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></button></div></div><aside class="fan-panel" aria-label="Detalhes do leque"></aside></div><div class="tree-foot" aria-live="polite"></div></section>';
 }
 
 function cameraZoomAt(x,y,z,next,px,py){const ratio=next/z;return {x:px-(px-x)*ratio,y:py-(py-y)*ratio,z:next};}
@@ -542,6 +586,8 @@ function setTreeFull(section,value){
 function renderTree(reset=true,anchor=null){
   const section=P.querySelector('#genealogical-tree');if(!section||section.hidden&&!treeFull)return;
   section.classList.toggle('fan-mode',treeMode==='fan');
+  if(treeMode!=='fan')atlasFanDetails(section,false);
+  section.querySelector('[data-action="unfold"]').hidden=treeMode==='fan';
   const depthSelect=section.querySelector('#tree-depth');depthSelect.innerHTML=Array.from({length:treeMode==='fan'?8:6},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');depthSelect.value=treeMode==='fan'?fanDepth:treeDepth;
   section.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===treeMode)));
   if(treeMode==='fan'){renderFan(section,reset);return;}
@@ -564,7 +610,7 @@ function renderTree(reset=true,anchor=null){
     renderTree(false,{key,x:rect.left,y:rect.top});
   });
   applyCamera(section);
-  if(reset){centerTree(section);}
+  if(reset){fitTree(section);}
   else if(anchor){const b=[...canvas.querySelectorAll('[data-branch]')].find(b=>b.dataset.branch===anchor.key);if(b){const r=b.getBoundingClientRect();moveCameraBy(section,anchor.x-r.left,anchor.y-r.top);b.focus({preventScroll:true});}}
 }
 function mountTree(){
@@ -581,6 +627,7 @@ function mountTree(){
     if(action==='center')centerTree(section);
     if(action==='expand')setTreeFull(section,!treeFull);
     if(action==='export')exportFan(section);
+    if(action==='details')atlasFanDetails(section,!section.classList.contains('atlas-details-open'));
     if(action==='repeats'){fanOnlyRepeats=!fanOnlyRepeats;highlightFan(section);}
     if(action==='unfold'){treeCollapsed.clear();renderTree(false);}
   });
@@ -599,13 +646,13 @@ function mountTree(){
     momentum=requestAnimationFrame(tick);
   }
   v.addEventListener('wheel',e=>{
-    if(!treeFull&&!(e.ctrlKey||e.metaKey))return;
     e.preventDefault();stopMomentum();
     const unit=e.deltaMode===1?16:e.deltaMode===2?v.clientHeight:1,dy=e.deltaY*unit;
     if(!dy&&e.deltaX){moveCameraBy(section,-e.deltaX*unit,0);return;}
     setTreeZoom(section,treeZoom*Math.exp(-dy*.0025),local(e));
   },{passive:false});
   v.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.atlas-map-controls'))return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
     stopMomentum();const p=local(e);
     if(!pointers.size){gestureMoved=false;suppressClick=false;velocity={x:0,y:0};lastTime=performance.now();}
@@ -635,8 +682,8 @@ function mountTree(){
   }
   v.addEventListener('pointerup',endPointer);v.addEventListener('pointercancel',endPointer);v.addEventListener('lostpointercapture',endPointer);
   v.addEventListener('pointerleave',e=>{if(pointers.has(e.pointerId)&&!gestureMoved)endPointer(e);});
-  v.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();}},true);
-  v.addEventListener('dblclick',e=>{if(suppressClick||e.target.closest('.tree-card,.tree-toggle'))return;e.preventDefault();stopMomentum();setTreeZoom(section,treeZoom*(e.shiftKey?1/1.5:1.5),local(e));});
+  v.addEventListener('click',e=>{if(suppressClick&&e.detail!==0&&!e.target.closest('.atlas-map-controls')){e.preventDefault();e.stopImmediatePropagation();}},true);
+  v.addEventListener('dblclick',e=>{if(suppressClick||e.target.closest('.tree-card,.tree-toggle,.atlas-map-controls,[data-fan-slot]'))return;e.preventDefault();stopMomentum();setTreeZoom(section,treeZoom*(e.shiftKey?1/1.5:1.5),local(e));});
   v.addEventListener('keydown',e=>{
     if(e.target!==v)return;const key=e.key;stopMomentum();
     if(key==='+'||key==='='){e.preventDefault();setTreeZoom(section,treeZoom*1.25);}
@@ -753,6 +800,6 @@ $('#ged-export').onclick=()=>{if(!activeBytes)return;const url=URL.createObjectU
 S.addEventListener('input',showResults);
 let initialId='';try{if(location.hash.startsWith('#pessoa='))initialId=decodeURIComponent(location.hash.slice(8));}catch{}AtlasWorkspace.init();AtlasAdvanced.init();AtlasWorkspace.start(initialId);
 
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=14').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=15').catch(()=>{}));
 </script><script>(()=>{const root=document.documentElement,b=document.getElementById('theme-toggle'),meta=document.querySelector('meta[name="theme-color"]');function setTheme(t){root.dataset.theme=t;const light=t==='light';if(!light&&typeof atlasSetMode==='function')atlasSetMode('standard',false);else if(light&&typeof atlasRestoreMode==='function')atlasRestoreMode();b.textContent=light?'☾ Modo escuro':'☀ Modo claro';b.setAttribute('aria-label',light?'Ativar modo escuro':'Ativar modo claro');b.setAttribute('aria-pressed',String(!light));meta.content=light?'#fffaf8':'#0b1019'}const choose=NTATheme.bind(setTheme);b.addEventListener('click',()=>choose(root.dataset.theme==='dark'?'light':'dark'))})();</script><script>(()=>{const h=document.getElementById("nta-header");if(!h)return;let last=window.scrollY,hidden=false;const root=document.documentElement;function show(v){hidden=!v;h.classList.toggle("nta-retracted",hidden);root.style.setProperty("--nta-offset",v?h.offsetHeight+"px":"0px")}show(true);window.addEventListener("scroll",()=>{const y=Math.max(0,window.scrollY);if(y<12||y<last-5)show(true);else if(y>last+5&&y>h.offsetHeight)show(false);if(Math.abs(y-last)>5||y<12)last=y},{passive:true});window.addEventListener("resize",()=>show(!hidden));h.addEventListener("focusin",()=>show(true));window.addEventListener("pageshow",()=>{last=window.scrollY;show(true)});})();
 </script></body></html>
