@@ -5,8 +5,8 @@ let clientId=String(config.clientId||""),environment=envs[config.environment]?co
 const redirect=new URL("./",location.href);redirect.search="";redirect.hash="";
 const storageKey="nta-ponte-oauth-v1";
 const text=(id,v)=>{$(id).textContent=v;};
-const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(!light));document.querySelector('meta[name="theme-color"]').content=light?"#ffffff":"#080808";};
-setTheme("light");$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+const setTheme=t=>{document.documentElement.dataset.theme=t;const light=t==="light";$("theme").textContent=light?"☾ Modo escuro":"☀ Modo claro";$("theme").setAttribute("aria-pressed",String(!light));$("theme").setAttribute("aria-label",light?"Ativar modo escuro":"Ativar modo claro");document.querySelector('meta[name="theme-color"]').content=light?"#fffaf8":"#0b1019";};
+const chooseTheme=NTATheme.bind(setTheme);$("theme").onclick=()=>chooseTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 function state(){
  $("login").disabled=!clientId||!!token||!!controller;
  $("logout").hidden=!token;
@@ -30,7 +30,7 @@ function random(){return b64(crypto.getRandomValues(new Uint8Array(32)));}
 async function login(){
  try{
   if(!clientId)throw Error("A integração precisa de uma App Key autorizada.");
-  clear();demo=false;$("pid").value="";
+  clear();demo=false;$("living").checked=false;$("pid").value="";
   const verifier=random(),nonce=random(),hash=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));
   sessionStorage.setItem(storageKey,JSON.stringify({verifier,nonce,clientId,environment,created:Date.now()}));
   const url=new URL(envs[environment].ident+"/cis-web/oauth2/v3/authorization");
@@ -89,12 +89,13 @@ async function prepare(){
  finally{if(controller===c)controller=null;state();}
 }
 $("key").value=clientId;$("env").value=environment;text("callback",redirect.href);
-$("apply").onclick=()=>{const key=$("key").value.trim();if(!/^[A-Za-z0-9_-]{5,100}$/.test(key)){text("connection","Informe somente o Client ID público autorizado.");return;}clientId=key;environment=$("env").value;demo=false;$("pid").value="";clear();ready();$("setup").open=false;};
+$("apply").onclick=()=>{const key=$("key").value.trim();if(!/^[A-Za-z0-9_-]{5,100}$/.test(key)){text("connection","Informe somente o Client ID público autorizado.");return;}clientId=key;environment=$("env").value;demo=false;$("living").checked=false;$("pid").value="";clear();ready();$("setup").open=false;};
 $("login").onclick=login;$("logout").onclick=()=>{const old=token,env=environment;wipe();if(old)fetch(envs[env].api+"/platform/logout",{method:"POST",headers:{Authorization:"Bearer "+old},credentials:"omit",cache:"no-store"}).catch(()=>{});text("connection","Sessão local encerrada e dados removidos.");};
-$("mine").onclick=myId;$("demo").onclick=()=>{demo=true;$("pid").value="D-001";ready();prepare();};
+function startDemo(){demo=true;$("pid").value="D1";$("living").checked=true;ready();prepare();}
+$("mine").onclick=myId;$("demo").onclick=()=>{startDemo();};
 $("fetch").onclick=prepare;$("cancel").onclick=stop;$("clear").onclick=clear;
 $("download").onclick=()=>{if(!result)return;const url=URL.createObjectURL(new Blob([result.gedcom],{type:"application/x-gedcom;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=demo?"nta-ponte-exemplo-ficticio.ged":"nta-ascendencia-"+$("pid").value.trim().replace(/[^A-Z0-9-]/gi,"")+"-"+new Date().toISOString().slice(0,10)+".ged";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 for(const id of ["living","generations","pid"])$(id).addEventListener("change",()=>{if(result)clear();});
-window.addEventListener("pagehide",()=>{if(token||result){stop();token="";result=null;demo=false;$("preview").replaceChildren();$("pid").value="";}});window.addEventListener("pageshow",e=>{if(e.persisted){wipe();setTheme("light");}});
-ready();callback();
+window.addEventListener("pagehide",()=>{if(token||result){stop();token="";result=null;demo=false;$("preview").replaceChildren();$("pid").value="";}});window.addEventListener("pageshow",e=>{if(e.persisted){wipe();if(!new URLSearchParams(location.search).has("code"))startDemo();}});
+ready();if(!new URLSearchParams(location.search).has("code")&&!new URLSearchParams(location.search).has("error"))startDemo();else callback();
 })();

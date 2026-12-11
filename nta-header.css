@@ -1,5 +1,5 @@
-.nta-header{--nta-bg:#fff;--nta-fg:#25364b;--nta-sub:#65758a;--nta-border:#dbe2ea;--nta-accent:#205c9e;position:sticky;top:0;z-index:100;display:block;width:100%;height:66px;background:var(--nta-bg);color:var(--nta-fg);border-bottom:1px solid var(--nta-border);padding:0;transform:translateY(0);transition:transform .22s ease;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-[data-theme=dark] .nta-header{--nta-bg:#080808;--nta-fg:#ebedf0;--nta-sub:#a5abb2;--nta-border:#333;--nta-accent:#68dbe8;font-family:"DejaVu Sans Mono",Consolas,monospace}
+.nta-header{--nta-bg:#fffaf8;--nta-fg:#25364b;--nta-sub:#626b78;--nta-border:#dddde4;--nta-accent:#235fa7;position:sticky;top:0;z-index:100;display:block;width:100%;height:66px;background:var(--nta-bg);color:var(--nta-fg);border-bottom:1px solid var(--nta-border);padding:0;transform:translateY(0);transition:transform .22s ease;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+[data-theme=dark] .nta-header{--nta-bg:#101723;--nta-fg:#eaf0fb;--nta-sub:#a8b6cb;--nta-border:#2b394e;--nta-accent:#77aeff;font-family:"DejaVu Sans Mono",Consolas,monospace}
 .nta-header.nta-retracted{transform:translateY(-100%);pointer-events:none}
 .nta-header .nta-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(12px,4vw,64px);height:100%;max-width:none;margin:0 auto}
 .nta-header .nta-brand{display:flex;align-items:center;gap:10px;color:var(--nta-fg);text-decoration:none;min-width:0}
@@ -15,3 +15,5 @@
 .nta-header .nta-nav a:focus-visible,.nta-header .nta-theme:focus-visible,.nta-header .nta-brand:focus-visible{outline:2px solid var(--nta-accent);outline-offset:2px}
 @media(max-width:500px){.nta-header{height:58px}.nta-header .nta-brand img{width:34px;height:34px}.nta-header .nta-brand small{display:none}.nta-header .nta-nav{gap:2px}.nta-header .nta-nav a,.nta-header .nta-theme{padding:6px 8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.nta-header{transition:none}}
+
+[data-theme=dark] .nta-header .nta-theme{border-radius:3px;background:#172131} [data-theme=dark] .nta-header .nta-nav a:hover,[data-theme=dark] .nta-header .nta-theme:hover{background:#1b2e48}
