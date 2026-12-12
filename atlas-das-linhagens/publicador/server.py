@@ -28,6 +28,7 @@ INDEX = 'galeria/indice.json'
 ALLOWED = re.compile(r'(?:data/catalogo-publico\.json|biografias\.md|galeria/indice\.json|galeria/[A-Za-z0-9-]+\.webp)')
 ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+)')
 ORIGIN = f'http://127.0.0.1:{PORT}'
+PHOTO = re.compile(r'[A-Za-z0-9-]+\.webp')
 STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
 
 
@@ -114,6 +115,34 @@ class Publisher:
             raise ValueError('ID FamilySearch inválido.')
         return {'biography': self.up.get_bio(self.read(BIO), ident)}
 
+    def gallery(self, req):
+        index = json.loads(self.read(INDEX))
+        catalog = json.loads(self.read(CAT))
+        aliases = catalog.get('legacyIds', {})
+        people = catalog.get('individuals', {})
+        result = []
+        for item in index:
+            filename = item.get('file', '')
+            if not isinstance(filename, str) or not PHOTO.fullmatch(filename) or not self.path('galeria/' + filename).is_file():
+                continue
+            ids = [str(i) for i in item.get('ids', [])]
+            canonical = [aliases.get(i, i) for i in ids]
+            result.append({
+                'file': filename, 'ids': canonical, 'title': item.get('title', ''),
+                'caption': item.get('caption', ''), 'credit': item.get('credit', ''),
+                'portrait': item.get('portrait') is True,
+                'people': [people.get(i, {}).get('name', i) for i in canonical]
+            })
+        return {'photos': result, 'personPublished': req.get('id') in people}
+
+    def gallery_photo(self, filename):
+        if not PHOTO.fullmatch(filename):
+            raise ValueError('Fotografia inválida.')
+        index = json.loads(self.read(INDEX))
+        if not any(x.get('file') == filename for x in index):
+            raise ValueError('Esta fotografia não está na galeria.')
+        return self.path('galeria/' + filename).read_bytes()
+
     def preview(self, req):
         self.plan = None
         if self.pending:
@@ -153,6 +182,8 @@ class Publisher:
             changes[CAT] = json.dumps(db, ensure_ascii=False, separators=(',', ':')).encode()
         def target(item):
             ident = item.get('id', '')
+            if isinstance(ident, str) and ident in eligible and ident not in people and not update:
+                raise ValueError(f'Pessoa {ident} ainda não está no portal. Marque Atualizar a árvore pública e gere outra prévia.')
             if not isinstance(ident, str) or not ID.fullmatch(ident) or ident not in people or ident not in eligible:
                 raise ValueError(f'Pessoa {ident} não elegível no recorte público selecionado. Revise o ID e a privacidade.')
             return ident
@@ -168,8 +199,26 @@ class Publisher:
             items.append(f'Biografia — {people[ident]["name"]}')
         if drafts and bios != self.read(BIO):
             changes[BIO] = bios.encode()
+        gallery_changed = False
         for item in photos:
             ident = target(item)
+            if 'existing' in item:
+                filename = item['existing']
+                if not isinstance(filename, str) or not PHOTO.fullmatch(filename) or 'data' in item:
+                    raise ValueError('Vínculo de fotografia inválido.')
+                matches = [x for x in gallery if x.get('file') == filename]
+                if len(matches) != 1 or not self.path('galeria/' + filename).is_file():
+                    raise ValueError('A fotografia selecionada não está mais disponível na galeria. Escolha outra.')
+                photo = matches[0]
+                ids = photo.get('ids', [])
+                aliases = db.get('legacyIds', {})
+                if ident not in [aliases.get(str(i), str(i)) for i in ids]:
+                    photo['ids'] = ids + [ident]
+                    gallery_changed = True
+                    items.append(f'Vincular fotografia existente — {filename} → {people[ident]["name"]}')
+                    if item.get('group') is True and photo.get('portrait') is True:
+                        photo['portrait'] = False
+                continue
             from PIL import Image, ImageOps
             Image.MAX_IMAGE_PIXELS = 30_000_000
             data = decode(item.get('data'), 10 * 1024 * 1024)
@@ -195,7 +244,8 @@ class Publisher:
             gallery.append(dict(file=filename, ids=[ident], title=people[ident]['name'],
                                 caption=info('caption'), credit=info('credit'), portrait=item.get('portrait') is True))
             items.append(f'Fotografia — {people[ident]["name"]}')
-        if photos:
+            gallery_changed = True
+        if gallery_changed:
             changes[INDEX] = dump(gallery)
         if not changes:
             return {'unchanged': True, 'message': 'Não há alterações públicas para publicar.'}
@@ -287,6 +337,15 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Sec-Fetch-Site') not in (None, 'same-origin'):
                 return self.reply(403, {'error': 'Origem não autorizada.'})
             return self.reply(200, {'token': self.server.token})
+        if p.startswith('/api/gallery-image/'):
+            if self.headers.get('Sec-Fetch-Site') not in (None, 'same-origin'):
+                return self.reply(403, {'error': 'Origem não autorizada.'})
+            try:
+                with self.server.app.lock:
+                    data = self.server.app.gallery_photo(p.removeprefix('/api/gallery-image/'))
+                return self.reply(200, data, 'image/webp')
+            except (ValueError, OSError):
+                return self.reply(404, {'error': 'Fotografia não encontrada.'})
         if p == '/atlas-das-linhagens/':
             p += 'index.html'
         name = p.removeprefix('/atlas-das-linhagens/')
@@ -309,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Solicitação inválida.')
             app = self.server.app
             with app.lock:
-                action = {'/api/person': app.person, '/api/preview': app.preview, '/api/publish': app.publish,
+                action = {'/api/person': app.person, '/api/gallery': app.gallery, '/api/preview': app.preview, '/api/publish': app.publish,
                           '/api/retry': lambda _: app.retry()}.get(self.path)
                 if not action:
                     return self.reply(404, {'error': 'Ação desconhecida.'})
