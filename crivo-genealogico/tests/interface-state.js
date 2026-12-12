@@ -37,3 +37,12 @@ assert($('status').textContent.includes('Grupo registrado'));assert(!$('undo').d
 $('undo').click();assert($('status').textContent.includes('desfeita'));assert(!$('redo').disabled);
 $('redo').click();assert($('status').textContent.includes('refeita'));
 console.log('PASS: DOM contract and UI state transitions (demo import, module, grouping, preview, apply, undo, redo).');
+// General editor, independently of a detected case.
+$('editor-open').click();assert($('editor-dialog').open);
+$('ed-search').value='@I5@';$('ed-search').oninput();$('ed-record').value='@I5@';$('ed-select').click();
+assert($('ed-form').innerHTML.includes('Lua'));
+$('ed-type').value='BIRTH';$('ed-given').value='Lua Maria';$('ed-surname').value='Vale';$('ed-reason').value='Teste editorial';
+$('ed-prepare').click();assert.equal($('ed-apply').disabled,false, $('ed-preview').textContent);
+$('ed-apply').click();assert.equal($('editor-dialog').open,false);assert($('status').textContent.includes('Alteração editorial registrada'));
+$('undo').click();assert($('status').textContent.includes('desfeita'));$('redo').click();assert($('status').textContent.includes('refeita'));
+console.log('PASS: general editor selection, name edit simulation, confirmation, undo and redo.');
