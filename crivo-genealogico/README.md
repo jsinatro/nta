@@ -1,10 +1,22 @@
 # Crivo — auditoria genealógica NTA
 
-**Versão 0.4 · edição genealógica segura**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
+**Versão 0.5 · catálogo geográfico e histórico local**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
 
 ## Uso
 
 Abra `index.html` com os arquivos desta pasta no mesmo diretório, ou sirva a raiz NTA por HTTP local. Escolha um GEDCOM UTF-8 5.5.1 ou 7.0. A demonstração é totalmente fictícia. Abra um módulo e tome decisões em lotes configuráveis (sete por padrão). Leia as evidências e a ficha, indique o documento consultado e visualize as alterações antes de confirmar. Uma fusão exige seleção de registro principal, justificativa, simulação sem novos problemas estruturais e confirmação adicional.
+
+### Catálogo de lugares (v0.5)
+
+Acesse **Catálogo de lugares** após importar o GEDCOM; toda análise roda localmente.
+
+- Índice por grafia literal de PLAC, com ocorrências, datas verbatim, IDs, contextos, referências de fontes, coordenadas e níveis territoriais. Filtros por pesquisa, variantes, contextos distintos, coordenadas e hierarquias incompletas. Lista territorial por país, estado e município registrado ou sugerido.
+- FORM local ou do cabeçalho prevalece. Campos vazios são preservados; sem FORM os níveis brasileiros reconhecidos são hipóteses de posição. Normalização de abreviações de UF e nomes de estados, inclusive separadores de escrita (por exemplo Barbalha / Ceara). Não infere município por sítio/igreja. Amazonas sem país explícito permanece como registrado.
+- Variantes gráficas por comparação normalizada; mesmos nomes locais com contextos diferentes são alertas de possível homonímia, não correspondências verificadas. Não associa automaticamente localidades geográficas.
+- Comparação das coordenadas válidas existentes, incluindo latitudes/longitudes assinadas e orientadas, por distância de grande círculo. Alerta conservador se algum par estiver a mais de 10 km; grupos com mais de 256 pontos distintos ficam limitados à comparação com primeiro ponto e exigem revisão individual. Não é prova de erro, identidade ou fronteira. Não geocodifica nem consulta mapa remoto.
+- Classificação local reversível: histórico, variante confirmada, homônimo distinto, grafia preferida, a conferir. Tipo (sítio/fazenda/distrito/paróquia etc.), grafia de referência, período documentado, referência e justificativa. Nome histórico não é substituído pela classificação. Metadados persistem na sessão JSON e relatório, são exportáveis também no catálogo JSON e incluem grafias antigas sem ocorrências atuais; não são inseridos como extensões no GEDCOM.
+- Correção por ocorrências selecionadas de uma mesma grafia: simular e confirmar. Preserva nome anterior em nota, MAP, fontes e demais subestruturas. Bloqueia lote com FORM diferentes ou coordenadas distantes, e bloqueia alteração de cardinalidade quando FORM está declarado. O histórico incorpora a operação inteira e permite desfazer/refazer.
+- O catálogo é derivado do acervo, não uma base de municípios e limites históricos autenticada. Referência para pesquisa humana: [IBGE — Divisão Territorial Brasileira](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/23701-divisao-territorialbrasileira). [GEDCOM PLAC/FORM](https://gedcom.io/terms/v7/PLAC).
 
 ### Editor genealógico (v0.4)
 
@@ -80,7 +92,7 @@ Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Ref
 1. **Base funcional (entregue)** — parser preservador, seis módulos, grafo, assistente, simulação, decisões, exportação e testes.
 2. **Revisão em grupos (entregue na v0.2)** — agrupamento seguro de datas, lugares e coordenadas; simulações e histórico reversíveis; filtro de prioridade; citações reversas; testes de transição do estado da interface em DOM simulado. Homologação visual em navegador desktop/mobile continua pendente (executável headless indisponível).
 3. **Inteligência contextual (v0.3) e editor genealógico (v0.4)** — nomes, vínculos, associações, citações e consolidação conservadora de eventos; resta aprofundar atribuição de menções e identificação de parentes por documentação indireta.
-4. **Gazetteer e documentação** — tabela local de localidades históricas, homônimas geográficas, geocodificação offline opcional, aliases validados, análise documental mais fina e agrupamento de ocorrências repetitivas.
+4. **Catálogo geográfico e histórico (v0.5)** — catálogo derivado do acervo, classificação histórica documentada, variantes, homônimos, coordenadas, correções seletivas. Futuro: importação de gazetteer externo oficial e documentações históricas; sem geocodificação automática.
 5. **Homologação GEDCOM e Atlas** — validador integral de esquema, GEDCOM 7 avançado, encodings legados, arquivos GEDZIP, regressão de IDs e arquivos anexos, integração de catálogo comercial e offline cache.
 
 ## Testes
@@ -90,6 +102,7 @@ node crivo-genealogico/tests/test.js
 node crivo-genealogico/tests/interface-state.js
 node crivo-genealogico/tests/identity.js
 node crivo-genealogico/tests/editorial.js
+node crivo-genealogico/tests/geography.js
 node crivo-genealogico/tests/test.js /caminho/privado/arvore.ged /caminho/parser_atlas.js
 ```
 
@@ -98,4 +111,4 @@ O teste privado lê o arquivo, compara projeções se um parser Atlas exportado 
 
 ### Arquivo offline único
 
-Execute `python3 crivo-genealogico/build-offline.py Crivo_0.4_Offline.html` para reunir código e logotipo com CSP de hashes. O HTML resultante não contém nenhum GEDCOM privado.
+Execute `python3 crivo-genealogico/build-offline.py Crivo_0.5_Offline.html` para reunir código e logotipo com CSP de hashes. O HTML resultante não contém nenhum GEDCOM privado.
