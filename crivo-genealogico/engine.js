@@ -330,6 +330,64 @@ function research(m,id){
  if(fs(r).length)h.push('FamilySearch registrado: '+fs(r).join(' · ')+'. Conferir histórico e imagens manualmente; sem consulta de rede.');
  return h.length?h:['Revisar fontes originais, variantes e registros de parentes próximos.'];
 }
-return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
+
+/* Editorial transactions: explicit targets, preserve previous values and citations. */
+function editorial(d,op,reason){
+ if(!String(reason||'').trim())throw Error('Justificativa obrigatória.');
+ const m=model(d),old=validate(d,m);
+ if(old.some(e=>e.type==='ID duplicado'))throw Error('IDs duplicados na origem.');
+ const changed=new Map();
+ const edit=id=>{const r=m.ix.get(id);if(!r)throw Error('Registro inexistente: '+id);if(!changed.has(id))changed.set(id,clone(r));return changed.get(id);};
+ const text=(v,max=200)=>{v=String(v??'').trim();if(v.length>max||/[\x00-\x1f]/.test(v)||P.test(v))throw Error('Valor textual inválido.');return v;};
+ const child=(n,t,v)=>{const matches=kids(n,t);if(matches.length>1)throw Error('Campo repetido; revisar individualmente.');if(matches.length)set(matches[0],v);else n.children.push(node(t,v));};
+ const summary=[];
+ if(op.kind==='name'){
+  const r=edit(op.id);if(r.tag!=='INDI')throw Error('Selecione uma pessoa.');
+  const n=get(r,op.path);if(!n||n.tag!=='NAME'||op.path.length!==1)throw Error('Nome indisponível.');
+  const previous=render(n,1).join('\n');
+  const name=text(op.name);if(!/^[^/]*\/[^/]*\/[^/]*$/.test(name)||!name.replace(/\//g,'').trim())throw Error('Use Prenome /Sobrenome/.');
+  const type=text(op.type);if(type&&!['BIRTH','MARRIED','AKA','IMMIGRANT','MAIDEN','ADOPTED','PROFESSIONAL'].includes(type)&&type!==val(n,'TYPE'))throw Error('Tipo de nome não reconhecido.');
+  set(n,name);
+  const [g,s]=name.split('/').map(x=>x.trim());
+  for(const [tag,v] of [['GIVN',g],['SURN',s],['TYPE',type],['NICK',text(op.nick)]]){
+   if(v)child(n,tag,tag==='TYPE'&&!d.version.startsWith('7')?v.toLowerCase():v);
+   else if(kids(n,tag).length){if(kids(n,tag).some(k=>k.children.length))throw Error('Campo com subestruturas: preserve e revise separadamente.');n.children=n.children.filter(k=>k.tag!==tag);}
+  }
+  summary.push('Nome anterior:\n'+previous);
+ }else if(op.kind==='pedigree'){
+  const r=edit(op.id),f=m.families.get(op.family);
+  if(r.tag!=='INDI'||!f||!refs(f,'CHIL').includes(op.id))throw Error('Filiação recíproca necessária.');
+  const ns=kids(r,'FAMC').filter(n=>n.value===op.family);if(ns.length!==1)throw Error('Vínculo de origem não é único.');
+  const n=ns[0],p=text(op.pedigree),s=text(op.status);
+  if(!['','BIRTH','ADOPTED','FOSTER','SEALING'].includes(p)||!['','PROVEN','CHALLENGED','DISPROVEN'].includes(s))throw Error('Classificação inválida.');
+  summary.push('Filiação anterior:\n'+render(n,1).join('\n'));
+  for(const [tag,v] of [['PEDI',p],['STAT',s]]){if(v)child(n,tag,d.version.startsWith('7')?v:v.toLowerCase());else if(kids(n,tag).length){if(kids(n,tag).some(k=>k.children.length))throw Error('Subestrutura existente; não remover.');n.children=n.children.filter(k=>k.tag!==tag);}}
+ }else if(op.kind==='association'){
+  const r=edit(op.id),target=m.people.get(op.person);
+  if(r.tag!=='INDI'||!target||op.id===op.person)throw Error('Associação exige duas pessoas distintas.');
+  if(d.version.startsWith('7'))throw Error('Edição de ASSO em GEDCOM 7 ainda não homologada.');
+  const role=text(op.role);if(!role)throw Error('Informe o papel documental.');
+  const existing=kids(r,'ASSO').find(n=>n.value===op.person&&val(n,'RELA')===role);if(existing)throw Error('Associação já existente.');
+  const a=node('ASSO',op.person,[node('RELA',role)]);
+  if(op.sourcePath){const src=get(r,op.sourcePath);if(!src||src.tag!=='SOUR'||!m.ix.has(src.value)||m.ix.get(src.value).tag!=='SOUR')throw Error('Citação selecionada inválida.');const copy=clone(src);for(const [n] of walk(copy))delete n.raw;a.children.push(copy);}
+  r.children.push(a);summary.push('Associação documental: '+op.person+' — '+role+'; não cria parentesco.');
+ }else if(op.kind==='citation'){
+  const a=edit(op.id),b=edit(op.target),src=get(a,op.path),dest=get(b,op.destination||[]);
+  if(!['INDI','FAM'].includes(a.tag)||!['INDI','FAM'].includes(b.tag)||!src||src.tag!=='SOUR'||!op.path.length||m.ix.get(src.value)?.tag!=='SOUR')throw Error('Selecione uma citação existente.');
+  if(!dest||!(dest===b||['BIRT','DEAT','CHR','BAPM','BURI','MARR','DIV','EVEN','RESI','CENS','ADOP'].includes(dest.tag)))throw Error('Destino documental inválido.');
+  if(dest===get(a,op.path.slice(0,-1)))throw Error('Origem e destino são iguais.');
+  if(kids(dest,'SOUR').some(n=>bare(n)===bare(src)))throw Error('Citação já existente no destino.');
+  const copy=clone(src);for(const [n] of walk(copy))delete n.raw;
+  dest.children.push(copy);
+  if(op.move){const parent=get(a,op.path.slice(0,-1));parent.children.splice(op.path.at(-1),1);}
+  summary.push((op.move?'Citação transferida':'Citação copiada')+' de '+op.id+' para '+op.target+':\n'+render(src,op.path.length).join('\n'));
+ }else throw Error('Operação editorial desconhecida.');
+ for(const [id,r] of changed)note(r,'Crivo: '+summary.join('\n')+'\nJustificativa: '+reason,d.version);
+ const next=transaction(d,[...changed].map(([id,r])=>[d.roots.indexOf(m.ix.get(id)),r]));
+ const keys=new Set(old.map(e=>e.key)),bad=validate(next).filter(e=>!keys.has(e.key));if(bad.length)throw Error('Nova inconsistência: '+bad[0].type);
+ return next;
+}
+
+return {editorial,MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
 })();
 if(typeof module!=='undefined')module.exports=Crivo;
