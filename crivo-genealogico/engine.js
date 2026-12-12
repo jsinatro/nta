@@ -150,12 +150,108 @@ function roleMentions(text){
  return out;
 }
 const uf={CE:'Ceará',PE:'Pernambuco',PB:'Paraíba',SP:'São Paulo',RJ:'Rio de Janeiro',MG:'Minas Gerais',BA:'Bahia',PI:'Piauí',RN:'Rio Grande do Norte',AL:'Alagoas',SE:'Sergipe',MA:'Maranhão',PR:'Paraná',SC:'Santa Catarina',RS:'Rio Grande do Sul',ES:'Espírito Santo',GO:'Goiás',DF:'Distrito Federal',MT:'Mato Grosso',MS:'Mato Grosso do Sul',PA:'Pará',AM:'Amazonas',AC:'Acre',RO:'Rondônia',RR:'Roraima',AP:'Amapá',TO:'Tocantins'};
-function place(s){let v=s.replace(/\s*[-/]\s*(?=[A-Z]{2}$)/,' , ').split(',').map(x=>x.trim());let last=v.at(-1);if(uf[last])v.splice(v.length-1,1,uf[last],'Brasil');else if(/^(brasil|brazil|brésil|brasile)$/i.test(last)){v[v.length-1]='Brasil';if(uf[v.at(-2)])v[v.length-2]=uf[v.at(-2)];}return v.join(', ');}
+function place(s){
+ const stateName=x=>(Object.hasOwn(uf,String(x))?uf[String(x)]:'')||Object.values(uf).find(y=>norm(y)===norm(x)),country=x=>/^(brasil|brazil|brésil|brasile)$/i.test(x);
+ let text=String(s),split=text.match(/^(.*?)\s*[-/]\s*([^,/-]+?)(\s*,\s*(?:Brasil|Brazil|Brésil|Brasile))?$/i);
+ if(split&&stateName(split[2].trim()))text=split[1]+', '+split[2].trim()+(split[3]||'');
+ let v=text.split(',').map(x=>x.trim()),last=v.at(-1);
+ if(country(last)){v[v.length-1]='Brasil';const st=stateName(v.at(-2));if(v.length>1&&st)v[v.length-2]=st;}
+ else if(v.length>=2){const st=stateName(last);
+ // Amazonas is a jurisdiction in multiple countries; absent a country, leave full name as recorded.
+ if(st&&(Object.hasOwn(uf,last)||!['Amazonas'].includes(st)))v.splice(v.length-1,1,st,'Brasil');}
+ return v.join(', ');
+}
 function coordinate(tag,value){
  const v=String(value||'').trim().toUpperCase(),lat=tag==='LATI',pos=lat?'N':'E',neg=lat?'S':'W',lim=lat?90:180;
  const m=v.match(/^([NSEW+-]?)(\d+)(?:[.,](\d+))?$/);if(!m||!['',pos,neg,'+','-'].includes(m[1]))return {valid:false,text:value};
  const integer=m[2].replace(/^0+(?=\d)/,''),decimal=m[3]||'',num=Number(integer+(decimal?'.'+decimal:''));if(!Number.isFinite(num)||num>lim)return {valid:false,text:value};
  return {valid:true,text:([neg,'-'].includes(m[1])?neg:pos)+integer+(decimal?'.'+decimal:'')};
+}
+// Geography is derived from the imported document, never an external gazetteer lookup.
+const placeForm=(d,n)=>val(n,'FORM')||val(one(d.roots[0],'PLAC'),'FORM');
+function placeProposal(d,n){
+ // FORM declares positional meaning, including empty components. Do not change cardinality.
+ const f=placeForm(d,n);if(!f)return place(n.value);
+ return n.value.split(',').map(x=>x.trim()).join(', ');
+}
+const geoNorm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
+const placeKey=s=>place(s).split(',').map(geoNorm).join(',');
+function placeHierarchy(value,form=''){
+ const parts=String(value).split(',').map(x=>x.trim()),formParts=form?String(form).split(',').map(x=>x.trim()):[],labels=parts.map((v,i)=>({value:v,level:formParts[i]||'Nível '+(i+1)}));
+ const canonical=place(value).split(',').map(x=>x.trim()),findLevel=re=>parts[formParts.findIndex(x=>re.test(geoNorm(x)))]||'';
+ const country=form?findLevel(/^(pais|country|nation)$/):/^(brasil|brazil)$/i.test(canonical.at(-1))?'Brasil':'';
+ const statePos=country?canonical.length-2:-1,state=form?findLevel(/^(estado|state|province|provincia|uf)$/):statePos>=0?Object.values(uf).find(x=>geoNorm(x)===geoNorm(canonical[statePos]))||'':'';
+ const municipality=form?findLevel(/^(municipio|municipality|cidade|city|town)$/):state&&statePos>0?canonical[statePos-1]:'';
+
+ const first=parts[0]||'',kind=/^(s[ií]tio|fazenda|distrito|subdistrito|par[oó]quia|igreja|capela|cemit[eé]rio|bairro|povoado|vila|comunidade|engenho|cart[oó]rio)\b/i.exec(first)?.[1]||'';
+ return {parts,declared:!!form,labels,country,state,municipality,kind,context:canonical.slice(1).map(geoNorm).join(','),leaf:geoNorm(canonical[0]),complete:!!(country&&state&&municipality),formMismatch:!!form&&parts.length!==formParts.length};
+}
+function mapPoint(n){
+ const map=one(n,'MAP');if(!map)return null;const a=coordinate('LATI',val(map,'LATI')),b=coordinate('LONG',val(map,'LONG'));
+ if(!a.valid||!b.valid)return null;const num=x=>(/^[SW]/.test(x)?-1:1)*Number(x.slice(1));return {lat:num(a.text),lon:num(b.text),rawLat:val(map,'LATI'),rawLon:val(map,'LONG')};
+}
+function distanceKm(a,b){
+ const rad=x=>x*Math.PI/180,lat=rad(b.lat-a.lat),lon=rad(b.lon-a.lon),h=Math.sin(lat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(lon/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+function spatialSummary(rows){
+ const points=new Map();for(const x of rows)if(x.point){const p=x.point,key=p.lat+','+p.lon;if(!points.has(key))points.set(key,{...p,count:0});points.get(key).count++;}
+ const list=[...points.values()],anchor=list[0];let max=0,furthest=null;for(const x of list){const km=distanceKm(anchor,x);if(km>max){max=km;furthest=x;}}
+ const limited=list.length>256;let maxPair=max;if(!limited)for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)maxPair=Math.max(maxPair,distanceKm(list[i],list[j]));
+ return {points:list,valid:rows.filter(x=>x.point).length,missing:rows.filter(x=>!x.hasMap).length,invalid:rows.filter(x=>x.hasMap&&!x.point).length,maxFromFirst:max,maxPair,limited,furthest,warning:limited||maxPair>10};
+}
+function catalogPlaces(d){
+ const groups=new Map(),variants=new Map(),leaves=new Map(),tree=new Map();
+ for(const r of d.roots){if(!r.id)continue;for(const [n,p] of walk(r)){if(n.tag!=='PLAC')continue;
+ const parent=get(r,p.slice(0,-1)),form=placeForm(d,n),context=parent?.tag||r.tag,dt=val(parent,'DATE'),h=placeHierarchy(n.value,form),point=mapPoint(n);
+ const row={id:r.id,path:p,original:n.value,form,context,date:dt,point,hasMap:!!one(n,'MAP'),sources:uniq([...refs(parent,'SOUR'),...refs(r,'SOUR')])};
+ if(!groups.has(n.value))groups.set(n.value,{name:n.value,rows:[],hierarchy:h,forms:new Set(),dates:[],contexts:new Map()});
+ const g=groups.get(n.value);g.rows.push(row);g.forms.add(form);if(dt)g.dates.push(dt);g.contexts.set(context,(g.contexts.get(context)||0)+1);
+ }}
+ for(const g of groups.values()){
+ g.spatial=spatialSummary(g.rows);g.forms=[...g.forms];g.contexts=Object.fromEntries(g.contexts);
+ // Dates stay verbatim; year range is descriptive, not the jurisdiction's period of validity.
+ const year=g.dates.flatMap(s=>[...s.matchAll(/(?:^|\D)(\d{4})(?=\D|$)/g)].map(m=>Number(m[1])));g.yearRange=year.length?[Math.min(...year),Math.max(...year)]:null;
+ const key=placeKey(g.name),h=g.hierarchy;
+ if(!variants.has(key))variants.set(key,[]);variants.get(key).push(g);
+ if(h.leaf){if(!leaves.has(h.leaf))leaves.set(h.leaf,[]);leaves.get(h.leaf).push(g);}
+ const branch=[h.country||'País não identificado',h.state||'Estado não identificado',h.municipality||'Município não identificado'];
+ const tk=JSON.stringify(branch);if(!tree.has(tk))tree.set(tk,{branch,places:0,occurrences:0});const t=tree.get(tk);t.places++;t.occurrences+=g.rows.length;
+ }
+ for(const g of groups.values()){
+ g.variants=(variants.get(placeKey(g.name))||[]).filter(x=>x!==g).map(x=>x.name);
+ g.homonyms=(leaves.get(g.hierarchy.leaf)||[]).filter(x=>x!==g&&g.hierarchy.context&&x.hierarchy.context&&g.hierarchy.context!==x.hierarchy.context&&placeKey(x.name)!==placeKey(g.name)).map(x=>x.name);
+ g.incomplete=!g.hierarchy.complete||g.forms.length>1||g.hierarchy.formMismatch;
+ }
+ const entries=[...groups.values()].sort((a,b)=>b.rows.length-a.rows.length||a.name.localeCompare(b.name,'pt-BR'));
+ return {entries,tree:[...tree.values()].sort((a,b)=>b.occurrences-a.occurrences),totals:{places:entries.length,occurrences:entries.reduce((s,g)=>s+g.rows.length,0),variants:entries.filter(g=>g.variants.length).length,homonyms:entries.filter(g=>g.homonyms.length).length,coordinates:entries.filter(g=>g.spatial.warning).length,incomplete:entries.filter(g=>g.incomplete).length}};
+}
+function catalogAnnotation(name,values){
+ const status=String(values.status||''),allowed=['a conferir','histórico','variante confirmada','homônimo distinto','grafia preferida'];
+ if(!allowed.includes(status))throw Error('Classificação geográfica inválida.');
+ const preferred=lineValue(values.preferred),kind=lineValue(values.kind),from=lineValue(values.from),to=lineValue(values.to),source=lineValue(values.source),reason=String(values.reason||'').trim();
+ if(!reason)throw Error('Justifique a classificação.');
+ if([from,to].some(y=>y&&!/^\d{4}$/.test(y))||(from&&to&&Number(from)>Number(to)))throw Error('Período inválido; informe anos YYYY em ordem.');
+ if(status==='variante confirmada'&&(!preferred||preferred===name))throw Error('Informe a grafia de referência diferente da original.');
+ if(status==='histórico'&&!source)throw Error('Informe a referência documental da denominação histórica.');
+ return {name,status,preferred,kind,from,to,source,reason};
+}
+function renamePlaces(d,rows,replacement,reason){
+ replacement=lineValue(replacement);if(!replacement||!replacement.split(',').some(x=>x.trim()))throw Error('Informe uma denominação válida.');
+ if(!rows.length||new Set(rows.map(x=>x.id+'|'+x.path.join('.'))).size!==rows.length)throw Error('Selecione ocorrências distintas.');
+ if(new Set(rows.map(x=>x.original)).size!==1)throw Error('Revise uma grafia por operação.');
+ if(rows[0].original===replacement)throw Error('Nome não alterado.');
+ if(rows.length>1&&spatialSummary(rows).warning)throw Error('Coordenadas distantes: revise ocorrências individualmente; não consolidar em grupo.');
+ return editorial(d,reason,({edit,log})=>{
+ const checked=[],changed=new Map();for(const row of rows){const r=edit(row.id),n=get(r,row.path);
+ if(!['INDI','FAM','SOUR','REPO'].includes(r.tag))throw Error('Tipo de registro não suportado para edição de lugar.');
+ if(n?.tag!=='PLAC'||n.value!==row.original||placeForm(d,n)!==row.form)throw Error('Ocorrência desatualizada; reabra o catálogo.');
+ if(row.form&&replacement.split(',').length!==n.value.split(',').length)throw Error('FORM exige preservar o número de níveis; revise a hierarquia declarada.');
+ checked.push({...row,point:mapPoint(n),hasMap:!!one(n,'MAP')});changed.set(row.id,r);
+ }
+ if(rows.length>1&&(spatialSummary(checked).warning||new Set(checked.map(x=>x.form)).size>1))throw Error('Contextos geográficos ou FORM distintos; revise separadamente.');
+ for(const row of checked){const r=changed.get(row.id),n=get(r,row.path);set(n,replacement);log(r,'PLAC anterior ('+row.context+', '+(row.date||'sem data')+', caminho '+row.path.join('.')+'): '+row.original+'; atual: '+replacement+'; coordenadas e subestruturas mantidas');}
+ });
 }
 function audit(d){
  const m=model(d),cases=[],seen=new Set();m.sourceUsage=new Map();const add=(module,kind,ids,description,opts={})=>{const key=module+'|'+kind+'|'+ids.slice().sort().join('~')+'|'+(opts.path?.join('.')||'')+'|'+(opts.discriminator||'');if(seen.has(key))return;seen.add(key);cases.push({key,module,kind,ids,description,...opts});};
@@ -200,7 +296,7 @@ function audit(d){
  m.sourceUsage.get(n.value).push({owner:r.id,path,context:get(r,path.slice(0,-1))?.tag||r.tag,page:val(n,'PAGE'),quality:val(n,'QUAY'),transcription:[...walk(n)].filter(([x])=>x.tag==='TEXT').map(([x])=>x.value).join(' | ')});
  }
  if(n.tag==='DATE'){const x=date(n.value);if(x.valid===false||x.valid&&x.text!==n.value)add('Eventos',x.valid?'Padronizar data':'Data não reconhecida',[r.id],'Original: '+n.value,{path,field:'DATE',originalValue:n.value,discriminator:n.value,proposal:x.valid?x.text:undefined});}
- if(n.tag==='PLAC'){const v=place(n.value);if(v!==n.value||n.value.split(',').filter(x=>x.trim()).length<3)add('Lugares',v!==n.value?'Padronizar local':'Local incompleto',[r.id],'Preservar denominação histórica; não inferir município.',{path,field:'PLAC',originalValue:n.value,discriminator:n.value,proposal:v!==n.value?v:undefined});bucket(variants,norm(n.value),n.value);
+ if(n.tag==='PLAC'){const v=placeProposal(d,n);if(v!==n.value||n.value.split(',').filter(x=>x.trim()).length<3)add('Lugares',v!==n.value?'Padronizar local':'Local incompleto',[r.id],'Preservar denominação histórica; não inferir município.',{path,field:'PLAC',originalValue:n.value,discriminator:n.value,proposal:v!==n.value?v:undefined});bucket(variants,norm(n.value),n.value);
  const map=one(n,'MAP');if(map&&(!one(map,'LATI')||!one(map,'LONG')))add('Lugares','Coordenada incompleta',[r.id],'MAP sem latitude ou longitude; não inferir.',{path});}
  if(['LATI','LONG'].includes(n.tag)&&get(r,path.slice(0,-1))?.tag==='MAP'){const c=coordinate(n.tag,n.value);if(!c.valid||c.text!==n.value)add('Lugares',c.valid?'Padronizar coordenada':'Coordenada inválida',[r.id],c.valid?'Converter representação sem alterar o ponto geográfico ou arredondar.':'Coordenada fora do intervalo ou formato reconhecido; conferir fonte.',{path,field:n.tag,originalValue:n.value,discriminator:n.value,proposal:c.valid?c.text:undefined});}
 
@@ -269,6 +365,7 @@ function correct(d,id,path,value,reason){
  if(['LATI','LONG'].includes(n.tag)&&(!coordinate(n.tag,value).valid||coordinate(n.tag,value).text!==value))throw Error('Coordenada deve estar no formato GEDCOM N/S ou E/W e dentro do intervalo.');
  if(n.tag==='SEX'&&!['M','F','U','X'].includes(value))throw Error('Sexo GEDCOM inválido.');
  if(n.tag==='NAME'&&value.split('/').length!==3)throw Error('Use Nome /Sobrenome/.');
+ if(n.tag==='PLAC'&&placeForm(d,n)&&value.split(',').length!==n.value.split(',').length)throw Error('FORM exige preservar o número de níveis.');
  const old=n.value;set(n,value);if(n.tag==='NAME'){const [g,s]=value.split('/').map(x=>x.trim());for(const [t,v] of [['GIVN',g],['SURN',s]]){let k=one(n,t);if(k)set(k,v);else if(v)n.children.push(node(t,v));}}
  note(r,'Crivo: '+n.tag+' anterior: '+old+'. Justificativa: '+reason,d.version);return transaction(d,[[i,r]]);
 }
@@ -398,7 +495,7 @@ function batchGroups(d,cases){
  const r=ix.get(c.ids[0]),n=get(r,c.path);if(!n||n.tag!==c.field||n.value!==c.originalValue)continue;
  const ambiguous=c.field==='DATE'&&[...n.value.matchAll(/(?:^|\s)(\d{1,2})[\/.-](\d{1,2})[\/.-]\d{4}(?=\s|$)/g)].some(m=>+m[1]<=12&&+m[2]<=12&&+m[1]!==+m[2]);
  const canCorrect=typeof c.proposal==='string'&&c.proposal!==n.value&&!ambiguous&&(!/[\r\n\x00-\x1f]/.test(c.proposal))&&c.proposal.length<=200&&
- (n.tag==='DATE'?date(n.value).valid===true&&date(n.value).text===c.proposal:n.tag==='PLAC'?place(n.value)===c.proposal:coordinate(n.tag,n.value).valid&&coordinate(n.tag,n.value).text===c.proposal);
+ (n.tag==='DATE'?date(n.value).valid===true&&date(n.value).text===c.proposal:n.tag==='PLAC'?placeProposal(d,n)===c.proposal:coordinate(n.tag,n.value).valid&&coordinate(n.tag,n.value).text===c.proposal);
  const key=JSON.stringify([c.module,c.kind,n.tag,n.value,c.proposal??null,canCorrect]);
  if(!groups.has(key))groups.set(key,{key,module:c.module,kind:c.kind,tag:n.tag,original:n.value,proposal:c.proposal,canCorrect,ambiguous,cases:[]});
  groups.get(key).cases.push(c);
@@ -440,6 +537,6 @@ function research(m,id){
  if(fs(r).length)h.push('FamilySearch registrado: '+fs(r).join(' · ')+'. Conferir histórico e imagens manualmente; sem consulta de rede.');
  return h.length?h:['Revisar fontes originais, variantes e registros de parentes próximos.'];
 }
-return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,editName,setParentage,connectFamily,relocateChild,editAssociation,moveCitation,consolidateEvent,citationTargets,editorNameTypes,editorRoles,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
+return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,catalogPlaces,catalogAnnotation,placeHierarchy,spatialSummary,distanceKm,renamePlaces,editName,setParentage,connectFamily,relocateChild,editAssociation,moveCitation,consolidateEvent,citationTargets,editorNameTypes,editorRoles,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
 })();
 if(typeof module!=='undefined')module.exports=Crivo;
