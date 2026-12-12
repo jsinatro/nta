@@ -1,3 +1,11 @@
+# Atlas v28 — Base documental conectada
+
+- Eventos individuais e familiares editáveis, com citações específicas e compartilhamento explícito de eventos coletivos.
+- Cadastro independente de lugares, hierarquia geográfica, coordenadas opcionais e vínculo a eventos.
+- Repositórios documentais e códigos de chamada vinculados às fontes.
+- Marcadores privados e filtro de pessoas salvo por coleção.
+- Regressão da Central e do Publicador, preservando GEDCOM mestre, dados privados e edição visitante.
+
 # Atlas v27 — Central genealógica
 
 - Central de 14 módulos, modos simples e avançado, índices de pesquisa e navegação integrada.

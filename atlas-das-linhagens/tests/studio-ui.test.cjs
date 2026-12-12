@@ -14,7 +14,7 @@ panel.append(nav,content);panel.hidden=true;elements.set('atlas-studio',panel);
 for(const id of ['atlas-publish','atlas-gallery']){const e=el('button');e.hidden=true;elements.set(id,e)}
 const doc={documentElement:el('html'),getElementById(id){if(!elements.has(id))elements.set(id,el('button'));return elements.get(id)}};
 const context=vm.createContext({console,crypto:require('node:crypto').webcrypto,document:doc,location:{hash:'#pessoa=D1'},localStorage:{getItem:()=>null,setItem(){}},requestAnimationFrame:fn=>fn(),Option:function(label,value){return Object.assign(el('option',label),{value})},AtlasWorkspace:{el,getActive:()=>null,download(){},dialog(){throw Error('Unexpected modal')},field(){},submit(){},values(){}},fsActive:()=>true,applyFsTab(){},fsScrollPerson(){}});
-for(const f of ['gedcom.js','editor-model.js','sources-model.js','studio-model.js','studio-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(const f of ['gedcom.js','editor-model.js','sources-model.js','studio-model.js','records-model.js','records-ui.js','studio-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 context.sample=fs.readFileSync(path.join(root,'data','exemplo.ged'),'utf8');context.activeBytes=new TextEncoder().encode(context.sample).buffer;context.TextDecoder=TextDecoder;context.people=vm.runInContext('parseAtlasGedcom(sample).individuals',context);context.selected=Object.keys(context.people)[0];
 vm.runInContext('AtlasStudio.init()',context);
 const keys=['dashboard','people','families','kinship','events','places','sources','citations','gallery','bios','research','reports','settings'];

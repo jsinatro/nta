@@ -10,24 +10,24 @@ function sourceForm(id=null){const bytes=activeBytes;dialog(id?'Editar fonte':'C
  submit(form,box,error,d,()=>guarded(bytes,()=>change(id?'Editar fonte '+id:'Cadastrar fonte',x=>{AtlasSources.saveSource(x,id,values(form));return selected})));
  })}
 function nameFor(id){if(people[id])return people[id].name+' · '+id;const f=Object.values(people).flatMap(p=>p.unions||[]).find(f=>f.id===id);return 'Família '+id+(f?' · '+f.parents.map(k=>people[k]?.name||k).join(' + '):'')}
-function citationForm(id,item=null){
+function citationForm(id,item=null,targetKey=null){
  const bytes=activeBytes;dialog(item?'Editar citação':'Vincular fonte',(box,error,d)=>{
  const data=doc(),catalog=AtlasSources.catalog(data),form=el('form');
  if(!item&&!catalog.length){box.append(el('p','Cadastre uma fonte na biblioteca antes de criar a citação.'),btn('Cadastrar fonte',()=>{d.close();sourceForm()}));return}
- const target=field(form,'Evento ou registro','target',item?.target||'record','select',AtlasSources.targets(data,id).map(t=>[t.key,t.label]));if(item)target.disabled=true;
+ const target=field(form,'Evento ou registro','target',item?.target||targetKey||'record','select',AtlasSources.targets(data,id).map(t=>[t.key,t.label]));if(item||targetKey!==null)target.disabled=true;
  const search=field(form,'Filtrar fontes pelo título ou ID','search','');const source=field(form,'Fonte existente','source',item?.sourceId||'','select',[]);
  function options(){const q=AtlasSources.normalize(search.value),old=source.value;source.replaceChildren(new Option('Selecione uma fonte',''));for(const s of catalog.filter(s=>AtlasSources.normalize([s.title,s.author,s.id].join(' ')).includes(q)))source.add(new Option((s.title||'Sem título')+' · '+s.id,s.id));if(item&&!catalog.some(s=>s.id===item.sourceId))source.add(new Option(item.inline||item.sourceId||'Citação textual existente',item.sourceId));source.value=item?item.sourceId:old}
  options();search.oninput=options;if(item){source.disabled=true;search.disabled=true}else source.required=true;
  field(form,'Página, folha, assento ou referência','page',item?.page||'','textarea');const quality=field(form,'Qualidade da evidência','quality',item?.quality||'','select',[['','Não avaliada'],['0','0 — Questionável'],['1','1 — Baixa'],['2','2 — Evidência secundária'],['3','3 — Evidência direta']]);if(item?.quality&&!['0','1','2','3'].includes(item.quality)){quality.add(new Option('Valor legado: '+item.quality,item.quality));quality.value=item.quality}field(form,'Transcrição deste trecho','text',item?.text||'','textarea').maxLength=12000;
  submit(form,box,error,d,()=>guarded(bytes,()=>change(item?'Editar citação':'Vincular fonte existente',x=>{AtlasSources.saveCitation(x,id,target.value,source.value,values(form),item?.index??null);return selected})));
  })}
-function manage(id){
+function manage(id,targetKey=null){
  const bytes=activeBytes;dialog('Fontes e citações',(box,error,d)=>{
- const p=people[id],data=doc(),familyIds=[...new Set([...(p?.parentFamilies||[]),...(p?.unions||[])].map(x=>x.id).filter(Boolean))],ids=[id,...familyIds];
+ const p=people[id],data=doc(),familyIds=[...new Set([...(p?.parentFamilies||[]),...(p?.unions||[])].map(x=>x.id).filter(Boolean))],ids=targetKey===null?[id,...familyIds]:[id];
  const names=new Map(AtlasSources.catalog(data).map(s=>[s.id,s.title]));
  box.append(el('p','Escolha a pessoa ou um núcleo familiar. Uma citação pode comprovar um evento específico, sem duplicar a fonte.','edit-muted'),error);
- for(const rid of ids){const section=el('section',undefined,'source-group');section.append(el('strong',nameFor(rid)),btn('Vincular fonte',()=>{d.close();citationForm(rid)}));
- for(const c of AtlasSources.cites(data,rid)){const row=el('div',undefined,'edit-list');row.append(el('strong',names.get(c.sourceId)||c.inline||c.sourceId||'Fonte sem título'),el('small',c.context+(c.page?' · '+c.page:'')));if(c.text)row.append(el('p',c.text,'source-transcript'));if(c.sourceId)row.append(btn('Editar citação',()=>{d.close();citationForm(rid,c)}));else row.append(el('small','Citação textual legada preservada.'));row.append(btn('Desvincular',async()=>{if(!confirm('Remover apenas esta citação e seus detalhes? A fonte permanecerá na biblioteca.'))return;try{await guarded(bytes,()=>change('Desvincular citação',x=>{AtlasSources.removeCitation(x,rid,c.index);return selected}));d.close()}catch(e){error.textContent=e.message}}));section.append(row)}
+ for(const rid of ids){const section=el('section',undefined,'source-group');section.append(el('strong',nameFor(rid)),btn('Vincular fonte',()=>{d.close();citationForm(rid,null,targetKey)}));
+ for(const c of AtlasSources.cites(data,rid).filter(c=>targetKey===null||c.target===targetKey)){const row=el('div',undefined,'edit-list');row.append(el('strong',names.get(c.sourceId)||c.inline||c.sourceId||'Fonte sem título'),el('small',c.context+(c.page?' · '+c.page:'')));if(c.text)row.append(el('p',c.text,'source-transcript'));if(c.sourceId)row.append(btn('Editar citação',()=>{d.close();citationForm(rid,c)}));else row.append(el('small','Citação textual legada preservada.'));row.append(btn('Desvincular',async()=>{if(!confirm('Remover apenas esta citação e seus detalhes? A fonte permanecerá na biblioteca.'))return;try{await guarded(bytes,()=>change('Desvincular citação',x=>{AtlasSources.removeCitation(x,rid,c.index);return selected}));d.close()}catch(e){error.textContent=e.message}}));section.append(row)}
  box.append(section)}
  })}
 const mimeExt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf'};
@@ -38,7 +38,7 @@ function attach(id){const bytes=activeBytes;dialog('Anexar documento à fonte',(
  })}
 function view(id){dialog('Ficha da fonte',(box,error,d)=>{
  const data=doc(),s=AtlasSources.details(data,id),urls=[];
- box.append(el('h3',s.title||id),el('small','ID '+id),btn('Editar fonte',()=>{d.close();sourceForm(id)}),btn('Anexar documento',()=>{d.close();attach(id)}));
+ box.append(el('h3',s.title||id),el('small','ID '+id),btn('Editar fonte',()=>{d.close();sourceForm(id)}),btn('Anexar documento',()=>{d.close();attach(id)}),btn('Vincular repositório',()=>{d.close();AtlasRecordUI.repositoryLink(id)}));
  for(const [label,val] of [['Autor',s.author],['Publicação / acervo',s.publication],['Abreviatura',s.abbr],['Repositórios',s.repositories.join(' · ')],['Transcrição geral',s.text]])if(val){box.append(el('strong',label),el('p',val,'source-transcript'))}
  for(const m of AtlasSources.media(data,id)){const item=(W.getActive()?.media||[]).find(x=>x.path===m.path),row=el('div',undefined,'edit-list');row.append(el('strong',m.title),el('small',m.path));if(item){if(item.mime.startsWith('image/')){const url=URL.createObjectURL(new Blob([item.bytes],{type:item.mime}));urls.push(url);const image=el('img');image.src=url;image.alt=m.title;image.className='atlas-media-thumb';row.append(image)}row.append(btn('Baixar documento',()=>download(item.bytes,item.path.split('/').pop())))}else row.append(el('small','Referência externa — arquivo não importado.'));box.append(row)}
  d.addEventListener('close',()=>urls.forEach(URL.revokeObjectURL),{once:true});
