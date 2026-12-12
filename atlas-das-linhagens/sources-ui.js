@@ -51,5 +51,5 @@ function library(){if(!activeBytes)return;dialog('Biblioteca de fontes',(box,err
  })}
 function decorate(id){const area=P.querySelector('.edit-actions'),section=P.querySelector('[data-fs-section=sources]');if(area){const old=[...area.querySelectorAll('button')].find(b=>b.textContent==='Adicionar fonte');if(old){old.textContent='Fontes e citações';old.onclick=()=>manage(id)}else area.append(btn('Fontes e citações',()=>manage(id)))}if(section){section.insertBefore(btn('Gerenciar citações',()=>manage(id)),section.children[1]||null);section.insertBefore(btn('Biblioteca de fontes',library),section.children[2]||null)}}
 function init(){document.getElementById('workspace-sources').onclick=library;document.getElementById('fs-sources').onclick=library}
-return {init,decorate};
+return {init,decorate,view,manage};
 })();

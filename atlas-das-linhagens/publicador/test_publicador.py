@@ -53,8 +53,8 @@ class Test(unittest.TestCase):
             git(base,'init','-b','main',str(repo))
             git(repo,'config','user.name','Test')
             git(repo,'config','user.email','test@example.invalid')
-            for f in ('atualizar.py','gerar_catalogo.py'):
-                shutil.copy(TOOLS/f,repo/f)
+            for f in ('atualizar.py','gerar_catalogo.py','gerar_seo.py','seo-template.html'):
+                if (TOOLS/f).is_file(): shutil.copy(TOOLS/f,repo/f)
             (repo/'data').mkdir(); (repo/'galeria').mkdir()
             (repo/CAT).write_text(json.dumps({'individuals':{},'meta':{},'legacyIds':{}}))
             (repo/BIO).write_text('# Teste\n')
@@ -67,7 +67,7 @@ class Test(unittest.TestCase):
             request={'gedcom':raw,'updateTree':True,'bios':[{'id':'ABCD-123','text':'Biografia fictícia.','base':''}],
                      'photos':[{'id':'ABCD-123','data':encode(pic.getvalue()),'caption':'Teste','credit':'Teste','portrait':True}]}
             invalid={**request,'gedcom':encode(GED.replace('1 _FSFTID ABCD-123\n','').encode())}
-            with self.assertRaisesRegex(ValueError,'FamilySearch'):
+            with self.assertRaisesRegex(ValueError,'identificação pendente'):
                 app.preview(invalid)
             with self.assertRaisesRegex(ValueError,'não elegível'):
                 app.preview({**request,'bios':[{'id':'ABCD-456','text':'Privado','base':''}]})
@@ -100,7 +100,8 @@ class Test(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'ainda não está no portal'):
                 app.preview({'gedcom':newraw,'updateTree':False,'photos':[link]})
             newplan=app.preview({'gedcom':newraw,'updateTree':True,'photos':[link]})
-            self.assertEqual(set(newplan['files']),{CAT,INDEX})
+            self.assertTrue({CAT,INDEX}.issubset(newplan['files']))
+            self.assertFalse(any(f.endswith('.webp') for f in newplan['files']))
             with patch('pathlib.Path.home',return_value=home):
                 self.assertTrue(app.publish({'plan':newplan['plan']})['published'])
             updated=json.loads((repo/INDEX).read_text())
@@ -116,18 +117,20 @@ class Test(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'inválido'):
                 app.preview({'gedcom':newraw,'updateTree':True,'photos':[{'id':'ABCD-789','existing':'../private.ged'}]})
             root_link=app.preview({'gedcom':newraw,'updateTree':False,'photos':[{'id':'0','existing':filename}]})
-            self.assertEqual(root_link['files'],[INDEX])
+            self.assertIn(INDEX,root_link['files'])
+            self.assertNotIn(CAT,root_link['files'])
             raw = newraw
             # Photo/biography-only publication must not touch the public tree.
             second=app.preview({'gedcom':raw,'updateTree':False,'bios':[{'id':'ABCD-123','text':'Nova versão fictícia.','base':'Biografia fictícia.'}]})
-            self.assertEqual(second['files'],[BIO])
+            self.assertIn(BIO,second['files'])
+            self.assertNotIn(CAT,second['files'])
             self.assertEqual(app.person({'id':'ABCD-123'})['biography'],'Biografia fictícia.')
             # A new deceased relative without FamilySearch publishes using its own permanent Atlas ID.
             aid = 'ATLAS-' + 'AB12' * 8
             extra_atlas = extra.replace('0 TRLR','0 @I5@ INDI\n1 NAME Parente /Fictício/\n1 _ATLASID '+aid+'\n1 DEAT Y\n0 TRLR')
             atlas_raw = encode(extra_atlas.encode())
             atlas_plan = app.preview({'gedcom':atlas_raw,'updateTree':True,'photos':[{'id':aid,'existing':filename}]})
-            self.assertEqual(set(atlas_plan['files']),{CAT,INDEX})
+            self.assertTrue({CAT,INDEX}.issubset(atlas_plan['files']))
             with patch('pathlib.Path.home',return_value=home):
                 self.assertTrue(app.publish({'plan':atlas_plan['plan']})['published'])
             published = json.loads((repo/CAT).read_text())
@@ -142,15 +145,34 @@ class Test(unittest.TestCase):
                 self.assertTrue(app.publish({'plan':after_plan['plan']})['published'])
             db = json.loads((repo/CAT).read_text())
             self.assertEqual(db['individuals'][aid]['gedcomId'],'I999')
-            self.assertEqual(db['legacyIds']['ZZZZ-999'],aid)
-            self.assertEqual(app.person({'id':'ZZZZ-999'})['biography'],'Texto fictício')
+            if app.gen.IDENTITY_VERSION >= 3:
+                self.assertNotIn('ZZZZ-999',db['legacyIds'])
+                self.assertEqual(db['individuals'][aid]['familySearchId'],'')
+            else:
+                self.assertEqual(db['legacyIds']['ZZZZ-999'],aid)
+            self.assertEqual(app.person({'id':aid})['biography'],'Texto fictício')
+            # Numbered book records can be targeted using multi-component public IDs.
+            if app.gen.IDENTITY_VERSION >= 3:
+                book='EB-1-A-2'
+                numbered=after.replace('0 TRLR','0 @I6@ INDI\n1 NAME Nova /Fictícia/\n1 REFN 1.A.2\n1 NOTE FamilySearch ID: YYYY-111\n1 DEAT Y\n0 TRLR')
+                bp=app.preview({'gedcom':encode(numbered.encode()),'updateTree':True,'photos':[{'id':book,'existing':filename}]})
+                self.assertIn(INDEX,bp['files'])
+                projection=app.gen.build(numbered,db)
+                self.assertIn(book,projection['individuals'])
+                self.assertNotIn('YYYY-111',json.dumps(projection))
+                self.assertNotIn('YYYY-111',str(app.plan[3]))
+                self.assertIn('sitemap.xml',git(repo,'ls-tree','-r','--name-only','HEAD'))
+
             self.assertIn(aid,json.loads((repo/INDEX).read_text())[0]['ids'])
             # The old FamilySearch key is preserved when adding an Atlas UUID to an existing public record.
             old_aid = 'ATLAS-' + 'CDEF' * 8
             migrate = after.replace('1 _FSFTID ABCD-123','1 _FSFTID ABCD-123\n1 _ATLASID '+old_aid)
             migrated = app.gen.build(migrate, db)
             self.assertIn('ABCD-123',migrated['individuals'])
-            self.assertEqual(migrated['legacyIds'][old_aid],'ABCD-123')
+            if app.gen.IDENTITY_VERSION >= 3:
+                self.assertNotIn(old_aid,migrated['legacyIds'])
+            else:
+                self.assertEqual(migrated['legacyIds'][old_aid],'ABCD-123')
             # Two records claiming the same Atlas or FS ID cannot be published.
             dup=after.replace('1 _FSFTID ABCD-789','1 _FSFTID ABCD-789\n1 _ATLASID '+aid)
             with self.assertRaisesRegex(ValueError,'duplicado|diferentes'):
@@ -158,8 +180,12 @@ class Test(unittest.TestCase):
             # A protected record with a UUID still stays out of the public catalog.
             private=after.replace('1 _LIVING Y','1 _LIVING Y\n1 _ATLASID ATLAS-'+'FFFF'*8)
             self.assertNotIn('ATLAS-'+'FFFF'*8,app.gen.build(private,db)['individuals'])
-            with self.assertRaisesRegex(ValueError,'permanente ausente'):
-                app.gen.build(after.replace('1 _ATLASID '+aid+'\n',''),db)
+            if app.gen.IDENTITY_VERSION >= 3:
+                with self.assertRaisesRegex(ValueError,'retiraria'):
+                    app.preview({'gedcom':encode(after.replace('1 _ATLASID '+aid+'\n','').encode()),'updateTree':True})
+            else:
+                with self.assertRaisesRegex(ValueError,'permanente ausente'):
+                    app.gen.build(after.replace('1 _ATLASID '+aid+'\n',''),db)
             # Block catalog orphan, dirty workspace and wrong destination.
             with self.assertRaisesRegex(ValueError,'retiraria'):
                 app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})

@@ -8,8 +8,8 @@
 
 1. Abra o acervo fictício ou **Arquivo → Importar e exportar GEDCOM**.
 2. Importe um arquivo local ou um endereço HTTP/HTTPS direto com CORS.
-3. Use **Árvore**, **Pessoa**, **Buscar** e **Acervos** para navegar.
-4. Edite pessoas, famílias, fatos, notas e citações. Consulte **Pesquisa** para fontes, duplicatas e auditoria.
+3. Abra **Central** para o painel e os módulos; alterne entre modo simples e avançado. **Árvore**, **Pessoa**, **Buscar** e **Acervos** continuam disponíveis.
+4. Edite pessoas, famílias, fatos, notas e citações; organize pesquisa, biografias particulares e mídias. Consulte Parentescos para ancestrais comuns e repetidos. Consulte **Pesquisa** para fontes, duplicatas e auditoria.
 5. Exporte um GEDCOM atualizado ou um backup completo antes de alterações importantes.
 
 O modo Clássico apresenta abas; o Completo apresenta as informações em sequência. Ambos aceitam tema claro ou escuro. Árvores de ascendência, descendência e leque oferecem zoom, arraste e tela cheia. O seletor de visualização e gerações e os comandos de navegação ficam sobre o próprio mapa, sem acompanhar o zoom ou arraste.
@@ -29,6 +29,7 @@ O modo Clássico apresenta abas; o Completo apresenta as informações em sequê
 | `audit-model.js`, `audit-ui.js` | Auditoria de inconsistências |
 | `sources-model.js`, `sources-ui.js` | Fontes e citações reutilizáveis |
 | `cloud.js` | Sincronização opcional da edição autenticada |
+| `studio-model.js`, `studio-ui.js`, `studio.css` | Central, índices e pesquisa, biografias e mídia particular, parentescos e relatórios |
 | `sw.js` | Cache estático offline |
 | `data/` | Demonstração fictícia; não armazena GEDCOMs de clientes |
 
@@ -45,3 +46,7 @@ O modo Clássico apresenta abas; o Completo apresenta as informações em sequê
 O Atlas particular não deve ser copiado integralmente para um portal público. O Endogamia Barbalhense mantém uma edição de visitante própria, com dados públicos filtrados na origem. Mantenha o contrato de dados e as rotas; alterações do motor precisam de testes de ascendência, descendência, leque e privacidade. Veja [arquitetura](../docs/ARQUITETURA.md).
 
 Não publique dados reais neste repositório. A homologação de navegador e da edição comercial ainda está pendente.
+
+## Evolução
+
+Leia o [plano modular do Atlas](../docs/ATLAS-EVOLUCAO.md). As extensões privadas de tarefa, biografia e retrato permanecem no GEDCOM mestre e não são publicadas automaticamente. A análise de caminhos é documental, limitada em profundidade, não calcula coeficientes genéticos.
