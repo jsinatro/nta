@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""Atlas Publicador: serviço local para o portal Endogamia Barbalhense."""
+import argparse
+import base64
+import hashlib
+import importlib
+import io
+import json
+import mimetypes
+import os
+import re
+import secrets
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+PORT = 8769
+MAX_BODY = 80 * 1024 * 1024
+CAT = 'data/catalogo-publico.json'
+BIO = 'biografias.md'
+INDEX = 'galeria/indice.json'
+ALLOWED = re.compile(r'(?:data/catalogo-publico\.json|biografias\.md|galeria/indice\.json|galeria/[A-Za-z0-9-]+\.webp)')
+ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+)')
+ORIGIN = f'http://127.0.0.1:{PORT}'
+STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2).encode('utf-8')
+
+
+def decode(value, limit):
+    if not isinstance(value, str) or len(value) > (limit * 4 // 3 + 8):
+        raise ValueError('Arquivo maior que o limite permitido.')
+    try:
+        data = base64.b64decode(value, validate=True)
+    except Exception:
+        raise ValueError('Arquivo inválido.') from None
+    if not data or len(data) > limit:
+        raise ValueError('Arquivo vazio ou maior que o limite permitido.')
+    return data
+
+
+class Publisher:
+    def __init__(self, repo):
+        self.repo = Path(repo).resolve()
+        self.lock = threading.Lock()
+        self.plan = None
+        self.pending = None
+        self.verify()
+        sys.path.insert(0, str(self.repo))
+        sys.dont_write_bytecode = True
+        self.up = importlib.import_module('atualizar')
+        self.gen = importlib.import_module('gerar_catalogo')
+
+    def git(self, *args):
+        try:
+            p = subprocess.run(['git', '-C', str(self.repo), *args], text=True,
+                               capture_output=True, check=True, timeout=90,
+                               env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+            return p.stdout.strip()
+        except subprocess.CalledProcessError as e:
+            # Avoid leaking credentials embedded in a remote error.
+            raise ValueError(f'Git: falha em {args[0]}. Confira conexão, identidade e autenticação na cópia oficial.') from e
+        except subprocess.TimeoutExpired as e:
+            raise ValueError('Git demorou para responder. Confira conexão e tente novamente.') from e
+
+    def verify(self):
+        for command in [('remote', 'get-url', 'origin'), ('remote', 'get-url', '--push', 'origin')]:
+            if not re.fullmatch(r'(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)jsinatro/endogamiabarbalhense(?:\.git)?/?', self.git(*command), re.I):
+                raise ValueError('A pasta escolhida não é a cópia oficial do Endogamia.')
+        if self.git('branch', '--show-current') != 'main':
+            raise ValueError('A cópia oficial precisa estar na branch main.')
+        if Path(self.git('rev-parse', '--show-toplevel')).resolve() != self.repo:
+            raise ValueError('Selecione a raiz da cópia oficial.')
+
+    def clean(self):
+        if self.git('status', '--porcelain', '--untracked-files=all'):
+            raise ValueError('Há alterações locais pendentes no portal. Nenhum arquivo foi descartado.')
+
+    def sync(self):
+        self.verify()
+        self.clean()
+        self.git('var', 'GIT_AUTHOR_IDENT')
+        self.git('var', 'GIT_COMMITTER_IDENT')
+        self.git('fetch', 'origin', 'main')
+        ahead, behind = map(int, self.git('rev-list', '--left-right', '--count', 'HEAD...origin/main').split())
+        if ahead:
+            raise ValueError('Há commits locais pendentes. Resolva-os antes de criar outra publicação.')
+        if behind:
+            self.git('merge', '--ff-only', 'origin/main')
+        return self.git('rev-parse', 'HEAD')
+
+    def path(self, name):
+        if not ALLOWED.fullmatch(name):
+            raise ValueError('Arquivo público não autorizado.')
+        p = self.repo / name
+        if p.is_symlink() or p.parent.is_symlink() or not p.resolve().is_relative_to(self.repo):
+            raise ValueError('Destino público inválido.')
+        return p
+
+    def read(self, name):
+        return self.path(name).read_text(encoding='utf-8')
+
+    def person(self, req):
+        ident = req.get('id', '')
+        if not isinstance(ident, str) or not ID.fullmatch(ident):
+            raise ValueError('ID FamilySearch inválido.')
+        return {'biography': self.up.get_bio(self.read(BIO), ident)}
+
+    def preview(self, req):
+        self.plan = None
+        if self.pending:
+            raise ValueError('Existe envio pendente. Use Repetir envio antes de preparar outra atualização.')
+        head = self.sync()
+        raw = decode(req.get('gedcom'), 25 * 1024 * 1024)
+        source = raw.decode('utf-8-sig')
+        records = self.gen.records(source)
+        if not records or records[0][1] != 'HEAD' or records[-1][1] != 'TRLR':
+            raise ValueError('GEDCOM incompleto. Importe o arquivo mestre novamente.')
+        previous = json.loads(self.read(CAT))
+        try:
+            db = self.gen.build(source, previous)
+        except self.gen.PublicIdentityError as e:
+            raise ValueError(f'{e}\n{e.report()}') from None
+        bios = self.read(BIO)
+        gallery = json.loads(self.read(INDEX))
+        summary = self.up.catalog_preview(previous, db, bios, gallery)
+        if summary['orphaned']:
+            raise ValueError('A atualização retiraria pessoas com conteúdo publicado. Revise os vínculos:\n' +
+                             '\n'.join(f'{i} — {k}' for i, k in summary['orphaned']))
+        # Prevent a photo-only edit from silently replacing the public tree.
+        update = req.get('updateTree') is True
+        people = db['individuals'] if update else previous['individuals']
+        eligible = db['individuals']
+        drafts = req.get('bios', [])
+        photos = req.get('photos', [])
+        if not isinstance(drafts, list) or not isinstance(photos, list) or len(drafts) > 100 or len(photos) > 20:
+            raise ValueError('Muitos rascunhos. Publique em lotes menores.')
+        changes = {}
+        items = []
+        if update and (summary['added'] or summary['removed'] or summary['modified'] or
+                       previous.get('legacyIds') != db.get('legacyIds') or
+                       any(previous['individuals'][k].get('gedcomId') != db['individuals'][k].get('gedcomId')
+                           for k in previous['individuals'].keys() & db['individuals'].keys()) or
+                       summary['families_old'] != summary['families_new']):
+            changes[CAT] = json.dumps(db, ensure_ascii=False, separators=(',', ':')).encode()
+        def target(item):
+            ident = item.get('id', '')
+            if not isinstance(ident, str) or not ID.fullmatch(ident) or ident not in people or ident not in eligible:
+                raise ValueError(f'Pessoa {ident} não elegível no recorte público selecionado. Revise o ID e a privacidade.')
+            return ident
+        for item in drafts:
+            ident = target(item)
+            body = item.get('text', '')
+            if not isinstance(body, str) or not body.strip() or len(body) > 50000:
+                raise ValueError('Biografia vazia ou muito longa.')
+            current = self.up.get_bio(bios, ident)
+            if body.strip() != current and item.get('base') != current:
+                raise ValueError(f'A biografia de {ident} mudou no portal desde a edição. Revise o texto atual antes de publicar.')
+            bios = self.up.upsert_bio(bios, ident, body)
+            items.append(f'Biografia — {people[ident]["name"]}')
+        if drafts and bios != self.read(BIO):
+            changes[BIO] = bios.encode()
+        for item in photos:
+            ident = target(item)
+            from PIL import Image, ImageOps
+            Image.MAX_IMAGE_PIXELS = 30_000_000
+            data = decode(item.get('data'), 10 * 1024 * 1024)
+            with Image.open(io.BytesIO(data)) as im:
+                if im.format not in ('JPEG', 'PNG', 'WEBP') or im.width * im.height > 30_000_000:
+                    raise ValueError('Use foto JPG, PNG ou WebP de até 30 megapixels.')
+                im = ImageOps.exif_transpose(im).convert('RGB')
+                im.thumbnail((1600, 1600))
+                buf = io.BytesIO()
+                im.save(buf, 'WEBP', quality=85, method=5)
+            prefix = f'{ident}--{self.up.slug(people[ident]["name"])}'
+            filename = prefix + '.webp'
+            n = 2
+            while self.path('galeria/' + filename).exists() or any(x['file'] == filename for x in gallery):
+                filename = f'{prefix}-{n}.webp'
+                n += 1
+            def info(key):
+                value = item.get(key, '')
+                if not isinstance(value, str) or len(value) > 1000:
+                    raise ValueError('Legenda ou crédito excede o limite.')
+                return value.strip()
+            changes['galeria/' + filename] = buf.getvalue()
+            gallery.append(dict(file=filename, ids=[ident], title=people[ident]['name'],
+                                caption=info('caption'), credit=info('credit'), portrait=item.get('portrait') is True))
+            items.append(f'Fotografia — {people[ident]["name"]}')
+        if photos:
+            changes[INDEX] = dump(gallery)
+        if not changes:
+            return {'unchanged': True, 'message': 'Não há alterações públicas para publicar.'}
+        plan_id = secrets.token_urlsafe(32)
+        self.plan = (plan_id, time.monotonic(), head, changes, raw)
+        return {'plan': plan_id, 'tree': update, 'summary': summary, 'items': items, 'files': sorted(changes)}
+
+    def publish(self, req):
+        plan = self.plan
+        if not plan or req.get('plan') != plan[0] or time.monotonic() - plan[1] > 1800:
+            raise ValueError('Prévia expirada. Gere outra prévia.')
+        _, _, head, changes, raw = plan
+        if self.sync() != head:
+            self.plan = None
+            raise ValueError('O portal mudou desde a prévia. Revise novamente.')
+        # Private backup outside the public clone; never stage the GEDCOM.
+        backup = Path.home() / '.local/share/atlas-publicador/privado'
+        if backup.resolve().is_relative_to(self.repo):
+            raise ValueError('A pasta privada não pode estar dentro do portal.')
+        backup.mkdir(parents=True, exist_ok=True, mode=0o700)
+        backup.chmod(0o700)
+        dest = backup / (hashlib.sha256(raw).hexdigest() + '.ged')
+        if not dest.exists():
+            fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'wb') as f:
+                f.write(raw)
+        self.plan = None
+        for name, content in changes.items():
+            self.up.write_atomic(self.path(name), content)
+        self.git('add', '--', *changes)
+        staged = set(self.git('diff', '--cached', '--name-only').splitlines())
+        if not staged or not staged.issubset(changes):
+            raise ValueError('Arquivos pendentes inesperados. Envio interrompido; alterações locais preservadas.')
+        self.git('commit', '-m', 'Atualiza acervo pelo Atlas Publicador')
+        commit = self.git('rev-parse', 'HEAD')
+        committed = set(self.git('diff', '--name-only', head, commit).splitlines())
+        if not committed or not committed.issubset(changes) or self.git('rev-parse', 'HEAD^') != head:
+            raise ValueError('O commit contém alterações inesperadas. Não foi enviado.')
+        self.pending = (commit, head)
+        return self.retry()
+
+    def retry(self):
+        if not self.pending:
+            raise ValueError('Não há envio pendente nesta sessão.')
+        commit, parent = self.pending
+        self.verify()
+        self.clean()
+        if self.git('rev-parse', 'HEAD') != commit:
+            raise ValueError('A cópia local mudou. Não será enviado outro commit.')
+        self.git('fetch', 'origin', 'main')
+        remote = self.git('rev-parse', 'origin/main')
+        if remote not in (parent, commit):
+            raise ValueError('O portal recebeu outra atualização. Não será feito envio forçado.')
+        if remote != commit:
+            try:
+                self.git('push', 'origin', f'{commit}:refs/heads/main')
+            except ValueError:
+                return {'pending': True, 'message': 'Commit salvo localmente; envio não confirmado. Use Repetir envio nesta sessão.'}
+        self.pending = None
+        return {'published': True, 'commit': commit, 'message': 'Enviado ao GitHub. O portal pode levar alguns minutos para atualizar.'}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def reply(self, status, payload, kind='application/json; charset=utf-8'):
+        if not isinstance(payload, bytes):
+            payload = dump(payload)
+        self.send_response(status)
+        self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(payload)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        self.send_header('Content-Security-Policy', "frame-ancestors 'none'; connect-src 'self'; form-action 'self'; object-src 'none'")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def valid_host(self):
+        return self.headers.get('Host') == f'127.0.0.1:{PORT}'
+
+    def do_GET(self):
+        if not self.valid_host():
+            return self.reply(403, {'error': 'Endereço não autorizado.'})
+        p = urlsplit(self.path).path
+        if p == '/api/session':
+            if self.headers.get('Sec-Fetch-Site') not in (None, 'same-origin'):
+                return self.reply(403, {'error': 'Origem não autorizada.'})
+            return self.reply(200, {'token': self.server.token})
+        if p == '/atlas-das-linhagens/':
+            p += 'index.html'
+        name = p.removeprefix('/atlas-das-linhagens/')
+        if not p.startswith('/atlas-das-linhagens/') or not STATIC.fullmatch(name):
+            return self.reply(404, {'error': 'Página não encontrada.'})
+        path = ROOT / name
+        if not path.is_file() or not path.resolve().is_relative_to(ROOT):
+            return self.reply(404, {'error': 'Página não encontrada.'})
+        self.reply(200, path.read_bytes(), mimetypes.guess_type(path)[0] or 'application/octet-stream')
+
+    def do_POST(self):
+        if not self.valid_host() or self.headers.get('Origin') != ORIGIN or not secrets.compare_digest(self.headers.get('X-Atlas-Token', ''), self.server.token):
+            return self.reply(403, {'error': 'Sessão local inválida. Reabra o Atlas Publicador.'})
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if not 0 < size <= MAX_BODY or self.headers.get_content_type() != 'application/json':
+                raise ValueError('Solicitação inválida ou grande demais.')
+            req = json.loads(self.rfile.read(size))
+            if not isinstance(req, dict):
+                raise ValueError('Solicitação inválida.')
+            app = self.server.app
+            with app.lock:
+                action = {'/api/person': app.person, '/api/preview': app.preview, '/api/publish': app.publish,
+                          '/api/retry': lambda _: app.retry()}.get(self.path)
+                if not action:
+                    return self.reply(404, {'error': 'Ação desconhecida.'})
+                result = action(req)
+            self.reply(200, result)
+        except (ValueError, OSError, ImportError) as e:
+            self.reply(400, {'error': str(e)})
+        except Exception:
+            self.reply(500, {'error': 'Não foi possível concluir. Seus rascunhos permanecem no Atlas.'})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--repo', type=Path, default=Path.home() / 'endogamia-oficial')
+    parser.add_argument('--no-browser', action='store_true')
+    args = parser.parse_args()
+    try:
+        app = Publisher(args.repo)
+        server = ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
+    except (ValueError, OSError, ImportError) as e:
+        sys.exit(str(e))
+    server.app, server.token = app, secrets.token_urlsafe(32)
+    url = ORIGIN + '/atlas-das-linhagens/'
+    print('Atlas Publicador disponível em ' + url, flush=True)
+    if not args.no_browser:
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == '__main__':
+    main()

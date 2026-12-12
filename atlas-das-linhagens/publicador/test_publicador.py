@@ -1,0 +1,104 @@
+"""Integration test with synthetic people and a local bare Git remote.
+
+Run: python3 test_publicador.py --portal-tools /path/to/official/clone
+Only copies two Python modules; creates and destroys a temporary fictitious portal.
+"""
+import argparse
+import base64
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+from server import Publisher, CAT, BIO, INDEX
+
+TOOLS = None
+GED = """0 HEAD
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Pessoa /Fictícia/
+1 _FSFTID KZJS-B46
+1 DEAT Y
+0 @I2@ INDI
+1 NAME Outra /Fictícia/
+1 _FSFTID ABCD-123
+1 DEAT Y
+0 @I3@ INDI
+1 NAME Pessoa /Protegida/
+1 _FSFTID ABCD-456
+1 _LIVING Y
+0 TRLR
+"""
+
+class LocalPublisher(Publisher):
+    def verify(self):
+        assert self.repo.name == 'portal-test'
+
+def git(repo, *args):
+    return subprocess.check_output(['git','-C',str(repo),*args], text=True, stderr=subprocess.DEVNULL).strip()
+
+def encode(data):
+    return base64.b64encode(data).decode()
+
+class Test(unittest.TestCase):
+    def test_full_flow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); repo = base/'portal-test'; remote = base/'remote.git'; home = base/'private'
+            home.mkdir()
+            git(base,'init','--bare',str(remote))
+            git(base,'init','-b','main',str(repo))
+            git(repo,'config','user.name','Test')
+            git(repo,'config','user.email','test@example.invalid')
+            for f in ('atualizar.py','gerar_catalogo.py'):
+                shutil.copy(TOOLS/f,repo/f)
+            (repo/'data').mkdir(); (repo/'galeria').mkdir()
+            (repo/CAT).write_text(json.dumps({'individuals':{},'meta':{},'legacyIds':{}}))
+            (repo/BIO).write_text('# Teste\n')
+            (repo/INDEX).write_text('[]')
+            git(repo,'add','.');git(repo,'commit','-m','fixture');git(repo,'remote','add','origin',str(remote));git(repo,'push','-u','origin','main')
+            app=LocalPublisher(repo)
+            from PIL import Image
+            pic=io.BytesIO();Image.new('RGB',(50,50),'blue').save(pic,'PNG')
+            raw=encode(GED.encode())
+            request={'gedcom':raw,'updateTree':True,'bios':[{'id':'ABCD-123','text':'Biografia fictícia.','base':''}],
+                     'photos':[{'id':'ABCD-123','data':encode(pic.getvalue()),'caption':'Teste','credit':'Teste','portrait':True}]}
+            invalid={**request,'gedcom':encode(GED.replace('1 _FSFTID ABCD-123\n','').encode())}
+            with self.assertRaisesRegex(ValueError,'FamilySearch'):
+                app.preview(invalid)
+            with self.assertRaisesRegex(ValueError,'não elegível'):
+                app.preview({**request,'bios':[{'id':'ABCD-456','text':'Privado','base':''}]})
+            result=app.preview(request);self.assertEqual(result['summary']['new'],2)
+            self.assertEqual(git(repo,'status','--porcelain'),'')
+            with self.assertRaisesRegex(ValueError,'expirada'):
+                app.publish({'plan':'wrong'})
+            with patch('pathlib.Path.home',return_value=home):
+                sent=app.publish({'plan':result['plan']})
+            self.assertTrue(sent['published'])
+            self.assertEqual(set(json.loads((repo/CAT).read_text())['individuals']),{'0','ABCD-123'})
+            self.assertIn('Biografia fictícia.',(repo/BIO).read_text())
+            self.assertEqual(len(json.loads((repo/INDEX).read_text())),1)
+            files=git(repo,'ls-tree','-r','--name-only','HEAD').splitlines()
+            self.assertFalse(any(x.endswith('.ged') for x in files))
+            self.assertEqual(len(list(home.rglob('*.ged'))),1)
+            self.assertEqual(git(repo,'rev-parse','HEAD'),git(repo,'rev-parse','origin/main'))
+            # Photo/biography-only publication must not touch the public tree.
+            second=app.preview({'gedcom':raw,'updateTree':False,'bios':[{'id':'ABCD-123','text':'Nova versão fictícia.','base':'Biografia fictícia.'}]})
+            self.assertEqual(second['files'],[BIO])
+            self.assertEqual(app.person({'id':'ABCD-123'})['biography'],'Biografia fictícia.')
+            # Block catalog orphan, dirty workspace and wrong destination.
+            with self.assertRaisesRegex(ValueError,'retiraria'):
+                app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})
+            (repo/'pending.txt').write_text('not staged')
+            with self.assertRaisesRegex(ValueError,'pendentes'):
+                app.preview(request)
+            with self.assertRaisesRegex(ValueError,'não é a cópia'):
+                Publisher(repo)
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--portal-tools',type=Path,required=True)
+    args=parser.parse_args();TOOLS=args.portal_tools.resolve()
+    unittest.main(argv=[__file__])

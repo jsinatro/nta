@@ -1,3 +1,9 @@
+# Atlas Publicador — v24 (piloto local)
+
+- Publicação local do Endogamia: GEDCOM público, rascunhos de biografias e fotografias, prévia e confirmação explícita.
+- IDs FamilySearch editáveis na ficha, com bloqueio de duplicação; sem alterações ao portal visitante.
+- Serviço local de publicação com proteção de origem, backup privado e Git sem envio forçado.
+
 # Histórico de mudanças
 
 ## Atlas v23 — Fundo neutro da árvore
