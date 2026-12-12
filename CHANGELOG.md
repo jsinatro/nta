@@ -1,3 +1,8 @@
+# Atlas v31 — Endogamia avançada
+
+- Comparação de coeficientes φ e F, análise de uniões em lote, candidatos a fundadores e rede familiar documental.
+- Premissas explícitas, bloqueios por inconsistência e exportações CSV privadas.
+
 # Atlas v30 — Visualizações complementares
 
 - Pedigree com posições numeradas, costados em CSV, genograma documental, cronologia individual/familiar, mapa esquemático offline de eventos e caminhos visuais de parentesco.
