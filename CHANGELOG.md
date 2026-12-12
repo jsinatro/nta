@@ -1,3 +1,8 @@
+# Atlas v30 — Visualizações complementares
+
+- Pedigree com posições numeradas, costados em CSV, genograma documental, cronologia individual/familiar, mapa esquemático offline de eventos e caminhos visuais de parentesco.
+- Preserva a árvore original e o fluxo de publicação.
+
 # Atlas v29 — Pesquisa e preservação
 
 - Importação revisável de pendências Crivo v1 e sessões privadas Prisma, sem aplicar correções.

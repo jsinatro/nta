@@ -79,3 +79,12 @@ Adotar organização, fluxos e conceitos; não copiar visual, textos, código, i
 - Checkpoints automáticos privados, por padrão a cada 5 revisões ou 24 horas quando houver edição; frequência ajustável (1/5/10), retenção (2/3/5) e teto de 180 MB por coleção. Banco IndexedDB separado com metadados leves, cópia do GEDCOM, original e anexos locais; sem histórico incluído no pacote. Falha de checkpoint não perde a edição gravada; aviso na tela de checkpoints. Restauração cria outra árvore, não sobrescreve a atual.
 - Histórico filtrável por descrição/revisão, exportação CSV e consulta por alterações no registro individual (não inclui alterações independentes de famílias). Mantém as 15 versões anteriores. Backups externos ainda devem ser baixados manualmente; a cópia automática não protege contra limpeza do navegador. Não envia dados à nuvem.
 - Testes de normalização, identificação, deduplicação, preservação e rotação; regressão do Publicador com novos dados privados e testes existentes. Próxima fase prioriza visualizações complementares.
+
+## Entrega v30 — Visualizações complementares
+
+- Nova seção Visualizações disponível também no modo simples e na ficha. A árvore original permanece intacta.
+- Pedigree de 2 a 7 gerações, numeração de Ahnentafel (2n pai, 2n+1 mãe), lacunas explícitas e identificação de ocorrências repetidas pelo ID GEDCOM. Origem selecionada segundo a mesma política documental da análise anterior; vínculos não biológicos explícitos e ambiguidades não são tratados como ascendência. Ciclos interrompidos e papéis contraditórios sinalizados.
+- Costados numerados por geração, exportáveis em CSV; genograma documental organizado por núcleos e níveis, identificando registro familiar e sexo sem inferir tipo de vínculo. Controles de zoom, rolagem nativa e tela cheia nos gráficos.
+- Cronologia individual e familiar com datas incertas separadas; datas do mesmo ano não têm prioridade presumida. Mapa esquemático offline de coordenadas vinculadas a lugares cadastrados, sem geocodificação automática, sem mapa-base cartográfico e sem inferência de itinerários. Eventos sem coordenadas explicitados.
+- Caminhos de parentesco independentes visualizados a partir da análise documental existente, com limites explícitos (50 ancestrais, até 4 exemplos por ancestral).
+- Próxima etapa: redes familiares conectadas, mapa-base geográfico offline e análise consanguínea em lote, com coeficientes somente quando os dados permitirem. Nenhuma mudança no site visitante.
