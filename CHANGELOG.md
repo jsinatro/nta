@@ -1,3 +1,9 @@
+# Atlas v32 — Publicação seletiva
+
+- Seleção independente de biografias e fotos/vínculos por lote; rascunhos não selecionados preservados.
+- Prévia invalidada quando a seleção muda; confirmação explícita de privacidade e de remoções públicas.
+- Mantém o serviço local, a lista de destinos autorizados e o portal visitante intactos.
+
 # Atlas v31 — Endogamia avançada
 
 - Comparação de coeficientes φ e F, análise de uniões em lote, candidatos a fundadores e rede familiar documental.

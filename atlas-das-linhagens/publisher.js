@@ -97,7 +97,7 @@ function decorate(id){if(!ready)return;const area=P.querySelector('.person-heade
 async function publishing(){
  if(opening)return;opening=true;
  try{
- const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);
+ const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);const chosen=new Set([...drafts.bios,...drafts.photos].map(x=>x.uid));
  W().dialog('Publicar no Endogamia Barbalhense',(box,error,d)=>{
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
  box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'));
@@ -107,15 +107,27 @@ async function publishing(){
  const tree=el('input');tree.type='checkbox';tree.checked=(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
  const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);
  const list=el('div');content.append(list);
+ const picked=v=>({key:v.key,bios:v.bios.filter(x=>chosen.has(x.uid)),photos:v.photos.filter(x=>chosen.has(x.uid))});
+ const signature=v=>JSON.stringify(v);
+ const selectionNotice=el('p','','edit-muted');
+ const invalidate=()=>{output.replaceChildren();selectionNotice.textContent='Selecione os rascunhos e gere uma nova prévia.'};
+ const selectionBar=el('div',undefined,'edit-actions');
+ selectionBar.append(button('Selecionar todos',()=>{for(const x of [...drafts.bios,...drafts.photos])chosen.add(x.uid);render();invalidate()}),button('Desmarcar todos',()=>{chosen.clear();render();invalidate()}));
+ content.insertBefore(selectionBar,list);content.insertBefore(selectionNotice,list);
+ box.append(el('p','Somente os itens marcados entram no lote. Os demais rascunhos continuam salvos. A árvore pública é uma opção independente.','edit-muted'));
  function render(){
- list.replaceChildren(el('p','Rascunhos: '+drafts.bios.length+' biografia(s) · '+drafts.photos.length+' foto(s).'));
+ const current=picked(drafts);
+ list.replaceChildren(el('p','Selecionados: '+current.bios.length+'/'+drafts.bios.length+' biografia(s) · '+current.photos.length+'/'+drafts.photos.length+' foto(s).'));
  for(const [type,items] of [['bios',drafts.bios],['photos',drafts.photos]])for(const item of items){
- const row=el('div',undefined,'edit-actions');row.append(el('span',(type==='bios'?'Biografia: ':item.existing?'Vincular foto: ':'Nova foto: ')+item.name+(item.filename?' — '+item.filename:'')));
- row.append(button('Remover rascunho',async()=>{if(!confirm('Descartar apenas este rascunho local?'))return;try{await change(key,v=>{v[type]=v[type].filter(x=>x.uid!==item.uid)});drafts=await read(key);render();output.replaceChildren()}catch(e){error.textContent=e.message}}));list.append(row)
+ const row=el('div',undefined,'edit-actions'),label=el('label',(type==='bios'?'Biografia: ':item.existing?'Vincular foto: ':'Nova foto: ')+item.name+(item.filename?' — '+item.filename:''));
+ const pick=el('input');pick.type='checkbox';pick.checked=chosen.has(item.uid);pick.onchange=()=>{if(pick.checked)chosen.add(item.uid);else chosen.delete(item.uid);render();invalidate()};label.prepend(pick);row.append(label);
+ if(item.requiresTree)row.append(el('small','Requer atualização da árvore pública.','edit-muted'));
+ row.append(button('Remover rascunho',async()=>{if(!confirm('Descartar apenas este rascunho local?'))return;try{await change(key,v=>{v[type]=v[type].filter(x=>x.uid!==item.uid)});chosen.delete(item.uid);drafts=await read(key);render();invalidate()}catch(e){error.textContent=e.message}}));list.append(row)
  }}
  render();
  let busy=false;
- function setBusy(on){busy=on;for(const b of box.querySelectorAll('button,input'))b.disabled=on;d.addEventListener('cancel',preventCancel)}
+ function setBusy(on){busy=on;for(const b of box.querySelectorAll('button,input'))b.disabled=on}
+ d.addEventListener('cancel',preventCancel);
  function preventCancel(e){if(busy)e.preventDefault()}
  async function finish(r,snapshot){
  output.replaceChildren(el('p',r.message));
@@ -126,7 +138,11 @@ async function publishing(){
  if(busy)return;if(pendingSnapshot){error.textContent='Repita o envio pendente primeiro.';return}setBusy(true);error.textContent='';output.replaceChildren(el('p','Validando acervo e sincronizando a cópia local…'));
  try{
  const current=active();if(current.id!==key)throw Error('O acervo mudou. Reabra a publicação.');
- const snapshot=await read(key), revision=current.revision;const result=await api('preview',{gedcom:AtlasAdvanced.encode64(current.bytes),updateTree:tree.checked,bios:snapshot.bios,photos:snapshot.photos});
+ const allDrafts=await read(key),snapshot=picked(allDrafts),revision=current.revision,updateTree=tree.checked;
+ if(!updateTree&&!snapshot.bios.length&&!snapshot.photos.length)throw Error('Selecione ao menos um rascunho ou a atualização da árvore.');
+ if(snapshot.bios.length>100||snapshot.photos.length>20)throw Error('O lote aceita até 100 biografias e 20 fotos/vínculos. Desmarque os excedentes.');
+ if(!updateTree&&snapshot.photos.some(x=>x.requiresTree))throw Error('Um item selecionado requer a árvore pública. Marque a atualização ou desmarque o item.');
+ const result=await api('preview',{gedcom:AtlasAdvanced.encode64(current.bytes),updateTree,bios:snapshot.bios,photos:snapshot.photos});
  output.replaceChildren();if(result.unchanged){output.append(el('p',result.message));return}
  const s=result.summary;output.append(el('h3','Revisão antes do envio'),el('p',result.tree?'Árvore: '+s.old+' → '+s.new+' pessoas públicas; '+s.added+' novas, '+s.modified+' alteradas, '+s.removed+' removidas. Famílias: '+s.families_old+' → '+s.families_new+'.':'A árvore pública não será alterada.'));
  for(const item of result.items)output.append(el('p',item));
@@ -134,15 +150,19 @@ async function publishing(){
  for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src=item.existing?'/api/gallery-image/'+encodeURIComponent(item.existing):'data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img);if(item.existing)details.append(el('p','Vínculo com arquivo existente; sem novo upload.'+(item.group?' Classificar como foto de grupo.':'')));else details.append(el('p',item.caption),el('p',item.credit));output.append(details)}
 
  output.append(el('p','Arquivos autorizados: '+result.files.join(', '),'edit-muted'));
+ const review=el('label',' Conferi o conteúdo selecionado, inclusive nomes de terceiros, legendas e fotografias, e autorizo sua divulgação pública.','edit-field'),accepted=el('input');accepted.type='checkbox';review.prepend(accepted);output.append(review);
+ let removal=null;
+ if(result.tree&&s.removed>0){const warning=el('label',' Confirmo a retirada de '+s.removed+' registro(s) do catálogo público.','edit-field');removal=el('input');removal.type='checkbox';warning.prepend(removal);output.append(el('p','Atenção: a árvore ficará com registros removidos. Confira se este é o GEDCOM mestre correto.','edit-error'),warning)}
  const confirmBtn=button('Confirmar e publicar',async()=>{if(busy)return;error.textContent='';try{
  const now=active(),fresh=await read(key);
- if(now.id!==key||now.revision!==revision||JSON.stringify(fresh)!==JSON.stringify(snapshot))throw Error('O acervo ou os rascunhos mudaram. Gere outra prévia.');
+ if(now.id!==key||now.revision!==revision||tree.checked!==updateTree||signature(fresh)!==signature(allDrafts)||signature(picked(fresh))!==signature(snapshot))throw Error('O acervo, os rascunhos ou a seleção mudaram. Gere outra prévia.');
+ if(!accepted.checked||(removal&&!removal.checked))throw Error('Confirme a revisão de privacidade e, se houver, a retirada de registros.');
  if(!confirm('Confirma publicar estes dados e imagens na internet?'))return;
  setBusy(true);await finish(await api('publish',{plan:result.plan}),snapshot);
  }catch(e){error.textContent=e.message}finally{setBusy(false)}},true);output.append(confirmBtn);
  }catch(e){output.replaceChildren();error.textContent=e.message}finally{setBusy(false)}
  },true));
- tree.onchange=()=>output.replaceChildren();
+ tree.onchange=invalidate;
  if(pendingSnapshot?.key===key){const snapshot=pendingSnapshot.snapshot;output.append(el('p','Há envio pendente nesta sessão.'),button('Repetir envio',async()=>{if(busy)return;setBusy(true);try{await finish(await api('retry',{}),snapshot)}catch(e){error.textContent=e.message}finally{setBusy(false)}}));}
 
  });
