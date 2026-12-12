@@ -97,3 +97,9 @@ Adotar organização, fluxos e conceitos; não copiar visual, textos, código, i
 - Matriz triangular até 2500 indivíduos (aprox. 25 MB em Float64); comparação usa apenas o fecho ancestral dos selecionados. Análise em lote limitada à árvore de até 2500 pessoas, com indicação de resultados não calculáveis e percentagem de uniões com φ positivo entre as calculáveis. Não confundir com prevalência populacional. Exportações CSV de comparação, uniões, F individual e fronteira ancestral.
 - Candidatos a fundadores: fronteira de ascendentes sem progenitores biológicos registrados no grafo documental; família candidata quando ambos os seus membros estão nessa fronteira e há filho no ramo analisado. Não é identificação de fundadores históricos. Rede documental interativa até 3 saltos familiares e 100 nós, sem duplicação de IDs, com zoom e tela cheia.
 - Testes de relações pai/filho, irmãos, meios-irmãos, primos, transmissão de endogamia, lacunas, adoções, vínculos contestados, ciclos e limites; testes DOM dos módulos e regressão do Publicador. Nenhum dado privado é transmitido. Cartografia de base offline e refinamento da rede continuam em evolução.
+
+## Entrega v32 — Publicação seletiva
+
+- Lotes independentes de biografias e fotos/vínculos, seleção individual ou coletiva, atualização opcional da árvore. Rascunhos não selecionados são preservados; a limpeza após confirmação usa apenas os UIDs do lote enviado.
+- Limites do servidor refletidos na interface, bloqueio de lotes vazios e aviso de itens que exigem atualização da árvore. Mudanças no acervo, rascunhos ou seleção invalidam a confirmação.
+- Revisão explícita da exposição pública e confirmação separada de remoções. Nenhuma mudança na geração de dados públicos, no serviço Python ou no portal visitante. Publicação continua restrita à edição local autenticada pelo serviço.
