@@ -90,7 +90,7 @@ function kinship(m,a,b){
  missing+=2-ps.length;if(m.uncertain.has(order[i]))assumed++;for(let j=0;j<i;j++)A[i*(i+1)/2+j]=(at(p,j)+at(q,j))/2;A[i*(i+1)/2+i]=1+at(p,q)/2;}
  return {phi:at(pos.get(a),pos.get(b))/2,fa:at(pos.get(a),pos.get(a))-1,fb:at(pos.get(b),pos.get(b))-1,ancestors:order.length,unknownParentSlots:missing,assumedOrigins:assumed};
 }
-function sourceInfo(m,r){let out=[];for(const [n,path] of walk(r))if(n.tag==='SOUR'){const s=m.ix.get(n.value);out.push({id:n.value,title:val(s,'TITL')||val(s,'ABBR')||n.value,page:val(n,'PAGE'),quality:val(n,'QUAY'),text:[...walk(n)].filter(([x])=>x.tag==='TEXT').map(([x])=>x.value).join(' | '),path});}return out;}
+function sourceInfo(m,r){let out=[];for(const [n,path] of walk(r))if(n.tag==='SOUR'){const s=m.ix.get(n.value);out.push({id:n.value,title:val(s,'TITL')||val(s,'ABBR')||n.value,page:val(n,'PAGE'),quality:val(n,'QUAY'),author:val(s,'AUTH'),publication:val(s,'PUBL'),urls:s?[...walk(s)].filter(([x])=>['WWW','_URL','URL'].includes(x.tag)).map(([x])=>x.value):[],text:[...walk(n)].filter(([x])=>x.tag==='TEXT').map(([x])=>x.value).join(' | '),path});}return out;}
 function evidence(m,a,b){const A=m.people.get(a),B=m.people.get(b),x=m.links.get(a),y=m.links.get(b),plus=[],minus=[],intersection=(a,b)=>[...a].filter(v=>b.has(v));let score=0;
  if(names(A).some(n=>names(B).some(k=>norm(k)===norm(n)))){plus.push('Nome ou variante coincidente');score+=1;}
  if(fsp(A).some(id=>fsp(B).includes(id))){plus.push('Mesmo identificador FamilySearch');score+=4;}else if(fs(A).length&&fs(B).length)minus.push('IDs FamilySearch diferentes (não provam identidade distinta)');
@@ -108,8 +108,14 @@ function evidence(m,a,b){const A=m.people.get(a),B=m.people.get(b),x=m.links.get
 }
 const uf={CE:'Ceará',PE:'Pernambuco',PB:'Paraíba',SP:'São Paulo',RJ:'Rio de Janeiro',MG:'Minas Gerais',BA:'Bahia',PI:'Piauí',RN:'Rio Grande do Norte',AL:'Alagoas',SE:'Sergipe',MA:'Maranhão',PR:'Paraná',SC:'Santa Catarina',RS:'Rio Grande do Sul',ES:'Espírito Santo',GO:'Goiás',DF:'Distrito Federal',MT:'Mato Grosso',MS:'Mato Grosso do Sul',PA:'Pará',AM:'Amazonas',AC:'Acre',RO:'Rondônia',RR:'Roraima',AP:'Amapá',TO:'Tocantins'};
 function place(s){let v=s.replace(/\s*[-/]\s*(?=[A-Z]{2}$)/,' , ').split(',').map(x=>x.trim());let last=v.at(-1);if(uf[last])v.splice(v.length-1,1,uf[last],'Brasil');else if(/^(brasil|brazil|brésil|brasile)$/i.test(last)){v[v.length-1]='Brasil';if(uf[v.at(-2)])v[v.length-2]=uf[v.at(-2)];}return v.join(', ');}
+function coordinate(tag,value){
+ const v=String(value||'').trim().toUpperCase(),lat=tag==='LATI',pos=lat?'N':'E',neg=lat?'S':'W',lim=lat?90:180;
+ const m=v.match(/^([NSEW+-]?)(\d+)(?:[.,](\d+))?$/);if(!m||!['',pos,neg,'+','-'].includes(m[1]))return {valid:false,text:value};
+ const integer=m[2].replace(/^0+(?=\d)/,''),decimal=m[3]||'',num=Number(integer+(decimal?'.'+decimal:''));if(!Number.isFinite(num)||num>lim)return {valid:false,text:value};
+ return {valid:true,text:([neg,'-'].includes(m[1])?neg:pos)+integer+(decimal?'.'+decimal:'')};
+}
 function audit(d){
- const m=model(d),cases=[],seen=new Set();const add=(module,kind,ids,description,opts={})=>{const key=module+'|'+kind+'|'+ids.slice().sort().join('~')+'|'+(opts.path?.join('.')||'')+'|'+(opts.discriminator||'');if(seen.has(key))return;seen.add(key);cases.push({key,module,kind,ids,description,...opts});};
+ const m=model(d),cases=[],seen=new Set();m.sourceUsage=new Map();const add=(module,kind,ids,description,opts={})=>{const key=module+'|'+kind+'|'+ids.slice().sort().join('~')+'|'+(opts.path?.join('.')||'')+'|'+(opts.discriminator||'');if(seen.has(key))return;seen.add(key);cases.push({key,module,kind,ids,description,...opts});};
  for(const e of validate(d,m))add('Parentescos',e.type,[e.id],e.detail,{severity:'alta',discriminator:e.detail});
  const buckets=new Map(),fids=new Map(),variants=new Map(),sourcegroups=new Map();
  function bucket(map,k,id){if(!k)return;if(!map.has(k))map.set(k,new Set());map.get(k).add(id);}
@@ -141,9 +147,16 @@ function audit(d){
  }}
  }
  for(const g of couples.values()){const a=[...g];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)add('Famílias','Mesmo casal',[a[i],a[j]],'Pode ser registro duplicado ou união sucessiva; examine os eventos.',{merge:true});}
- for(const r of d.roots){if(!r.id)continue;for(const [n,path] of walk(r)){if(n.tag==='DATE'){const x=date(n.value);if(x.valid===false||x.valid&&x.text!==n.value)add('Eventos',x.valid?'Padronizar data':'Data não reconhecida',[r.id],'Original: '+n.value,{path,proposal:x.valid?x.text:undefined});}
- if(n.tag==='PLAC'){const v=place(n.value);if(v!==n.value||n.value.split(',').filter(x=>x.trim()).length<3)add('Lugares','Local a revisar',[r.id],'Preservar denominação histórica; não inferir município.',{path,proposal:v!==n.value?v:undefined});bucket(variants,norm(n.value),n.value);
- const map=one(n,'MAP');if(map){let lat=val(map,'LATI'),lon=val(map,'LONG');let coord=(x,lim,dirs)=>new RegExp('^['+dirs+']\\d+(?:\\.\\d+)?$','i').test(x)&&Number(x.slice(1))<=lim;if(!coord(lat,90,'NS')||!coord(lon,180,'EW'))add('Lugares','Coordenada inválida',[r.id],lat+' / '+lon,{path});}}
+ for(const r of d.roots){if(!r.id)continue;for(const [n,path] of walk(r)){
+ if(path.length&&n.tag==='SOUR'&&m.ix.get(n.value)?.tag==='SOUR'){
+ if(!m.sourceUsage.has(n.value))m.sourceUsage.set(n.value,[]);
+ m.sourceUsage.get(n.value).push({owner:r.id,path,context:get(r,path.slice(0,-1))?.tag||r.tag,page:val(n,'PAGE'),quality:val(n,'QUAY'),transcription:[...walk(n)].filter(([x])=>x.tag==='TEXT').map(([x])=>x.value).join(' | ')});
+ }
+ if(n.tag==='DATE'){const x=date(n.value);if(x.valid===false||x.valid&&x.text!==n.value)add('Eventos',x.valid?'Padronizar data':'Data não reconhecida',[r.id],'Original: '+n.value,{path,field:'DATE',originalValue:n.value,discriminator:n.value,proposal:x.valid?x.text:undefined});}
+ if(n.tag==='PLAC'){const v=place(n.value);if(v!==n.value||n.value.split(',').filter(x=>x.trim()).length<3)add('Lugares',v!==n.value?'Padronizar local':'Local incompleto',[r.id],'Preservar denominação histórica; não inferir município.',{path,field:'PLAC',originalValue:n.value,discriminator:n.value,proposal:v!==n.value?v:undefined});bucket(variants,norm(n.value),n.value);
+ const map=one(n,'MAP');if(map&&(!one(map,'LATI')||!one(map,'LONG')))add('Lugares','Coordenada incompleta',[r.id],'MAP sem latitude ou longitude; não inferir.',{path});}
+ if(['LATI','LONG'].includes(n.tag)&&get(r,path.slice(0,-1))?.tag==='MAP'){const c=coordinate(n.tag,n.value);if(!c.valid||c.text!==n.value)add('Lugares',c.valid?'Padronizar coordenada':'Coordenada inválida',[r.id],c.valid?'Converter representação sem alterar o ponto geográfico ou arredondar.':'Coordenada fora do intervalo ou formato reconhecido; conferir fonte.',{path,field:n.tag,originalValue:n.value,discriminator:n.value,proposal:c.valid?c.text:undefined});}
+
  if(n.tag==='TEXT'&&/\b(padrinh[oa]s?|testemunh[ao]s?|declarante|vigário|padre)\b/i.test(n.value))add('Fontes','Papel documental citado',[r.id],'Texto menciona padrinho, testemunha, declarante ou clérigo. Identificar papel sem inferir que seja a pessoa principal.',{path});
  if(n.tag==='ASSO'||n.tag==='_ASSO')add('Fontes','Menção de pessoa',[r.id],'Papel: '+(val(n,'RELA')||val(n,'ROLE')||'não informado')+'; '+n.value,{path});
  }
@@ -157,6 +170,16 @@ function note(r,text,version){const chunks=[];for(const line of String(text).spl
  const n=node('NOTE',chunks.shift()?.value||'');n.children=chunks.map(x=>node(x.tag,x.value));r.children.push(n);}
 const bare=n=>JSON.stringify([n.tag,n.value,n.children.map(bare)]);
 function transaction(d,changes){const roots=d.roots.slice();for(const [i,n] of changes)roots[i]=n;return {...d,roots:roots.filter(Boolean)};}
+function recordPatch(a,b){
+ const x=new Map(),y=new Map(),out=[];for(let i=0;i<a.roots.length;i++){const r=a.roots[i];if(r.id)x.set(r.id,{r,i});}
+ for(let i=0;i<b.roots.length;i++){const r=b.roots[i];if(r.id)y.set(r.id,{r,i});}
+ for(const [k,v] of x){const w=y.get(k);if(!w||v.r!==w.r)out.push({k,old:v.r,oldIndex:v.i,next:w?.r||null,nextIndex:w?.i??-1});}
+ for(const [k,v] of y)if(!x.has(k))out.push({k,old:null,oldIndex:-1,next:v.r,nextIndex:v.i});return out;
+}
+function applyPatch(d,changes,forward){
+ const keys=new Set(changes.map(c=>c.k)),roots=d.roots.filter(r=>!keys.has(r.id||'!'+r.tag)),adds=changes.map(c=>({r:forward?c.next:c.old,i:forward?c.nextIndex:c.oldIndex})).filter(x=>x.r).sort((a,b)=>a.i-b.i);
+ for(const x of adds)roots.splice(x.i,0,x.r);return {...d,roots};
+}
 function merge(d,keep,remove,reason){
  if(!reason.trim())throw Error('Justificativa obrigatória.');if(keep===remove)throw Error('Escolha registros distintos.');
  const m=model(d),a=m.ix.get(keep),b=m.ix.get(remove);if(!a||!b||a.tag!==b.tag||!['INDI','FAM','SOUR'].includes(a.tag))throw Error('Registros incompatíveis.');
@@ -166,11 +189,13 @@ function merge(d,keep,remove,reason){
  if(val(a,'SEX')&&val(b,'SEX')&&val(a,'SEX')!==val(b,'SEX'))blockers.push('Sexo divergente: corrija ou documente separadamente antes de fundir.');
  if(x.parents.size&&y.parents.size&&([...x.parents].some(i=>!y.parents.has(i))||[...y.parents].some(i=>!x.parents.has(i))))blockers.push('Filiação diferente: resolva a divergência primeiro.');
  if(disjoint(bounded(a,'BIRT'),bounded(b,'BIRT')))blockers.push('Nascimento incompatível: revisar antes de fundir.');
+ for(const t of ['DEAT','CHR','BAPM'])if(disjoint(bounded(a,t),bounded(b,t)))blockers.push(t+' incompatível: revisar as evidências antes de fundir.');
  if(x.parents.size&&y.parents.size&&[...x.parents].every(i=>y.parents.has(i)))warnings.push('Pais em comum: possível irmão homônimo ou gêmeo. Exija documento independente.');
  }else if(a.tag==='FAM'){
  for(const t of ['HUSB','WIFE'])if(val(a,t)&&val(b,t)&&val(a,t)!==val(b,t))blockers.push('Parceiros distintos.');
  if(disjoint(bounded(a,'MARR'),bounded(b,'MARR')))blockers.push('Casamentos em datas distintas: possível união sucessiva.');
  }
+ if(a.tag==='SOUR')for(const t of ['TITL','ABBR','AUTH','PUBL','TEXT','DATA','REPO'])if(one(a,t)&&one(b,t)&&bare(one(a,t))!==bare(one(b,t)))blockers.push('Fonte com conteúdo distinto em '+t+': não fundir sem conciliação documental.');
  if(blockers.length)return {blockers,warnings};
  const main=clone(a),signature=new Set(main.children.map(bare));
  for(const n of b.children){if(signature.has(bare(n)))continue;
@@ -194,6 +219,7 @@ function correct(d,id,path,value,reason){
  if(!reason.trim())throw Error('Justificativa obrigatória.');if(/[\r\n\x00-\x1f]/.test(value)||value.length>200)throw Error('Campo deve ter uma linha e até 200 caracteres.');
  const i=d.roots.findIndex(r=>r.id===id);if(i<0)throw Error('Registro indisponível.');const r=clone(d.roots[i]),n=get(r,path);if(!n||!['DATE','PLAC','NAME','SEX','LATI','LONG'].includes(n.tag))throw Error('Selecione um campo textual permitido.');
  if(n.tag==='DATE'&&date(value).valid!==true)throw Error('Data não reconhecida. Preserve como nota ou investigue.');
+ if(['LATI','LONG'].includes(n.tag)&&(!coordinate(n.tag,value).valid||coordinate(n.tag,value).text!==value))throw Error('Coordenada deve estar no formato GEDCOM N/S ou E/W e dentro do intervalo.');
  if(n.tag==='SEX'&&!['M','F','U','X'].includes(value))throw Error('Sexo GEDCOM inválido.');
  if(n.tag==='NAME'&&value.split('/').length!==3)throw Error('Use Nome /Sobrenome/.');
  const old=n.value;set(n,value);if(n.tag==='NAME'){const [g,s]=value.split('/').map(x=>x.trim());for(const [t,v] of [['GIVN',g],['SURN',s]]){let k=one(n,t);if(k)set(k,v);else if(v)n.children.push(node(t,v));}}
@@ -209,8 +235,38 @@ function transfer(d,id,path,reason){
  if(n.tag==='DATE'&&parent.tag==='DEAT'&&!parent.value&&!parent.children.length)set(parent,'Y');
  const next=transaction(d,[[i,r]]),old=new Set(validate(d).map(e=>e.key)),bad=validate(next).filter(e=>!old.has(e.key));if(bad.length)throw Error(bad.map(e=>e.type+' '+e.id).join('; '));return next;
 }
+// Group only identical textual findings. Identity, family, source and kinship cases never enter a batch.
+function batchGroups(d,cases){
+ const ix=index(d),groups=new Map();
+ for(const c of cases){if(!['DATE','PLAC','LATI','LONG'].includes(c.field)||!Array.isArray(c.path)||c.ids.length!==1||c.merge)continue;
+ const r=ix.get(c.ids[0]),n=get(r,c.path);if(!n||n.tag!==c.field||n.value!==c.originalValue)continue;
+ const ambiguous=c.field==='DATE'&&[...n.value.matchAll(/(?:^|\s)(\d{1,2})[\/.-](\d{1,2})[\/.-]\d{4}(?=\s|$)/g)].some(m=>+m[1]<=12&&+m[2]<=12&&+m[1]!==+m[2]);
+ const canCorrect=typeof c.proposal==='string'&&c.proposal!==n.value&&!ambiguous&&(!/[\r\n\x00-\x1f]/.test(c.proposal))&&c.proposal.length<=200&&
+ (n.tag==='DATE'?date(n.value).valid===true&&date(n.value).text===c.proposal:n.tag==='PLAC'?place(n.value)===c.proposal:coordinate(n.tag,n.value).valid&&coordinate(n.tag,n.value).text===c.proposal);
+ const key=JSON.stringify([c.module,c.kind,n.tag,n.value,c.proposal??null,canCorrect]);
+ if(!groups.has(key))groups.set(key,{key,module:c.module,kind:c.kind,tag:n.tag,original:n.value,proposal:c.proposal,canCorrect,ambiguous,cases:[]});
+ groups.get(key).cases.push(c);
+ }return [...groups.values()].sort((a,b)=>b.cases.length-a.cases.length||a.original.localeCompare(b.original,'pt-BR'));
+}
+function batchReview(d,cases,action,reason){
+ if(!String(reason||'').trim())throw Error('Justificativa obrigatória.');
+ if(!['correct','separate','later','ignore'].includes(action))throw Error('Ação em grupo não permitida.');
+ if(!cases.length)throw Error('Nenhuma ocorrência selecionada.');
+ const groups=batchGroups(d,cases);if(groups.length!==1||groups[0].cases.length!==cases.length||new Set(cases.map(c=>c.key)).size!==cases.length)throw Error('Ocorrências diferentes, repetidas ou desatualizadas; reanalise antes de continuar.');
+ const group=groups[0];if(action==='correct'&&!group.canCorrect)throw Error('Este grupo não admite correção em lote; examine campo a campo.');
+ const ix=index(d),positions=new Map(d.roots.map((r,i)=>[r.id,i])),changed=new Map(),details=new Map(),oldErrors=validate(d);
+ if(oldErrors.some(e=>e.type==='ID duplicado'))throw Error('IDs duplicados: corrija a origem primeiro.');
+ for(const c of cases){const id=c.ids[0];if(!changed.has(id))changed.set(id,clone(ix.get(id)));const r=changed.get(id),n=get(r,c.path);
+ if(n.tag!==group.tag||n.value!==group.original)throw Error('Campo alterado durante a revisão.');
+ if(action==='correct')set(n,group.proposal);details.set(id,(details.get(id)||0)+1);
+ }
+ const status={correct:'Padronização aprovada',separate:'Preservado como registrado',later:'Investigar posteriormente',ignore:'Ocorrência ignorada'}[action];
+ for(const [id,r] of changed)note(r,'Crivo: revisão em lote — '+status+'; '+group.tag+' ('+details.get(id)+' ocorrência(s)), original: '+group.original+(action==='correct'?'; novo: '+group.proposal:'')+'. Justificativa: '+reason,d.version);
+ const next=transaction(d,[...changed].map(([id,r])=>[positions.get(id),r])),before=new Set(oldErrors.map(e=>e.key)),bad=validate(next).filter(e=>!before.has(e.key));if(bad.length)throw Error('Alteração bloqueada: '+bad[0].type);
+ return {next,records:changed.size,occurrences:cases.length,group};
+}
 function recordDecision(d,id,status,reason){if(!reason.trim())throw Error('Justificativa obrigatória.');const i=d.roots.findIndex(x=>x.id===id);if(i<0)return d;const r=clone(d.roots[i]);note(r,'Crivo: '+status+' — '+reason,d.version);return transaction(d,[[i,r]]);}
 function research(m,id){const r=m.people.get(id);if(!r)return [];const z=m.links.get(id),ev=events(r),where=uniq([...ev.map(x=>x.place),...[...z.parents,...z.spouses,...z.children].flatMap(x=>events(m.people.get(x)).map(e=>e.place))]).slice(0,8),sources=sourceInfo(m,r).slice(0,8),h=[];if(!dates(r,'BIRT').length)h.push('Buscar nascimento/batismo; priorizar as localidades e datas dos pais e irmãos.');if(!dates(r,'DEAT').length)h.push('Buscar óbito, sepultamento e inventário; conferir cônjuge e filhos.');if(!z.parents.size)h.push('Pesquisar filiação em batismo, casamento e óbito; comparar testemunhas e padrinhos.');if(where.length)h.push('Localidades registradas na rede familiar: '+where.join(' · '));for(const s of sources)h.push('Consultar documento original: '+s.title+(s.page?' — '+s.page:''));return h.length?h:['Revisar fontes originais, variantes e registros de parentes próximos.'];}
-return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,research,sourceInfo,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
+return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,research,sourceInfo,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
 })();
 if(typeof module!=='undefined')module.exports=Crivo;
