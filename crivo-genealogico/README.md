@@ -1,0 +1,62 @@
+# Crivo — auditoria genealógica NTA
+
+**Versão 0.1 · primeira implementação funcional**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
+
+## Uso
+
+Abra `index.html` com os arquivos desta pasta no mesmo diretório, ou sirva a raiz NTA por HTTP local. Escolha um GEDCOM UTF-8 5.5.1 ou 7.0. A demonstração é totalmente fictícia. Abra um módulo e tome decisões em lotes configuráveis (sete por padrão). Leia as evidências e a ficha, indique o documento consultado e visualize as alterações antes de confirmar. Uma fusão exige seleção de registro principal, justificativa, simulação sem novos problemas estruturais e confirmação adicional.
+
+Use **Salvar sessão JSON** para backup portátil. **Retomar sessão local** usa IndexedDB; o armazenamento pode ser removido pelo navegador. O GEDCOM original permanece na sessão e pode ser baixado. Os relatórios e sessões contêm informações privadas: não publique em repositórios ou sites. O relatório JSON inclui os achados, decisões e antes/depois. A exportação saneada exige zero alertas estruturais detectados; a exportação original permanece disponível.
+
+## Prisma: análise e arquitetura
+
+O Prisma existente (v2.0) é um HTML autocontido com análise, demografia, onomástica, geografia, editor, histórico e sessões. A detecção original de duplicidade usa nome e proximidade temporal; sua central não realiza fusões. O Crivo aproveita seus princípios de revisão assistida, processamento local e preservação dos registros, mas separa a arquitetura:
+
+- `engine.js`: árvore sintática GEDCOM, índices de registro, grafo familiar, regras, simulação e edição conservadora. Exportação por registros, sem reconstruir o GEDCOM a partir de uma projeção reduzida.
+- `app.js`: interface, fila, decisões, histórico por registros afetados, antes/depois, IndexedDB, importação e exportação.
+- `index.html`, `style.css`, `crivo-logo.svg`: identidade e interface próprias, tema NTA compartilhado por preferência local.
+- `tests/test.js`: testes executáveis sem dependências de terceiros. Dados fictícios e teste privado opcional.
+
+### Regras da primeira versão
+
+| Módulo | Implementação |
+| --- | --- |
+| Pessoas | nomes e variantes, IDs FS, nome incompleto, componentes divergentes, nomes próximos com vínculo comum, gêmeos potenciais, incompatibilidades de sexo/data/local, evidências e contraindicações. |
+| Parentescos | ponteiros, reciprocidade, família de origem múltipla, PEDI/STAT, isolados, ciclo, colapso de pedigree e vínculo com família existente. |
+| Famílias | mesmas pessoas em uniões diferentes, registro incompleto, ancestrais compartilhados e simulação de fusão. |
+| Eventos | datas gregorianas, qualificadores, datas impossíveis, eventos repetidos, nascimento/óbito/batismo/sepultamento, idades parentais, casamento, intervalos reduzidos. |
+| Lugares | UF explícita e país, espaços, hierarquia parcial, coordenadas inválidas; sem inferências geográficas não comprovadas. |
+| Fontes | registros de referência semelhantes, citações por página, transcrições, ASSO/RELA e menção textual de papéis; consolidação explícita. |
+
+A fila não é uma lista de erros confirmados. As decisões de manter separados, investigar, ignorar e corrigir ficam registradas. Casos resolvidos não reaparecem no filtro pendente; operações podem gerar novos achados. O progresso mede decisões registradas, não a qualidade do acervo. A tela individual fornece caminhos de pesquisa com base em eventos, parentes e fontes.
+
+### Endogamia
+
+Grafo relacional e grafo biológico são separados: PEDI BIRTH tem prioridade; vínculos adotivos/foster/sealing e origens com status contraditório não entram no cálculo biológico. Uma origem não explícita única é presumida apenas no modelo analítico e contabilizada como incerta. Origens concorrentes são excluídas do cálculo. A busca de caminhos é limitada a 6–8 gerações/4.096 caminhos. O colapso de pedigree significa um ancestral real reutilizado, não identidade duplicada.
+
+A coancestria (φ) e F são calculados por matriz tabular de parentesco aditivo nos ancestrais relevantes (até 1.800 registros): A(i,j) = (A(pai,j)+A(mãe,j))/2 e A(i,i) = 1 + A(pai,mãe)/2. φ(i,j)=A(i,j)/2; F(i)=A(i,i)-1. Fundadores desconhecidos são tratados como não aparentados; o resultado é condicional e pode subestimar parentesco ausente. A interface mostra a quantidade de posições parentais desconhecidas e origens presumidas. Caminhos não são prova de identidade nem de vínculo genético real.
+
+### Segurança e Atlas
+
+A simulação de fusão não altera o documento original: compara o grafo antes/depois, bloqueia ciclos, novos ponteiros quebrados, duplicação de papéis, filiações divergentes, sexo incompatível, datas de nascimento incompatíveis e casamentos sucessivos. Redireciona referências GEDCOM ao ID principal e conserva IDs anteriores em REFN/NOTEs e histórico. Nomes alternativos e citações são preservados. Divergências estruturais não resolvidas são bloqueadas; informações contraditórias em campos editáveis podem ser transferidas para nota com justificativa. A auditoria é conservadora, não um validador completo do esquema de todas as extensões.
+
+O Atlas segue utilizando seu próprio parser e editor; nenhum módulo do Atlas ou do portal é alterado. A exportação do Crivo mantém o formato GEDCOM original, IDs não fundidos, subestruturas desconhecidas, fontes, notas, mídia (referências, não arquivos físicos) e vínculos. Biografias contidas em notas/campos são preservadas; arquivos de biografia/foto externos não são transferidos pelo GEDCOM. A compatibilidade foi testada com o parser real do Atlas. O Crivo não publica o acervo.
+
+Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Referência de método de parentesco: [fastrel — kinship and relationship matrices](https://cran.r-project.org/web/packages/fastrel/fastrel.pdf).
+
+## Roadmap
+
+1. **Base funcional (entregue)** — parser preservador, seis módulos, grafo, assistente, simulação, decisões, exportação e testes.
+2. **Homologação de interface** — testar fluxo completo em navegadores desktop e mobile, acessibilidade, sessões extensas, desempenho e estabilidade. A interface foi checada sintaticamente; navegador headless indisponível neste ambiente de desenvolvimento.
+3. **Consolidação editorial avançada** — editar nomes com tipo, vínculos socioafetivos/duvidosos, edição de papéis específicos de padrinhos/testemunhas, separação de menções com reatribuição de citações, fontes associadas incorretamente, identificação de parentes sem vínculo explícito, comparar eventos e fontes campo a campo.
+4. **Gazetteer e documentação** — tabela local de localidades históricas, homônimas geográficas, geocodificação offline opcional, aliases validados, análise documental mais fina e agrupamento de ocorrências repetitivas.
+5. **Homologação GEDCOM e Atlas** — validador integral de esquema, GEDCOM 7 avançado, encodings legados, arquivos GEDZIP, regressão de IDs e arquivos anexos, integração de catálogo comercial e offline cache.
+
+## Testes
+
+```sh
+node crivo-genealogico/tests/test.js
+node crivo-genealogico/tests/test.js /caminho/privado/arvore.ged /caminho/parser_atlas.js
+```
+
+O teste privado lê o arquivo, compara projeções se um parser Atlas exportado como CommonJS for informado e imprime somente contagens. Nenhum arquivo privado é incluído nos testes versionados.
