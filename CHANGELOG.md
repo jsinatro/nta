@@ -1,3 +1,9 @@
+# Atlas Publicador — v25 (Galeria)
+
+- Galeria no menu do publicador, com busca, miniaturas e pessoas vinculadas.
+- Envio de nova fotografia pela ficha e vínculo de fotos já publicadas sem duplicar o arquivo.
+- Prévia de vínculos, proteção de privacidade e indicação de atualização da árvore para pessoa ainda não publicada.
+
 # Atlas Publicador — v24 (piloto local)
 
 - Publicação local do Endogamia: GEDCOM público, rascunhos de biografias e fotografias, prévia e confirmação explícita.

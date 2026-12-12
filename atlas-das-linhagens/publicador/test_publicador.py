@@ -85,6 +85,39 @@ class Test(unittest.TestCase):
             self.assertFalse(any(x.endswith('.ged') for x in files))
             self.assertEqual(len(list(home.rglob('*.ged'))),1)
             self.assertEqual(git(repo,'rev-parse','HEAD'),git(repo,'rev-parse','origin/main'))
+            # Reuse the published file for a second (new) person, without copying the picture.
+            photo = json.loads((repo/INDEX).read_text())[0]
+            filename = photo['file']
+            before = (repo/'galeria'/filename).read_bytes()
+            self.assertEqual(app.gallery({'id':'ABCD-123'})['photos'][0]['file'],filename)
+            self.assertEqual(app.gallery_photo(filename),before)
+            self.assertFalse(app.gallery({'id':'ABCD-789'})['personPublished'])
+            with self.assertRaises(ValueError):
+                app.gallery_photo('../private.ged')
+            extra = GED.replace('0 TRLR','0 @I4@ INDI\n1 NAME Novo /Fictício/\n1 _FSFTID ABCD-789\n1 DEAT Y\n0 TRLR')
+            link = {'id':'ABCD-789','existing':filename}
+            newraw = encode(extra.encode())
+            with self.assertRaisesRegex(ValueError,'ainda não está no portal'):
+                app.preview({'gedcom':newraw,'updateTree':False,'photos':[link]})
+            newplan=app.preview({'gedcom':newraw,'updateTree':True,'photos':[link]})
+            self.assertEqual(set(newplan['files']),{CAT,INDEX})
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':newplan['plan']})['published'])
+            updated=json.loads((repo/INDEX).read_text())
+            self.assertEqual(len(updated),1)
+            self.assertEqual(updated[0]['ids'],['ABCD-123','ABCD-789'])
+            self.assertEqual(updated[0]['credit'],photo['credit'])
+            self.assertEqual(updated[0]['portrait'],photo['portrait'])
+            self.assertEqual((repo/'galeria'/filename).read_bytes(),before)
+            self.assertEqual(len(list((repo/'galeria').glob('*.webp'))),1)
+            self.assertTrue(app.preview({'gedcom':newraw,'updateTree':False,'photos':[link]})['unchanged'])
+            with self.assertRaisesRegex(ValueError,'não elegível'):
+                app.preview({'gedcom':newraw,'updateTree':True,'photos':[{'id':'ABCD-456','existing':filename}]})
+            with self.assertRaisesRegex(ValueError,'inválido'):
+                app.preview({'gedcom':newraw,'updateTree':True,'photos':[{'id':'ABCD-789','existing':'../private.ged'}]})
+            root_link=app.preview({'gedcom':newraw,'updateTree':False,'photos':[{'id':'0','existing':filename}]})
+            self.assertEqual(root_link['files'],[INDEX])
+            raw = newraw
             # Photo/biography-only publication must not touch the public tree.
             second=app.preview({'gedcom':raw,'updateTree':False,'bios':[{'id':'ABCD-123','text':'Nova versão fictícia.','base':'Biografia fictícia.'}]})
             self.assertEqual(second['files'],[BIO])

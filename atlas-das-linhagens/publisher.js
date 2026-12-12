@@ -15,7 +15,7 @@ async function read(key){const d=await db();try{return await new Promise((resolv
 async function change(key,fn){const d=await db();try{await new Promise((resolve,reject)=>{const t=d.transaction('drafts','readwrite'),s=t.objectStore('drafts'),r=s.get(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Rascunho não salvo.'));r.onsuccess=()=>{const v=r.result||{key,bios:[],photos:[]};fn(v);s.put(v)}})}finally{d.close()}}
 function ident(a,id){const f=AtlasEdit.fields(decodeAtlasGedcom(a.bytes),id).familySearchId; if(!/^[A-Z0-9]+-[A-Z0-9]+$/.test(f))throw Error('Esta pessoa não tem ID FamilySearch válido. Abra Editar e preencha o ID, se conhecido.');return f==='KZJS-B46'?'0':f}
 function notice(message){W().dialog('Atlas Publicador',(box,error)=>{box.append(el('p',message,'edit-muted'),error)})}
-async function person(id,kind){
+async function person(id,kind,requiresTree=false){
  try{
  const a=active(), key=a.id, publicId=ident(a,id), draft=await read(key), name=people[id]?.name||id;
  if(kind==='bio'){
@@ -30,13 +30,64 @@ async function person(id,kind){
  box.append(el('p',name+' · '+publicId+' · use somente foto autorizada para publicação, sem pessoas protegidas.','edit-muted'));
  const form=el('form'),file=W().field(form,'Fotografia (JPG, PNG ou WebP)','photo','','file');file.accept='image/jpeg,image/png,image/webp';file.required=true;
  const caption=W().field(form,'Legenda / contexto','caption'),credit=W().field(form,'Crédito / procedência','credit'),portrait=W().field(form,'Usar como retrato individual','portrait',true,'checkbox');
- W().submit(form,box,error,d,async()=>{const f=file.files[0];if(!f||f.size>10*1024*1024)throw Error('Escolha uma fotografia de até 10 MB.');const data=AtlasAdvanced.encode64(await f.arrayBuffer());await change(key,v=>v.photos.push({id:publicId,data,caption:caption.value,credit:credit.value,portrait:portrait.checked,uid:crypto.randomUUID(),name,filename:f.name,mime:f.type}))},'Salvar rascunho');
+ W().submit(form,box,error,d,async()=>{const f=file.files[0];if(!f||f.size>10*1024*1024)throw Error('Escolha uma fotografia de até 10 MB.');const data=AtlasAdvanced.encode64(await f.arrayBuffer());await change(key,v=>v.photos.push({id:publicId,data,caption:caption.value,credit:credit.value,portrait:portrait.checked,uid:crypto.randomUUID(),name,filename:f.name,mime:f.type,requiresTree}))},'Salvar rascunho');
  });
  }
  }catch(e){notice(e.message)}
 }
+async function gallery(id){
+ try{
+ const a=active(),key=a.id,name=people[id]?.name||'Nenhuma pessoa selecionada';
+ let publicId='',identityError='';
+ try{publicId=ident(a,id)}catch(e){identityError=e.message}
+ const result=await api('gallery',{id:publicId}),draft=await read(key);
+ W().dialog('Galeria do portal',(box,error,d)=>{
+ box.append(el('p','Pessoa selecionada: '+name,'edit-muted'));
+ if(identityError)box.append(el('p',identityError,'edit-error'));
+ if(publicId){
+ const add=button('Enviar nova fotografia',()=>{d.close();person(id,'photo',!result.personPublished)},true);
+ box.append(add);
+ if(!result.personPublished)box.append(el('p','Esta pessoa ainda não está publicada. Ao publicar a foto ou o vínculo, marque Atualizar a árvore pública.','edit-muted'));
+ }
+ box.append(el('h3','Vincular fotografia já existente'),el('p','Selecione uma foto do acervo publicado. O mesmo arquivo poderá aparecer nas fichas de várias pessoas, sem duplicação.','edit-muted'));
+ const search=el('input');search.type='search';search.placeholder='Buscar por pessoa, legenda ou crédito';search.setAttribute('aria-label','Buscar fotografia existente');search.style.width='100%';
+ const count=el('p','','edit-muted'),list=el('div',undefined,'atlas-gallery-picker');Object.assign(list.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(175px,1fr))',gap:'10px',maxHeight:'52vh',overflowY:'auto'});
+ const pending=new Set(draft.photos.filter(x=>x.id===publicId&&x.existing).map(x=>x.existing));
+ function normalize(text){return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+ function render(){
+ const query=normalize(search.value.trim());const filtered=result.photos.filter(x=>normalize([x.title,x.caption,x.credit,x.file,...x.people].join(' ')).includes(query));
+ count.textContent=filtered.length+' fotografia(s) encontrada(s)';list.replaceChildren();
+ for(const photo of filtered){
+ const card=el('section',undefined,'atlas-gallery-choice');Object.assign(card.style,{border:'1px solid var(--border)',borderRadius:'8px',padding:'8px',display:'flex',flexDirection:'column',gap:'6px',minWidth:'0'});
+ const image=el('img');image.src='/api/gallery-image/'+encodeURIComponent(photo.file);image.alt=photo.title||'Fotografia publicada';image.loading='lazy';Object.assign(image.style,{width:'100%',height:'130px',objectFit:'contain',background:'var(--surface)',borderRadius:'5px'});
+ card.append(image,el('strong',photo.title||photo.file));
+ if(photo.caption)card.append(el('small',photo.caption));
+ if(photo.credit)card.append(el('small','Crédito: '+photo.credit));
+ if(photo.people.length)card.append(el('small','Vinculada a: '+photo.people.join(', ')));
+ const linked=photo.ids.includes(publicId),staged=pending.has(photo.file);
+ if(linked||staged){card.append(el('p',linked?'Já vinculada a esta pessoa':'Vínculo salvo como rascunho','edit-muted'))}
+ else if(publicId){
+ const form=el('div');let group;
+ if(photo.portrait){const label=el('label',' Marcar como foto de grupo');group=el('input');group.type='checkbox';label.prepend(group);label.title='Isso altera a classificação da foto para todas as pessoas vinculadas';form.append(label)}
+ const link=button('Vincular a '+name,async()=>{
+ link.disabled=true;error.textContent='';
+ try{
+ if(W().getActive()?.id!==key)throw Error('O acervo mudou. Reabra a Galeria.');
+ await change(key,v=>{if(!v.photos.some(x=>x.id===publicId&&x.existing===photo.file))v.photos.push({id:publicId,existing:photo.file,filename:photo.file,group:!!group?.checked,requiresTree:!result.personPublished,uid:crypto.randomUUID(),name})});
+ pending.add(photo.file);render();
+ }catch(e){error.textContent=e.message;link.disabled=false}
+ });
+ link.style.whiteSpace='normal';form.append(link);card.append(form);
+ }
+ list.append(card);
+ }
+ }
+ search.oninput=render;box.append(search,count,list,error);render();
+ });
+ }catch(e){notice(e.message)}
+}
 function decorate(id){if(!ready)return;const area=P.querySelector('.person-header .edit-actions');if(!area||area.querySelector('.atlas-publisher-actions'))return;
- const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Foto do portal',()=>person(id,'photo')));area.append(div)
+ const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Galeria do portal',()=>gallery(id)));area.append(div)
 }
 async function publishing(){
  if(opening)return;opening=true;
@@ -45,13 +96,13 @@ async function publishing(){
  W().dialog('Publicar no Endogamia Barbalhense',(box,error,d)=>{
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
  box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'),content,output,actions,error);
- const tree=el('input');tree.type='checkbox';tree.checked=!drafts.bios.length&&!drafts.photos.length;
+ const tree=el('input');tree.type='checkbox';tree.checked=(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
  const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);
  const list=el('div');content.append(list);
  function render(){
  list.replaceChildren(el('p','Rascunhos: '+drafts.bios.length+' biografia(s) · '+drafts.photos.length+' foto(s).'));
  for(const [type,items] of [['bios',drafts.bios],['photos',drafts.photos]])for(const item of items){
- const row=el('div',undefined,'edit-actions');row.append(el('span',(type==='bios'?'Biografia: ':'Foto: ')+item.name+(item.filename?' — '+item.filename:'')));
+ const row=el('div',undefined,'edit-actions');row.append(el('span',(type==='bios'?'Biografia: ':item.existing?'Vincular foto: ':'Nova foto: ')+item.name+(item.filename?' — '+item.filename:'')));
  row.append(button('Remover rascunho',async()=>{if(!confirm('Descartar apenas este rascunho local?'))return;try{await change(key,v=>{v[type]=v[type].filter(x=>x.uid!==item.uid)});drafts=await read(key);render();output.replaceChildren()}catch(e){error.textContent=e.message}}));list.append(row)
  }}
  render();
@@ -72,7 +123,7 @@ async function publishing(){
  const s=result.summary;output.append(el('h3','Revisão antes do envio'),el('p',result.tree?'Árvore: '+s.old+' → '+s.new+' pessoas públicas; '+s.added+' novas, '+s.modified+' alteradas, '+s.removed+' removidas. Famílias: '+s.families_old+' → '+s.families_new+'.':'A árvore pública não será alterada.'));
  for(const item of result.items)output.append(el('p',item));
  for(const item of snapshot.bios){const details=el('details'),summary=el('summary','Revisar texto: '+item.name),pre=el('pre',item.text);pre.style.whiteSpace='pre-wrap';details.append(summary,pre);output.append(details)}
- for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src='data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img,el('p',item.caption),el('p',item.credit));output.append(details)}
+ for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src=item.existing?'/api/gallery-image/'+encodeURIComponent(item.existing):'data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img);if(item.existing)details.append(el('p','Vínculo com arquivo existente; sem novo upload.'+(item.group?' Classificar como foto de grupo.':'')));else details.append(el('p',item.caption),el('p',item.credit));output.append(details)}
 
  output.append(el('p','Arquivos autorizados: '+result.files.join(', '),'edit-muted'));
  const confirmBtn=button('Confirmar e publicar',async()=>{if(busy)return;error.textContent='';try{
@@ -92,7 +143,7 @@ async function publishing(){
 async function init(){
  if(!local)return;
  const b=document.getElementById('atlas-publish');if(!b)return;
- try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
+ try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
 }
 return {init,decorate};
 })();
