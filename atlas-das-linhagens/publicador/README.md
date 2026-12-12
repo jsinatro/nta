@@ -33,3 +33,7 @@ O GEDCOM mestre não fica no repositório público. O Atlas salva o acervo e man
 A prévia bloqueia identificadores duplicados, conflitantes ou inválidos e remoções que deixariam fotos/biografias publicadas órfãs. O serviço não descarta alterações Git existentes nem usa envio forçado. Se o commit foi criado e o envio falhou, use **Repetir envio** na mesma sessão do serviço e da página. Se o serviço foi fechado após falha, a cópia oficial mantém o commit; revise-o usando o atualizador antigo/terminal antes de uma nova publicação. O piloto não resolve conflitos automaticamente.
 
 Não faça upload de GEDCOM mestre ao GitHub, não exponha o serviço local na rede e só publique conteúdo com autorização. Este piloto não modifica o portal nem substitui o atualizador anterior até homologação.
+
+## Compatibilidade com o portal atual
+
+O Publicador v27 reconhece IDs permanentes pelo campo REFN do livro e por identificadores Atlas/FamilySearch já existentes (inclusive notas FamilySearch do mestre privado). Mantém o gerador de privacidade do portal; quando houver gerador SEO oficial, inclui os arquivos públicos gerados a partir do catálogo filtrado na prévia e no commit, sem ler o GEDCOM bruto para o SEO. Biografias e tarefas particulares da Central não são publicadas automaticamente.

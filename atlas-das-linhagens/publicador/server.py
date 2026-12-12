@@ -26,8 +26,9 @@ CAT = 'data/catalogo-publico.json'
 BIO = 'biografias.md'
 INDEX = 'galeria/indice.json'
 ALLOWED = re.compile(r'(?:data/catalogo-publico\.json|biografias\.md|galeria/indice\.json|galeria/[A-Za-z0-9-]+\.webp)')
-ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+)')
+ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+|EB-(?:[0-9]+(?:-[A-Z0-9]+)*|EXT-[0-9]+))')
 ORIGIN = f'http://127.0.0.1:{PORT}'
+SEO_ALLOWED = re.compile(r'(?:sitemap\.xml|seo-manifest\.json|metodologia\.html|(?:pessoas/[A-Za-z0-9-]+|familias/[a-z0-9-]+|tag/[a-z0-9-]+|[a-z0-9-]+)/index\.html)')
 PHOTO = re.compile(r'[A-Za-z0-9-]+\.webp')
 STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
 
@@ -99,10 +100,10 @@ class Publisher:
         return self.git('rev-parse', 'HEAD')
 
     def path(self, name):
-        if not ALLOWED.fullmatch(name):
+        if not (ALLOWED.fullmatch(name) or SEO_ALLOWED.fullmatch(name)):
             raise ValueError('Arquivo público não autorizado.')
         p = self.repo / name
-        if p.is_symlink() or p.parent.is_symlink() or not p.resolve().is_relative_to(self.repo):
+        if p.is_symlink() or any(q.is_symlink() for q in p.parents if q != self.repo and q.is_relative_to(self.repo)) or not p.resolve().is_relative_to(self.repo):
             raise ValueError('Destino público inválido.')
         return p
 
@@ -155,6 +156,8 @@ class Publisher:
         # The local clone may have just fast-forwarded to the new catalog generator.
         importlib.invalidate_caches()
         self.gen = importlib.reload(self.gen)
+        if 'gerar_seo' in sys.modules:
+            importlib.reload(sys.modules['gerar_seo'])
         self.up = importlib.reload(self.up)
         if getattr(self.gen, 'IDENTITY_VERSION', 0) < 2:
             raise ValueError('A cópia oficial ainda não contém a atualização de IDs Atlas. Atualize o portal e tente novamente.')
@@ -261,6 +264,20 @@ class Publisher:
             changes[INDEX] = dump(gallery)
         if not changes:
             return {'unchanged': True, 'message': 'Não há alterações públicas para publicar.'}
+        # New portal revisions generate static, indexable pages in addition to the catalogue.
+        # Derive these exclusively from the public projection selected for this publication.
+        if callable(getattr(self.up, 'seo_changes', None)):
+            seo = self.up.seo_changes(db if update else previous, bios, gallery, self.repo)
+            if seo:
+                for path, content in seo.items():
+                    name = Path(path).relative_to(self.repo).as_posix()
+                    if not SEO_ALLOWED.fullmatch(name) or name in changes:
+                        raise ValueError('O gerador retornou um destino SEO não autorizado.')
+                    self.path(name)
+                    if content is None and not re.fullmatch(r'(?:pessoas/[A-Za-z0-9-]+|(?:josefa-alves-de-sousa|reinaldo-severino-de-sousa|severo-de-sousa-lima-mestre-sousa))/index\.html', name):
+                        raise ValueError('O gerador solicitou exclusão de um arquivo não autorizado.')
+                    changes[name] = content
+                items.append(f'{len(seo)} página(s)/índice(s) públicos gerados com os dados autorizados.')
         plan_id = secrets.token_urlsafe(32)
         self.plan = (plan_id, time.monotonic(), head, changes, raw)
         return {'plan': plan_id, 'tree': update, 'summary': summary, 'items': items, 'files': sorted(changes)}
@@ -286,7 +303,11 @@ class Publisher:
                 f.write(raw)
         self.plan = None
         for name, content in changes.items():
-            self.up.write_atomic(self.path(name), content)
+            path = self.path(name)
+            if content is None:
+                path.unlink(missing_ok=True)
+            else:
+                self.up.write_atomic(path, content)
         self.git('add', '--', *changes)
         staged = set(self.git('diff', '--cached', '--name-only').splitlines())
         if not staged or not staged.issubset(changes):

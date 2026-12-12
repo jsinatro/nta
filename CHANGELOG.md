@@ -1,3 +1,11 @@
+# Atlas v27 — Central genealógica
+
+- Central de 14 módulos, modos simples e avançado, índices de pesquisa e navegação integrada.
+- Planos de pesquisa, notas Crivo, biografia particular, retratos, mídias reutilizáveis, edição de casamento, nomes e associações.
+- Ancestrais repetidos, caminhos independentes de parentesco, costados CSV e relatórios.
+- Compatibilidade Publicador com numeração do livro, FamilySearch em nota privada e SEO do portal.
+- Plano modular em docs/ATLAS-EVOLUCAO.md; edição visitante preservada.
+
 # Atlas Publicador — v26 (identidade independente)
 
 - ID Atlas permanente no GEDCOM para novos registros e para pessoas sem identificação FamilySearch válida.
