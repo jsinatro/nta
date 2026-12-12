@@ -1,3 +1,11 @@
+# Atlas v29 — Pesquisa e preservação
+
+- Importação revisável de pendências Crivo v1 e sessões privadas Prisma, sem aplicar correções.
+- Prévia, seleção por pessoa, justificativas e deduplicação de tarefas.
+- Checkpoints automáticos rotativos locais, configuração, download e restauração como nova árvore.
+- Histórico filtrável, CSV e consulta por registro individual.
+- Contrato de intercâmbio em docs/CRIVO-ATLAS-INTERCAMBIO.md e regressão de privacidade do Publicador.
+
 # Atlas v28 — Base documental conectada
 
 - Eventos individuais e familiares editáveis, com citações específicas e compartilhamento explícito de eventos coletivos.
