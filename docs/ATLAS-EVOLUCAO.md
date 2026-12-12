@@ -59,3 +59,14 @@ Adotar organização, fluxos e conceitos; não copiar visual, textos, código, i
 - Publicador: `python3 atlas-das-linhagens/publicador/test_publicador.py --portal-tools /caminho/da/copia-do-portal` (repositório Git temporário e fictício, não publica dados reais).
 - Sintaxe JS e manifesto do service worker. Teste DOM simulado não equivale à homologação visual em Firefox/Chromium ou celular real; essa etapa permanece explícita.
 - Executar regressões, comparar arquivos modificados e não atualizar a edição visitante sem solicitação independente. Nenhum dado privado, token ou credencial deve entrar no repositório.
+
+## Entrega v28 — Base documental conectada
+
+- Cadastro de eventos individuais e familiares na Central e na ficha; edição específica de data, lugar, classificação, descrição e citações, com confirmação para registrar uma segunda versão de fatos vitais.
+- Eventos coletivos (residência, censo, migrações e eventos personalizados) compartilhados explicitamente entre indivíduos. Cada participante mantém uma projeção GEDCOM convencional e as próprias citações e notas. O identificador privado `_AEVENT` liga os registros; edição coletiva exige confirmação. Não são mesclados eventos semelhantes automaticamente.
+- Lugares independentes `_APLACE`, hierarquia, coordenadas opcionais e vínculos explícitos; a representação textual PLAC é mantida para interoperabilidade. Renomear um cadastro atualiza somente os eventos vinculados; lugares textuais importados não são unificados por semelhança. Ciclos e alterações que possam comprometer metadados originais são bloqueados.
+- Repositórios documentais REPO editáveis, associados a fontes com código de chamada CALN. Citação diretamente no evento selecionado, sem duplicar a fonte.
+- Marcadores individuais privados `_ATAG` e um filtro de pessoas salvo por coleção no navegador.
+- Operações preservam campos subordinados não editados; a interface legada direciona fatos ao editor novo e impede edição avulsa de eventos vinculados. Extensões Atlas podem não ser preservadas por outros programas.
+- Testes com GEDCOM 5.5.1/7: eventos coletivos, hierarquia, ciclos, citações, repositórios, marcadores, preservação de campos desconhecidos e regressão da Central. Regressão do Publicador com recorte público verifica que os identificadores e metadados documentais privados não aparecem no catálogo. O site visitante não foi alterado.
+- Em aberto na fase documental: edição estruturada de endereços compostos e notas multilinha nos novos cadastros, gestão de versões contraditórias em interface comparativa, listas salvas múltiplas e filtros combinados, desvinculação/gestão completa dos grupos compartilhados, documentação completa das extensões GEDCOM 7. A fase seguinte priorizará Crivo e preservação.

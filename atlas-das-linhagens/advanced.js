@@ -2,6 +2,7 @@
 const AtlasAdvanced=(()=>{
 const W=AtlasWorkspace,{el,dialog,field,submit,values,change,download}=W;
 function factEditor(id,item=null){
+ if(typeof AtlasRecordUI!=='undefined'){const d=AtlasEdit.parse(decodeAtlasGedcom(activeBytes)),e=item?AtlasRecords.events(d).find(e=>e.record===id&&e.index===item.index):null;if(!item||e){AtlasRecordUI.eventForm(id,e);return}}
  dialog(item?'Editar fato':'Adicionar fato',(box,error,d)=>{
   const form=el('form'),tag=field(form,'Tipo de fato','tag',item?.tag||'RESI','select',Object.entries(AtlasEdit.factTypes));
   if(item)tag.disabled=true;
