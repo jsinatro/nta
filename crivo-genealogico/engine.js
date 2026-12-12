@@ -1,0 +1,216 @@
+/* Crivo — motor independente, sem chamadas de rede. */
+'use strict';
+const Crivo=(()=>{
+const MODS=['Pessoas','Parentescos','Famílias','Eventos','Lugares','Fontes'];
+const P=/^@[^@\s]+@$/, L=/^(\d+) (?:(@[^@\s]+@) )?([A-Za-z0-9_]+)(?: (.*))?$/;
+const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\//g,' ').replace(/\s+/g,' ').trim();
+const uniq=a=>[...new Set(a.filter(Boolean))], kids=(n,t)=>n?.children?.filter(x=>x.tag===t)||[], one=(n,t)=>kids(n,t)[0], val=(n,t)=>one(n,t)?.value||'', refs=(n,t)=>kids(n,t).map(x=>x.value), node=(tag,value='',children=[])=>({tag,value,children,id:null});
+const clone=x=>JSON.parse(JSON.stringify(x));
+function* walk(n,path=[]){yield [n,path];for(let i=0;i<n.children.length;i++)yield*walk(n.children[i],[...path,i]);}
+function parse(text){
+ const roots=[],stack=[];let line=0;
+ for(const raw of text.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n$/,'').split('\n')){
+  line++;const m=L.exec(raw);if(!m)throw Error('Linha '+line+' inválida; arquivo original não alterado.');
+  const level=+m[1],n={tag:m[3],id:m[2]||null,value:m[4]||'',children:[],raw};
+  if(level>stack.length)throw Error('Salto de nível na linha '+line);
+  stack.length=level;if(!level)roots.push(n);else stack[level-1].children.push(n);stack.push(n);
+ }
+ if(roots[0]?.tag!=='HEAD'||roots.at(-1)?.tag!=='TRLR')throw Error('HEAD/TRLR ausente.');
+ const version=val(one(roots[0],'GEDC'),'VERS');if(!/^5\.5(?:\.1)?$|^7\.0(?:\.\d+)?$/.test(version))throw Error('Versão não suportada: '+version);
+ return {roots,version,original:text};
+}
+function render(n,l=0){return [n.raw??(l+' '+(n.id?n.id+' ':'')+n.tag+(n.value?' '+n.value:'')),...n.children.flatMap(c=>render(c,l+1))]}
+const serialize=d=>d.roots.flatMap(r=>render(r)).join('\n')+'\n';
+const index=d=>new Map(d.roots.filter(x=>x.id).map(x=>[x.id,x]));
+const get=(n,path)=>path.reduce((x,i)=>x?.children[i],n);
+const set=(n,v)=>{n.value=v;delete n.raw};
+const names=r=>kids(r,'NAME').map(n=>n.value.replace(/\//g,' ').replace(/\s+/g,' ').trim());
+const label=r=>names(r)[0]||r?.id||'Sem nome';
+const fs=r=>uniq([...refs(r,'_FSFTID'),...refs(r,'_FSID'),...kids(r,'EXID').filter(n=>/familysearch/i.test(val(n,'TYPE'))).map(n=>n.value)]);
+const dates=(r,t)=>kids(r,t).map(e=>val(e,'DATE')).filter(Boolean);
+const events=r=>r.children.filter(x=>one(x,'DATE')||one(x,'PLAC')).map(x=>({tag:x.tag,date:val(x,'DATE'),place:val(x,'PLAC')}));
+const fsp=r=>r?fs(r):[];
+const months='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '),pt='JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split(' ');
+function date(s){
+ const original=s,s0=s.trim().toUpperCase();let v=s0.replace(/^(?:CERCA DE|APROX\.?|C\.)\s+/,'ABT ').replace(/^ANTES DE /,'BEF ').replace(/^(?:DEPOIS DE|APÓS) /,'AFT ').replace(/^ENTRE (.+) E (.+)$/,'BET $1 AND $2');
+ const atom=x=>{x=x.replace(/\bDE\b/g,' ').replace(/\s+/g,' ').trim();let a=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(a){const m=+a[2];if(m<1||m>12)return null;x=a[1]+' '+months[m-1]+' '+a[3];}
+ const full=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];x=x.split(' ').map(t=>pt.includes(t)?months[pt.indexOf(t)]:full.includes(t)?months[full.indexOf(t)]:t).join(' ');
+ a=x.match(/^(?:(\d{1,2}) )?(?:(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) )?(\d{1,4})$/);
+ if(!a||+a[3]<1||a[1]&&!a[2])return null;
+ let y=+a[3],m=months.indexOf(a[2])+1,day=+a[1]||0,leap=y%4===0&&(y%100!==0||y%400===0),max=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(a[1]&&(day<1||day>max[m-1]))return null;
+ const f=(mm,dd)=>y*10000+mm*100+dd;return {text:[day?String(day).padStart(2,'0'):'',a[2],a[3]].filter(Boolean).join(' '),lo:f(m||1,day||1),hi:f(m||12,day||(m?max[m-1]:31))};};
+ let range=v.match(/^(BET|FROM) (.+) (AND|TO) (.+)$/);if(range){const a=atom(range[2]),b=atom(range[4]);return a&&b&&a.lo<=b.hi&&((range[1]==='BET')===(range[3]==='AND'))?{valid:true,text:range[1]+' '+a.text+' '+range[3]+' '+b.text,lo:a.lo,hi:b.hi}: {valid:false,text:original};}
+ let q=v.match(/^(ABT|BEF|AFT|EST|CAL|FROM|TO) (.+)$/);if(q){const a=atom(q[2]);if(!a)return {valid:false,text:original};return {valid:true,text:q[1]+' '+a.text,lo:q[1]==='FROM'?a.lo:q[1]==='AFT'?a.hi+1:-Infinity,hi:q[1]==='TO'?a.hi:q[1]==='BEF'?a.lo-1:Infinity};}
+ if(/^\(|^@#D|^(?:JULIAN|HEBREW|FRENCH_R)/.test(v))return {valid:null,text:original};
+ const a=atom(v);return a?{valid:true,...a}:{valid:false,text:original};
+}
+const bounded=(r,t)=>dates(r,t).map(date).filter(x=>x.valid&&Number.isFinite(x.lo)&&Number.isFinite(x.hi));
+const disjoint=(a,b)=>a.length&&b.length&&a.every(x=>b.every(y=>x.hi<y.lo||y.hi<x.lo));
+const before=(a,b)=>a.some(x=>b.some(y=>x.hi<y.lo));
+const yr=x=>Math.floor(x/10000);
+function model(d){
+ const ix=index(d),people=new Map([...ix].filter(([,r])=>r.tag==='INDI')),families=new Map([...ix].filter(([,r])=>r.tag==='FAM'));
+ const links=new Map([...people.keys()].map(id=>[id,{parents:new Set(),spouses:new Set(),children:new Set(),origins:[],unions:[]}]));
+ for(const [fid,f] of families){const ps=uniq([...refs(f,'HUSB'),...refs(f,'WIFE')]).filter(x=>people.has(x));
+ for(const p of ps){const z=links.get(p);z.unions.push(fid);for(const x of ps)if(x!==p)z.spouses.add(x);for(const c of refs(f,'CHIL'))if(people.has(c))z.children.add(c);}
+ for(const c of uniq(refs(f,'CHIL'))){if(!people.has(c))continue;const z=links.get(c),fc=kids(people.get(c),'FAMC').find(n=>n.value===fid),pedi=val(fc,'PEDI').toUpperCase(),stat=val(fc,'STAT').toUpperCase();
+ z.origins.push({fid,ps,pedi,stat});for(const x of ps)z.parents.add(x);}
+ }
+ // Biological model: explicit BIRTH preferred, other PEDI excluded, unspecified only if unique; ambiguous origins omitted.
+ const bio=new Map(),uncertain=new Set();
+ for(const [id,z] of links){const ok=z.origins.filter(x=>!x.stat||x.stat==='PROVEN').filter(x=>!x.pedi||x.pedi==='BIRTH'),explicit=ok.filter(x=>x.pedi==='BIRTH'),choice=explicit.length?explicit:ok;
+ const sets=uniq(choice.map(x=>x.ps.slice().sort().join('|')));if(sets.length===1&&choice[0].ps.length<=2){bio.set(id,choice[0].ps);if(!choice[0].pedi||choice[0].ps.length<2)uncertain.add(id);}else{bio.set(id,[]);if(choice.length||z.origins.length)uncertain.add(id);}}
+ return {ix,people,families,links,bio,uncertain};
+}
+function topology(graph){const inD=new Map([...graph.keys()].map(k=>[k,0])),down=new Map();for(const [id,ps] of graph)for(const p of ps){if(!inD.has(p))continue;inD.set(id,inD.get(id)+1);if(!down.has(p))down.set(p,[]);down.get(p).push(id);}
+ const queue=[...inD].filter(([,v])=>!v).map(([k])=>k);for(let i=0;i<queue.length;i++)for(const ch of down.get(queue[i])||[]){inD.set(ch,inD.get(ch)-1);if(!inD.get(ch))queue.push(ch);}
+ return {order:queue,remaining:[...inD].filter(([,v])=>v).map(([k])=>k)};}
+function validate(d,m=model(d)){
+ const errors=[],seen=new Set();const err=(type,id,detail)=>errors.push({type,id,detail,key:type+'|'+id+'|'+detail});
+ for(const r of d.roots){if(r.id){if(seen.has(r.id))err('ID duplicado',r.id,'declaração repetida');seen.add(r.id);}
+ for(const [n] of walk(r))if(P.test(n.value)&&!['CONT','CONC'].includes(n.tag)&&!m.ix.has(n.value)&&n.value!=='@VOID@')err('Referência quebrada',r.id||r.tag,n.tag+' '+n.value);
+ }
+ for(const [id,r] of m.people)for(const t of ['FAMC','FAMS'])for(const f of refs(r,t)){if(!m.families.has(f)||!(t==='FAMC'?refs(m.families.get(f),'CHIL'):[...refs(m.families.get(f),'HUSB'),...refs(m.families.get(f),'WIFE')]).includes(id))err('Vínculo não recíproco',id,t+' '+f);}
+ for(const [id,r] of m.people)for(const t of ['FAMC','FAMS'])if(new Set(refs(r,t)).size!==refs(r,t).length)err('Vínculo repetido',id,t);
+ for(const [id,f] of m.families){const ps=[...refs(f,'HUSB'),...refs(f,'WIFE')],cs=refs(f,'CHIL');if(new Set(ps).size!==ps.length||new Set(cs).size!==cs.length||ps.some(x=>cs.includes(x))||refs(f,'HUSB').length>1||refs(f,'WIFE').length>1)err('Papéis incompatíveis',id,'membros repetidos ou genitor também filho');
+ for(const [t,rs] of [['FAMS',ps],['FAMC',cs]])for(const x of rs)if(!m.people.has(x)||!refs(m.people.get(x),t).includes(id))err('Vínculo não recíproco',id,t+' '+x);}
+ const all=new Map([...m.links].map(([k,v])=>[k,[...v.parents]])),cyc=topology(all).remaining;if(cyc.length)err('Ciclo de ascendência',cyc[0],cyc.join(' '));return errors;
+}
+// Breadth-limited paths for explanation, not identity. Repeated paths are valid.
+function ancestry(m,start,depth=8){const paths=new Map(),q=[[start]];let truncated=false;for(let i=0;i<q.length;i++){const path=q[i],last=path.at(-1);if(path.length>1){if(!paths.has(last))paths.set(last,[]);paths.get(last).push(path);}if(path.length>depth)continue;for(const p of m.bio.get(last)||[])if(!path.includes(p)){if(q.length>=4096){truncated=true;break;}q.push([...path,p]);}}return {paths,truncated};}
+function commonAnc(m,a,b){const x=ancestry(m,a),y=ancestry(m,b),rows=[];x.paths.set(a,[[a]]);y.paths.set(b,[[b]]);for(const [id,paths] of x.paths)if(y.paths.has(id))rows.push({id,a:paths,b:y.paths.get(id),distance:Math.min(...paths.map(x=>x.length-1))+Math.min(...y.paths.get(id).map(x=>x.length-1))});return rows.sort((x,y)=>x.distance-y.distance);}
+function kinship(m,a,b){
+ if(!m.people.has(a)||!m.people.has(b))return null;const all=new Set(),q=[a,b];
+ for(let i=0;i<q.length;i++){const x=q[i];if(all.has(x))continue;all.add(x);if(all.size>1800)return null;q.push(...(m.bio.get(x)||[]));}
+ const graph=new Map([...all].map(x=>[x,m.bio.get(x)||[]])),{order,remaining}=topology(graph);if(remaining.length)return null;
+ const pos=new Map(order.map((x,i)=>[x,i])),A=new Float64Array(order.length*(order.length+1)/2),at=(i,j)=>i<0||j<0?0:A[Math.max(i,j)*(Math.max(i,j)+1)/2+Math.min(i,j)];
+ let missing=0,assumed=0;for(let i=0;i<order.length;i++){const ps=graph.get(order[i]),p=pos.get(ps[0])??-1,q=pos.get(ps[1])??-1;
+ missing+=2-ps.length;if(m.uncertain.has(order[i]))assumed++;for(let j=0;j<i;j++)A[i*(i+1)/2+j]=(at(p,j)+at(q,j))/2;A[i*(i+1)/2+i]=1+at(p,q)/2;}
+ return {phi:at(pos.get(a),pos.get(b))/2,fa:at(pos.get(a),pos.get(a))-1,fb:at(pos.get(b),pos.get(b))-1,ancestors:order.length,unknownParentSlots:missing,assumedOrigins:assumed};
+}
+function sourceInfo(m,r){let out=[];for(const [n,path] of walk(r))if(n.tag==='SOUR'){const s=m.ix.get(n.value);out.push({id:n.value,title:val(s,'TITL')||val(s,'ABBR')||n.value,page:val(n,'PAGE'),quality:val(n,'QUAY'),text:[...walk(n)].filter(([x])=>x.tag==='TEXT').map(([x])=>x.value).join(' | '),path});}return out;}
+function evidence(m,a,b){const A=m.people.get(a),B=m.people.get(b),x=m.links.get(a),y=m.links.get(b),plus=[],minus=[],intersection=(a,b)=>[...a].filter(v=>b.has(v));let score=0;
+ if(names(A).some(n=>names(B).some(k=>norm(k)===norm(n)))){plus.push('Nome ou variante coincidente');score+=1;}
+ if(fsp(A).some(id=>fsp(B).includes(id))){plus.push('Mesmo identificador FamilySearch');score+=4;}else if(fs(A).length&&fs(B).length)minus.push('IDs FamilySearch diferentes (não provam identidade distinta)');
+ const bp=bounded(A,'BIRT'),bq=bounded(B,'BIRT');if(bp.length&&bq.length){if(disjoint(bp,bq)){minus.push('Intervalos de nascimento distintos');score-=3;}else{plus.push('Nascimento compatível');score+=2;}}
+ if(val(A,'SEX')&&val(B,'SEX')&&val(A,'SEX')!==val(B,'SEX')){minus.push('Sexo registrado divergente');score-=4;}
+ for(const tag of ['DEAT','CHR','BAPM'])if(disjoint(bounded(A,tag),bounded(B,tag))){minus.push(tag+' divergente');score-=2;}
+ const shared=intersection(x.parents,y.parents),sp=intersection(x.spouses,y.spouses),ch=intersection(x.children,y.children);
+ if(shared.length){plus.push('Genitores em comum: '+shared.join(' '));minus.push('Possíveis irmãos homônimos/gêmeos — os pais em comum não provam identidade');score+=1;}
+ if(x.parents.size&&y.parents.size&&([...x.parents].some(i=>!y.parents.has(i))||[...y.parents].some(i=>!x.parents.has(i)))){minus.push('Filiação divergente');score-=3;}
+ if(sp.length){plus.push('Cônjuge em comum: '+sp.join(' '));score+=2;}else if(x.spouses.size&&y.spouses.size)minus.push('Cônjuges diferentes; considerar uniões sucessivas');
+ if(ch.length){plus.push('Filhos em comum: '+ch.join(' '));score+=2;}
+ const placeA=events(A).filter(e=>e.tag==='BIRT'&&e.place).map(e=>norm(e.place)),placeB=events(B).filter(e=>e.tag==='BIRT'&&e.place).map(e=>norm(e.place));if(placeA.some(v=>placeB.includes(v))){plus.push('Local de nascimento registrado igual');score+=1;}else if(placeA.length&&placeB.length)minus.push('Local de nascimento divergente');
+ const sA=sourceInfo(m,A),sB=sourceInfo(m,B);if(sA.some(s=>P.test(s.id)&&s.page&&sB.some(t=>s.id===t.id&&s.page===t.page))){plus.push('Mesma fonte e localização documental; conferir o papel de cada pessoa');score+=2;}
+ const commons=commonAnc(m,a,b);return {plus,minus,score,confidence:score>=7&&minus.length===0?'forte indício':score>=4?'moderado':'insuficiente',ancestry:commons.slice(0,12).map(c=>({id:c.id,degree:c.distance,pathA:c.a[0],pathB:c.b[0],pathsA:c.a.length,pathsB:c.b.length})),recommendation:minus.length||shared.length&&!sp.length&&!ch.length?'Manter separados até comprovação independente.':'Comparar documentos originais; unificar somente com autorização.'};
+}
+const uf={CE:'Ceará',PE:'Pernambuco',PB:'Paraíba',SP:'São Paulo',RJ:'Rio de Janeiro',MG:'Minas Gerais',BA:'Bahia',PI:'Piauí',RN:'Rio Grande do Norte',AL:'Alagoas',SE:'Sergipe',MA:'Maranhão',PR:'Paraná',SC:'Santa Catarina',RS:'Rio Grande do Sul',ES:'Espírito Santo',GO:'Goiás',DF:'Distrito Federal',MT:'Mato Grosso',MS:'Mato Grosso do Sul',PA:'Pará',AM:'Amazonas',AC:'Acre',RO:'Rondônia',RR:'Roraima',AP:'Amapá',TO:'Tocantins'};
+function place(s){let v=s.replace(/\s*[-/]\s*(?=[A-Z]{2}$)/,' , ').split(',').map(x=>x.trim());let last=v.at(-1);if(uf[last])v.splice(v.length-1,1,uf[last],'Brasil');else if(/^(brasil|brazil|brésil|brasile)$/i.test(last)){v[v.length-1]='Brasil';if(uf[v.at(-2)])v[v.length-2]=uf[v.at(-2)];}return v.join(', ');}
+function audit(d){
+ const m=model(d),cases=[],seen=new Set();const add=(module,kind,ids,description,opts={})=>{const key=module+'|'+kind+'|'+ids.slice().sort().join('~')+'|'+(opts.path?.join('.')||'')+'|'+(opts.discriminator||'');if(seen.has(key))return;seen.add(key);cases.push({key,module,kind,ids,description,...opts});};
+ for(const e of validate(d,m))add('Parentescos',e.type,[e.id],e.detail,{severity:'alta',discriminator:e.detail});
+ const buckets=new Map(),fids=new Map(),variants=new Map(),sourcegroups=new Map();
+ function bucket(map,k,id){if(!k)return;if(!map.has(k))map.set(k,new Set());map.get(k).add(id);}
+ for(const [id,r] of m.people){const n=one(r,'NAME'),z=m.links.get(id);for(const nm of names(r))if(norm(nm).split(' ').length>=2)bucket(buckets,norm(nm),id);for(const x of fs(r))bucket(fids,x,id);
+ if(n&&kids(r,'NAME').some(x=>x.value.split('/').length===3&&(val(x,'GIVN')&&norm(val(x,'GIVN'))!==norm(x.value.split('/')[0])||val(x,'SURN')&&norm(val(x,'SURN'))!==norm(x.value.split('/')[1]))))add('Pessoas','Componentes do nome divergentes',[id],'Compare NAME, GIVN e SURN; preservar variantes.');
+ if(!n||!n.value.replace(/\//g,'').trim()||n.value.split('/').length!==3||!n.value.split('/')[1])add('Pessoas','Nome incompleto',[id],'Manter grafia e não inventar sobrenome.');
+ if(new Set(refs(r,'SEX')).size>1)add('Pessoas','Sexo contraditório',[id],'Valores diferentes; conferir fontes.');
+ if(!z.origins.length&&!z.unions.length)add('Parentescos','Indivíduo isolado',[id],'Sem família vinculada; procurar pais e cônjuges nas fontes.');
+ if(z.origins.filter(o=>!o.pedi||o.pedi==='BIRTH').length>1)add('Parentescos','Origens múltiplas',[id,...z.origins.map(o=>o.fid)],'Verificar filiação biológica, adotiva ou não confirmada.');
+ for(const [a,b] of [['BIRT','DEAT'],['BIRT','CHR'],['BIRT','BAPM'],['DEAT','BURI']])if(before(bounded(r,b),bounded(r,a)))add('Eventos','Cronologia contraditória',[id],b+' anterior a '+a,{discriminator:a+b,severity:'alta'});
+ for(const t of ['BIRT','DEAT','CHR','BAPM','BURI'])if(kids(r,t).length>1)add('Eventos','Eventos repetidos',[id],t+': comparar datas, lugares e citações.',{discriminator:t});
+ const anc=ancestry(m,id,6);const rep=[...anc.paths].filter(([,p])=>p.length>1);if(rep.length)add('Parentescos','Colapso de pedigree',[id],rep.length+' ancestral(is) com múltiplos caminhos até 6 gerações. Não são duplicatas.',{paths:rep.slice(0,8).map(([k,p])=>({id:k,paths:p.slice(0,4)})),severity:'informativa'});
+ }
+ const pairs=new Set();for(const b of [buckets,fids])for(const group of b.values()){const arr=[...group];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const pair=[arr[i],arr[j]].sort(),key=pair.join('|');if(pairs.has(key))continue;pairs.add(key);const ev=evidence(m,...pair);add('Pessoas','Identidade a conferir',pair,'Nome/variante ou ID coincidente não autoriza fusão.',{merge:true,evidence:ev,severity:ev.confidence});}}
+ // Similaridade de transcrição apenas no contexto de um vínculo concreto.
+ const near=(a,b)=>{if(a===b||Math.abs(a.length-b.length)>1||a.length<8||b.length<8)return false;let i=0,j=0,err=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++err>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}return err+(i<a.length||j<b.length?1:0)<=1;};
+ for(const z of m.links.values())for(const group of [z.children,z.spouses]){const a=[...group];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const pair=[a[i],a[j]].sort(),key=pair.join('|');if(pairs.has(key))continue;const na=norm(label(m.people.get(pair[0]))),nb=norm(label(m.people.get(pair[1])));if(near(na,nb)){pairs.add(key);add('Pessoas','Possível divergência de transcrição',pair,'Uma edição de distância em nome de pessoas com vínculo familiar comum; preservar grafias históricas.',{merge:true,evidence:evidence(m,...pair)});}}}
+ const couples=new Map();for(const [id,f] of m.families){const ps=uniq([...refs(f,'HUSB'),...refs(f,'WIFE')]);if(ps.length<2)add('Famílias','Família incompleta',[id],'Ausência de um ou ambos os parceiros; não inferir.');
+ if(ps.length===2){bucket(couples,ps.slice().sort().join('|'),id);const com=commonAnc(m,...ps);if(com.length)add('Famílias','Casal com ancestrais comuns',[id,...ps],'Parentesco documentado; não é erro nem indicação de fusão.',{evidence:{ancestry:com.slice(0,10).map(c=>({id:c.id,degree:c.distance,pathA:c.a[0],pathB:c.b[0]}))},severity:'informativa'});}
+ for(const p of ps){const r=m.people.get(p);if(r&&before(bounded(f,'MARR'),bounded(r,'BIRT')))add('Eventos','Casamento anterior ao nascimento',[p,id],'Conferir casamento e nascimento.',{severity:'alta'});}
+ const chs=uniq(refs(f,'CHIL')).filter(x=>m.people.has(x));
+ for(let i=0;i<chs.length;i++)for(let j=i+1;j<chs.length;j++){const a=m.people.get(chs[i]),b=m.people.get(chs[j]),x=bounded(a,'BIRT'),y=bounded(b,'BIRT');if(x.some(u=>y.some(v=>u.lo===u.hi&&v.lo===v.hi&&u.lo===v.lo)))add('Pessoas','Possíveis gêmeos',[chs[i],chs[j],id],'Mesmo dia de nascimento; não fundir por parentesco.');else if(x.some(u=>y.some(v=>{if(u.lo!==u.hi||v.lo!==v.hi)return false;const t=n=>Date.UTC(yr(n),Math.floor(n/100)%100-1,n%100);return Math.abs(t(u.lo)-t(v.lo))<240*86400000;})))add('Eventos','Intervalo reduzido entre irmãos',[chs[i],chs[j],id],'Menos de 240 dias entre datas exatas; conferir gemelaridade ou filiação.');}
+ for(const c of refs(f,'CHIL')){const ch=m.people.get(c);if(!ch)continue;for(const p of ps){const pr=m.people.get(p);if(!pr)continue;const z=m.links.get(c).origins.find(o=>o.fid===id);if(z?.pedi&&z.pedi!=='BIRTH')continue;
+ const b=bounded(ch,'BIRT'),pb=bounded(pr,'BIRT'),pd=bounded(pr,'DEAT');if(before(b,pb))add('Parentescos','Genitor nasceu depois do filho',[p,c,id],'Nascimento incompatível.',{severity:'alta'});
+ const age=val(pr,'SEX')==='F'?13:15;if(b.some(x=>pb.some(y=>yr(x.hi)-yr(y.lo)<age)))add('Eventos','Idade parental reduzida',[p,c,id],'Limite de idade aparente; verificar datas e PEDI.',{severity:'alta'});
+ if(val(pr,'SEX')==='F'&&b.some(x=>pb.some(y=>yr(x.lo)-yr(y.hi)>56)))add('Eventos','Idade materna elevada',[p,c,id],'Idade mínima aproximada superior a 55 anos; conferir filiação.',{severity:'alta'});
+ if(val(pr,'SEX')==='M'&&pd.some(x=>b.some(y=>{let yy=yr(x.hi),mm=Math.floor(x.hi/100)%100,day=x.hi%100,dt=new Date(Date.UTC(yy,mm-1+9,day));return dt.getUTCFullYear()*10000+(dt.getUTCMonth()+1)*100+dt.getUTCDate()<y.lo;})))add('Eventos','Óbito paterno mais de 9 meses antes do nascimento',[p,c,id],'Conferir datas ou filiação.',{severity:'alta'});
+ if(val(pr,'SEX')==='F'&&before(pd,b))add('Eventos','Óbito materno anterior ao nascimento',[p,c,id],'Conferir datas e filiação.',{severity:'alta'});
+ }}
+ }
+ for(const g of couples.values()){const a=[...g];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)add('Famílias','Mesmo casal',[a[i],a[j]],'Pode ser registro duplicado ou união sucessiva; examine os eventos.',{merge:true});}
+ for(const r of d.roots){if(!r.id)continue;for(const [n,path] of walk(r)){if(n.tag==='DATE'){const x=date(n.value);if(x.valid===false||x.valid&&x.text!==n.value)add('Eventos',x.valid?'Padronizar data':'Data não reconhecida',[r.id],'Original: '+n.value,{path,proposal:x.valid?x.text:undefined});}
+ if(n.tag==='PLAC'){const v=place(n.value);if(v!==n.value||n.value.split(',').filter(x=>x.trim()).length<3)add('Lugares','Local a revisar',[r.id],'Preservar denominação histórica; não inferir município.',{path,proposal:v!==n.value?v:undefined});bucket(variants,norm(n.value),n.value);
+ const map=one(n,'MAP');if(map){let lat=val(map,'LATI'),lon=val(map,'LONG');let coord=(x,lim,dirs)=>new RegExp('^['+dirs+']\\d+(?:\\.\\d+)?$','i').test(x)&&Number(x.slice(1))<=lim;if(!coord(lat,90,'NS')||!coord(lon,180,'EW'))add('Lugares','Coordenada inválida',[r.id],lat+' / '+lon,{path});}}
+ if(n.tag==='TEXT'&&/\b(padrinh[oa]s?|testemunh[ao]s?|declarante|vigário|padre)\b/i.test(n.value))add('Fontes','Papel documental citado',[r.id],'Texto menciona padrinho, testemunha, declarante ou clérigo. Identificar papel sem inferir que seja a pessoa principal.',{path});
+ if(n.tag==='ASSO'||n.tag==='_ASSO')add('Fontes','Menção de pessoa',[r.id],'Papel: '+(val(n,'RELA')||val(n,'ROLE')||'não informado')+'; '+n.value,{path});
+ }
+ if(r.tag==='SOUR'){const t=norm(val(r,'TITL')),a=norm(val(r,'AUTH')),pub=norm(val(r,'PUBL'));if(t&&(a||pub))bucket(sourcegroups,[t,a,pub].join('|'),r.id);}
+ }
+ for(const g of sourcegroups.values()){const a=[...g];if(a.length>1)for(let i=1;i<a.length;i++)add('Fontes','Referência semelhante',[a[0],a[i]],'Título/autoria/publicação coincidentes. Citações PAGE/DATA devem permanecer individuais.',{merge:true});}
+ for(const vs of variants.values()){if(vs.size>1){/* variantes preservadas nos registros; sem tabela de locais global */}}
+ return {model:m,cases,errors:validate(d,m)};
+}
+function note(r,text,version){const chunks=[];for(const line of String(text).split(/\r?\n/)){if(version.startsWith('7')){chunks.push({tag:chunks.length?'CONT':'NOTE',value:line});}else{let a=Array.from(line);let first=true;do{chunks.push({tag:chunks.length?(first?'CONT':'CONC'):'NOTE',value:a.splice(0,180).join('')});first=false;}while(a.length);}}
+ const n=node('NOTE',chunks.shift()?.value||'');n.children=chunks.map(x=>node(x.tag,x.value));r.children.push(n);}
+const bare=n=>JSON.stringify([n.tag,n.value,n.children.map(bare)]);
+function transaction(d,changes){const roots=d.roots.slice();for(const [i,n] of changes)roots[i]=n;return {...d,roots:roots.filter(Boolean)};}
+function merge(d,keep,remove,reason){
+ if(!reason.trim())throw Error('Justificativa obrigatória.');if(keep===remove)throw Error('Escolha registros distintos.');
+ const m=model(d),a=m.ix.get(keep),b=m.ix.get(remove);if(!a||!b||a.tag!==b.tag||!['INDI','FAM','SOUR'].includes(a.tag))throw Error('Registros incompatíveis.');
+ const warnings=[],blockers=[];
+ if(a.tag==='INDI'){
+ const x=m.links.get(keep),y=m.links.get(remove);
+ if(val(a,'SEX')&&val(b,'SEX')&&val(a,'SEX')!==val(b,'SEX'))blockers.push('Sexo divergente: corrija ou documente separadamente antes de fundir.');
+ if(x.parents.size&&y.parents.size&&([...x.parents].some(i=>!y.parents.has(i))||[...y.parents].some(i=>!x.parents.has(i))))blockers.push('Filiação diferente: resolva a divergência primeiro.');
+ if(disjoint(bounded(a,'BIRT'),bounded(b,'BIRT')))blockers.push('Nascimento incompatível: revisar antes de fundir.');
+ if(x.parents.size&&y.parents.size&&[...x.parents].every(i=>y.parents.has(i)))warnings.push('Pais em comum: possível irmão homônimo ou gêmeo. Exija documento independente.');
+ }else if(a.tag==='FAM'){
+ for(const t of ['HUSB','WIFE'])if(val(a,t)&&val(b,t)&&val(a,t)!==val(b,t))blockers.push('Parceiros distintos.');
+ if(disjoint(bounded(a,'MARR'),bounded(b,'MARR')))blockers.push('Casamentos em datas distintas: possível união sucessiva.');
+ }
+ if(blockers.length)return {blockers,warnings};
+ const main=clone(a),signature=new Set(main.children.map(bare));
+ for(const n of b.children){if(signature.has(bare(n)))continue;
+ // Singleton conflict is preserved verbatim in a note, not silently overwritten. Sources/media links remain structural.
+ const single=a.tag==='SOUR'?['TITL','ABBR','AUTH','PUBL','TEXT','DATA','REPO']:a.tag==='INDI'?['SEX','BIRT','DEAT']:['HUSB','WIFE','MARR','DIV'];
+ if(single.includes(n.tag)&&one(main,n.tag)&&val(main,n.tag)!==n.value&&['TITL','ABBR','AUTH','PUBL','TEXT','HUSB','WIFE','SEX'].includes(n.tag)){
+ note(main,'Crivo: divergência preservada de '+remove+'\n'+render(n,1).join('\n'),d.version);warnings.push('Valor alternativo '+n.tag+' preservado em nota.');
+ }else{main.children.push(clone(n));signature.add(bare(n));}}
+ note(main,'Crivo: incorporação autorizada de '+remove+' em '+keep+'. '+reason,d.version);
+ // Old identifier stored as text, not a dangling pointer.
+ main.children.push(node('REFN','Crivo anterior '+remove.replace(/@/g,'')));
+ let changes=[];
+ for(let i=0;i<d.roots.length;i++){let r=d.roots[i];if(r===b){changes.push([i,null]);continue;}let c=r===a?main:null;
+ if([...walk(r)].some(([n])=>n.value===remove&&!['CONC','CONT'].includes(n.tag))||c){c=c||clone(r);for(const [n] of walk(c))if(n.value===remove&&!['CONC','CONT'].includes(n.tag))set(n,keep);
+ // Deduplicate structurally identical familial pointers only; differing PEDI/notes preserved and flagged.
+ const seen=new Set();c.children=c.children.filter(n=>{if(!['FAMC','FAMS','HUSB','WIFE','CHIL'].includes(n.tag))return true;const k=bare(n);if(seen.has(k))return false;seen.add(k);return true;});changes.push([i,c]);}}
+ const next=transaction(d,changes),oldErrors=new Set(validate(d).map(e=>e.key)),newErrors=validate(next).filter(e=>!oldErrors.has(e.key));if(newErrors.length)blockers.push(...newErrors.map(e=>e.type+': '+e.id+' '+e.detail));
+ return {blockers,warnings,next,changes,preview:changes.map(([i,n])=>({id:d.roots[i].id,before:render(d.roots[i]).join('\n'),after:n?render(n).join('\n'):'[incorporado]'}))};
+}
+function correct(d,id,path,value,reason){
+ if(!reason.trim())throw Error('Justificativa obrigatória.');if(/[\r\n\x00-\x1f]/.test(value)||value.length>200)throw Error('Campo deve ter uma linha e até 200 caracteres.');
+ const i=d.roots.findIndex(r=>r.id===id);if(i<0)throw Error('Registro indisponível.');const r=clone(d.roots[i]),n=get(r,path);if(!n||!['DATE','PLAC','NAME','SEX','LATI','LONG'].includes(n.tag))throw Error('Selecione um campo textual permitido.');
+ if(n.tag==='DATE'&&date(value).valid!==true)throw Error('Data não reconhecida. Preserve como nota ou investigue.');
+ if(n.tag==='SEX'&&!['M','F','U','X'].includes(value))throw Error('Sexo GEDCOM inválido.');
+ if(n.tag==='NAME'&&value.split('/').length!==3)throw Error('Use Nome /Sobrenome/.');
+ const old=n.value;set(n,value);if(n.tag==='NAME'){const [g,s]=value.split('/').map(x=>x.trim());for(const [t,v] of [['GIVN',g],['SURN',s]]){let k=one(n,t);if(k)set(k,v);else if(v)n.children.push(node(t,v));}}
+ note(r,'Crivo: '+n.tag+' anterior: '+old+'. Justificativa: '+reason,d.version);return transaction(d,[[i,r]]);
+}
+function link(d,person,family,role,pedigree,reason){if(!reason.trim())throw Error('Justificativa obrigatória.');const m=model(d),a=m.people.get(person),f=m.families.get(family);if(!a||!f||!['CHIL','HUSB','WIFE'].includes(role))throw Error('Pessoa, família ou papel inválido.');
+ const x=clone(a),y=clone(f),inv=role==='CHIL'?'FAMC':'FAMS';if(!refs(y,role).includes(person))y.children.push(node(role,person));if(!refs(x,inv).includes(family))x.children.push(node(inv,family,role==='CHIL'&&pedigree?[node('PEDI',d.version.startsWith('7')?pedigree.toUpperCase():pedigree.toLowerCase())]:[]));
+ note(x,'Crivo: vínculo '+role+' '+family+'; '+reason,d.version);const next=transaction(d,[[d.roots.indexOf(a),x],[d.roots.indexOf(f),y]]),old=new Set(validate(d).map(e=>e.key)),bad=validate(next).filter(e=>!old.has(e.key));if(bad.length)throw Error(bad.map(e=>e.type+' '+e.id).join('; '));return next;}
+function transfer(d,id,path,reason){
+ if(!reason.trim())throw Error('Justificativa obrigatória.');const i=d.roots.findIndex(r=>r.id===id);if(i<0||!path.length)throw Error('Selecione um campo.');const r=clone(d.roots[i]),parent=get(r,path.slice(0,-1)),n=parent?.children[path.at(-1)];
+ if(!n||!(['DATE','PLAC','LATI','LONG'].includes(n.tag)||P.test(n.value)&&!index(d).has(n.value)&&n.value!=='@VOID@'))throw Error('Somente datas, locais, coordenadas ou referências realmente quebradas podem ser transferidos.');
+ const raw=render(n,path.length).join('\n');parent.children.splice(path.at(-1),1);note(r,'Crivo: informação transferida para nota sem descarte. '+reason+'\n'+raw,d.version);
+ if(n.tag==='DATE'&&parent.tag==='DEAT'&&!parent.value&&!parent.children.length)set(parent,'Y');
+ const next=transaction(d,[[i,r]]),old=new Set(validate(d).map(e=>e.key)),bad=validate(next).filter(e=>!old.has(e.key));if(bad.length)throw Error(bad.map(e=>e.type+' '+e.id).join('; '));return next;
+}
+function recordDecision(d,id,status,reason){if(!reason.trim())throw Error('Justificativa obrigatória.');const i=d.roots.findIndex(x=>x.id===id);if(i<0)return d;const r=clone(d.roots[i]);note(r,'Crivo: '+status+' — '+reason,d.version);return transaction(d,[[i,r]]);}
+function research(m,id){const r=m.people.get(id);if(!r)return [];const z=m.links.get(id),ev=events(r),where=uniq([...ev.map(x=>x.place),...[...z.parents,...z.spouses,...z.children].flatMap(x=>events(m.people.get(x)).map(e=>e.place))]).slice(0,8),sources=sourceInfo(m,r).slice(0,8),h=[];if(!dates(r,'BIRT').length)h.push('Buscar nascimento/batismo; priorizar as localidades e datas dos pais e irmãos.');if(!dates(r,'DEAT').length)h.push('Buscar óbito, sepultamento e inventário; conferir cônjuge e filhos.');if(!z.parents.size)h.push('Pesquisar filiação em batismo, casamento e óbito; comparar testemunhas e padrinhos.');if(where.length)h.push('Localidades registradas na rede familiar: '+where.join(' · '));for(const s of sources)h.push('Consultar documento original: '+s.title+(s.page?' — '+s.page:''));return h.length?h:['Revisar fontes originais, variantes e registros de parentes próximos.'];}
+return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,research,sourceInfo,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
+})();
+if(typeof module!=='undefined')module.exports=Crivo;
