@@ -1,3 +1,9 @@
+# Atlas v33 — Instalação e diagnóstico
+
+- Atalho Linux para o Atlas Administrador, com atualização segura da cópia NTA.
+- Diagnóstico local e consulta opcional ao GitHub, sem publicação.
+- Falhas de consulta após o commit mantêm a opção de repetir envio na mesma sessão.
+
 # Atlas v32 — Publicação seletiva
 
 - Seleção independente de biografias e fotos/vínculos por lote; rascunhos não selecionados preservados.

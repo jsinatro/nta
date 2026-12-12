@@ -94,6 +94,25 @@ async function gallery(id){
 function decorate(id){if(!ready)return;const area=P.querySelector('.person-header .edit-actions');if(!area||area.querySelector('.atlas-publisher-actions'))return;
  const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Galeria do portal',()=>gallery(id)));area.append(div)
 }
+function diagnostic(){
+ W().dialog('Diagnóstico da publicação',(box,error)=>{
+ const out=el('div'),actions=el('div',undefined,'edit-actions');
+ box.append(el('p','Verifique a instalação sem alterar o GEDCOM, os arquivos do portal ou enviar commits.','edit-muted'),actions,out,error);
+ let busy=false;
+ async function run(online){
+ if(busy)return;busy=true;for(const b of actions.querySelectorAll('button'))b.disabled=true;
+ error.textContent='';out.replaceChildren(el('p',online?'Consultando o GitHub…':'Verificando a cópia local…'));
+ try{
+ const result=await api('status',{online});out.replaceChildren();
+ for(const item of result.checks){const row=el('p');row.append(el('strong',(item.ok?'✓ ':'⚠ ')+item.label+' — '),document.createTextNode(item.message));out.append(row)}
+ if(result.pending)out.append(el('p','Há um envio preparado nesta sessão. Volte à publicação e use Repetir envio.','edit-muted'));
+ out.append(el('p','Este diagnóstico não testa a permissão de escrita no GitHub nem substitui a prévia de privacidade.','edit-muted'));
+ }catch(e){out.replaceChildren();error.textContent=e.message}finally{busy=false;for(const b of actions.querySelectorAll('button'))b.disabled=false}
+ }
+ actions.append(button('Verificar localmente',()=>run(false)),button('Consultar GitHub',()=>run(true),true));
+ run(false);
+ });
+}
 async function publishing(){
  if(opening)return;opening=true;
  try{
@@ -110,7 +129,7 @@ async function publishing(){
  const picked=v=>({key:v.key,bios:v.bios.filter(x=>chosen.has(x.uid)),photos:v.photos.filter(x=>chosen.has(x.uid))});
  const signature=v=>JSON.stringify(v);
  const selectionNotice=el('p','','edit-muted');
- const invalidate=()=>{output.replaceChildren();selectionNotice.textContent='Selecione os rascunhos e gere uma nova prévia.'};
+ const invalidate=()=>{if(pendingSnapshot)return;output.replaceChildren();selectionNotice.textContent='Selecione os rascunhos e gere uma nova prévia.'};
  const selectionBar=el('div',undefined,'edit-actions');
  selectionBar.append(button('Selecionar todos',()=>{for(const x of [...drafts.bios,...drafts.photos])chosen.add(x.uid);render();invalidate()}),button('Desmarcar todos',()=>{chosen.clear();render();invalidate()}));
  content.insertBefore(selectionBar,list);content.insertBefore(selectionNotice,list);
@@ -171,7 +190,7 @@ async function publishing(){
 async function init(){
  if(!local)return;
  const b=document.getElementById('atlas-publish');if(!b)return;
- try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
+ try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const check=button('Diagnóstico',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
 }
 return {init,decorate};
 })();

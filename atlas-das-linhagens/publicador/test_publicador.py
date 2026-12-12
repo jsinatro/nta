@@ -77,6 +77,26 @@ class Test(unittest.TestCase):
             (repo/INDEX).write_text('[]')
             git(repo,'add','.');git(repo,'commit','-m','fixture');git(repo,'remote','add','origin',str(remote));git(repo,'push','-u','origin','main')
             app=LocalPublisher(repo)
+            initial_head = git(repo,'rev-parse','HEAD')
+            status = app.status({})
+            self.assertTrue(all(x['ok'] for x in status['checks']))
+            self.assertFalse(status['online'])
+            self.assertEqual((status['ahead'],status['behind']),(0,0))
+            self.assertTrue(app.status({'online':True})['online'])
+            self.assertEqual(git(repo,'rev-parse','HEAD'),initial_head)
+            def failed_fetch(*args):
+                if args[0] == 'fetch':
+                    raise ValueError('simulated unavailable network')
+                return original_git(*args)
+            original_git = app.git
+            app.pending = (initial_head, initial_head)
+            with patch.object(app,'git',side_effect=failed_fetch):
+                self.assertTrue(app.retry()['pending'])
+                self.assertFalse(app.status({'online':True})['online'])
+            self.assertTrue(app.retry()['published'])
+            self.assertIsNone(app.pending)
+            with patch.object(app,'git',side_effect=lambda *a: (_ for _ in ()).throw(ValueError('identity missing')) if a[0]=='var' else original_git(*a)):
+                self.assertFalse(next(x['ok'] for x in app.status({})['checks'] if x['label']=='Identidade Git'))
             from PIL import Image
             pic=io.BytesIO();Image.new('RGB',(50,50),'blue').save(pic,'PNG')
             raw=encode(GED.encode())
@@ -208,6 +228,7 @@ class Test(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'retiraria'):
                 app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})
             (repo/'pending.txt').write_text('not staged')
+            self.assertFalse(next(x['ok'] for x in app.status({})['checks'] if x['label']=='Arquivos locais'))
             with self.assertRaisesRegex(ValueError,'pendentes'):
                 app.preview(request)
             with self.assertRaisesRegex(ValueError,'não é a cópia'):

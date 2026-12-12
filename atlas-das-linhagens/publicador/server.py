@@ -86,6 +86,55 @@ class Publisher:
         if self.git('status', '--porcelain', '--untracked-files=all'):
             raise ValueError('Há alterações locais pendentes no portal. Nenhum arquivo foi descartado.')
 
+    def status(self, req):
+        """Read-only checks; an explicit online check fetches refs, never merges."""
+        checks = []
+        def check(label, fn, success, failure):
+            try:
+                value = fn()
+                checks.append({'label': label, 'ok': True, 'message': success})
+                return True
+            except (ValueError, OSError, ImportError):
+                checks.append({'label': label, 'ok': False, 'message': failure})
+                return False
+        verified = check('Destino oficial', self.verify,
+                         'Endogamia Barbalhense · branch main.',
+                         'Confirme a pasta, o remoto origin e a branch main.')
+        check('Arquivos locais', self.clean, 'Nenhuma alteração pendente.',
+              'Há alterações locais ou o Git não conseguiu verificar. Preserve e revise os arquivos antes de publicar.')
+        def identity():
+            self.git('var', 'GIT_AUTHOR_IDENT')
+            self.git('var', 'GIT_COMMITTER_IDENT')
+        check('Identidade Git', identity, 'Nome e e-mail configurados para commits.',
+              'Configure user.name e user.email nesta cópia oficial. Não é necessário publicar ou alterar o GEDCOM.')
+        def pillow():
+            import PIL.Image
+        check('Fotografias', pillow, 'Biblioteca de imagens disponível.',
+              'Instale o pacote python3-pil (necessário para novas fotografias).')
+        online = req.get('online') is True
+        fetched = False
+        ahead = behind = None
+        if verified:
+            if online:
+                fetched = check('Conexão com GitHub', lambda: self.git('fetch', 'origin', 'main'),
+                                'Consulta ao remoto concluída; envio ainda não testado.',
+                                'Não foi possível consultar o remoto. Verifique conexão e acesso.')
+            try:
+                ahead, behind = map(int, self.git('rev-list', '--left-right', '--count', 'HEAD...origin/main').split())
+                if ahead:
+                    msg = f'{ahead} commit(s) local(is) e {behind} remoto(s) pendente(s). Não será feito envio forçado.'
+                elif behind:
+                    msg = f'{behind} atualização(ões) remota(s). O Publicador poderá sincronizar sem substituir alterações locais.'
+                else:
+                    msg = 'Sem divergências conhecidas.'
+                if not fetched:
+                    msg += ' Referência local; consulte o GitHub para confirmar.'
+                checks.append({'label': 'Sincronização', 'ok': ahead == 0, 'message': msg})
+            except (ValueError, OSError):
+                checks.append({'label': 'Sincronização', 'ok': False, 'message': 'Não foi possível comparar com origin/main.'})
+        return {'checks': checks, 'online': fetched, 'pending': bool(self.pending),
+                'ahead': ahead, 'behind': behind}
+
     def sync(self):
         self.verify()
         self.clean()
@@ -328,7 +377,10 @@ class Publisher:
         self.clean()
         if self.git('rev-parse', 'HEAD') != commit:
             raise ValueError('A cópia local mudou. Não será enviado outro commit.')
-        self.git('fetch', 'origin', 'main')
+        try:
+            self.git('fetch', 'origin', 'main')
+        except ValueError:
+            return {'pending': True, 'message': 'Commit salvo localmente; não foi possível consultar o GitHub. Use Repetir envio nesta sessão.'}
         remote = self.git('rev-parse', 'origin/main')
         if remote not in (parent, commit):
             raise ValueError('O portal recebeu outra atualização. Não será feito envio forçado.')
@@ -402,7 +454,7 @@ class Handler(BaseHTTPRequestHandler):
             app = self.server.app
             with app.lock:
                 action = {'/api/person': app.person, '/api/gallery': app.gallery, '/api/preview': app.preview, '/api/publish': app.publish,
-                          '/api/retry': lambda _: app.retry()}.get(self.path)
+                          '/api/retry': lambda _: app.retry(), '/api/status': app.status}.get(self.path)
                 if not action:
                     return self.reply(404, {'error': 'Ação desconhecida.'})
                 result = action(req)
