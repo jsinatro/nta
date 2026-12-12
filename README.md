@@ -48,7 +48,7 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 
 ## Situação do projeto
 
-- Crivo v0.3: auditoria em seis módulos, revisão em grupos, inteligência contextual de identidades e evidências documentais; homologação visual pendente.
+- Crivo v0.4: auditoria em seis módulos, inteligência contextual e editor reversível de nomes, filiações, eventos e citações; homologação visual pendente.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
 - Atlas: editor local com IndexedDB, histórico, fontes e documentos; cache offline disponível após carregamento bem-sucedido.
