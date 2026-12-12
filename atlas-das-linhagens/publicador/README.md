@@ -1,0 +1,35 @@
+# Atlas Publicador — piloto Endogamia Barbalhense
+
+O Atlas trabalha com o GEDCOM mestre local. Só o recorte público confirmado, biografias e fotos autorizadas vão ao GitHub. O Atlas Visitante e o visual do portal não são modificados.
+
+## Instalação (Linux)
+
+É necessário Python 3.10+, Git, Pillow para fotos (o mesmo utilizado pelo atualizador anterior), uma cópia oficial em `~/endogamia-oficial`, e a identidade/autenticação Git já configuradas nela.
+
+Se o NTA ainda não está no computador:
+
+    git clone https://github.com/jsinatro/nta.git ~/nta
+
+Se já estiver, atualize-o:
+
+    git -C ~/nta pull --ff-only origin main
+
+Abra `~/nta/atlas-das-linhagens/publicador/INICIAR.sh` (executar) ou, no terminal, uma única vez:
+
+    sh ~/nta/atlas-das-linhagens/publicador/INICIAR.sh
+
+Uma janela do navegador abre o Atlas local em http://127.0.0.1:8769/atlas-das-linhagens/. Mantenha o serviço aberto durante o trabalho. Para uma pasta diferente, use `--repo /caminho/da/copia`. A edição web pública não oferece acesso ao serviço.
+
+## Uso diário
+
+1. Abra o Atlas Publicador e importe o GEDCOM mestre (não o catálogo público ou exemplo). O acervo deste endereço permanece no navegador local; uma importação inicial é necessária mesmo que já haja acervo na edição web.
+2. Na ficha, **Editar** modifica os dados GEDCOM. O campo ID FamilySearch é opcional e deve conter um ID confirmado, nunca inventado. Se a auditoria de publicação indicar ausência de ID, corrija na ficha e gere outra prévia.
+3. Use **Biografia do portal** (carrega a biografia atual) ou **Foto do portal** para salvar rascunhos locais. As fotos recebem otimização WebP e metadados EXIF não são publicados.
+4. **Publicar site**: marque ou desmarque a atualização da árvore, revise os rascunhos, gere a prévia e confira os totais e os conteúdos. Examine remoções, nomes e dados de terceiros antes de confirmar.
+5. Confirme somente quando estiver satisfeito. Depois do envio, a atualização do GitHub Pages pode demorar alguns minutos.
+
+O GEDCOM mestre não fica no repositório público. O Atlas salva o acervo e mantém histórico local; exporte o GEDCOM atualizado para o seu arquivo mestre quando desejar. Cada confirmação guarda também uma cópia privada do GEDCOM em `~/.local/share/atlas-publicador/privado/` (permissões restritas; jamais dentro do portal). Rascunhos ficam no navegador, vinculados ao acervo. Limpar os dados do navegador apaga rascunhos.
+
+A prévia bloqueia registros elegíveis sem ID e remoções que deixariam fotos/biografias publicadas órfãs. O serviço não descarta alterações Git existentes nem usa envio forçado. Se o commit foi criado e o envio falhou, use **Repetir envio** na mesma sessão do serviço e da página. Se o serviço foi fechado após falha, a cópia oficial mantém o commit; revise-o usando o atualizador antigo/terminal antes de uma nova publicação. O piloto não resolve conflitos automaticamente.
+
+Não faça upload de GEDCOM mestre ao GitHub, não exponha o serviço local na rede e só publique conteúdo com autorização. Este piloto não modifica o portal nem substitui o atualizador anterior até homologação.
