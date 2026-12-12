@@ -46,3 +46,15 @@ $('ed-prepare').click();assert.equal($('ed-apply').disabled,false, $('ed-preview
 $('ed-apply').click();assert.equal($('editor-dialog').open,false);assert($('status').textContent.includes('Alteração editorial registrada'));
 $('undo').click();assert($('status').textContent.includes('desfeita'));$('redo').click();assert($('status').textContent.includes('refeita'));
 console.log('PASS: general editor selection, name edit simulation, confirmation, undo and redo.');
+// Local geographic catalog and reversible classification / selective correction.
+$('catalog-open').click();assert($('catalog-dialog').open);
+const geoBody=$('geo-body'),go=geoBody.querySelectorAll.bind(geoBody);let geoButtons;
+geoBody.querySelectorAll=sel=>{const a=go(sel);if(sel==='[data-geo]')geoButtons=a;return a;};
+$('geo-search').value='Vila Fictícia';$('geo-filter').value='all';$('geo-search').oninput();assert(geoButtons.length);
+geoButtons[0].click();assert(geoBody.innerHTML.includes('Classificação documental local'));
+$('geo-class').value='histórico';$('geo-kind').value='Vila';$('geo-source').value='Livro fictício';$('geo-reason').value='Denominação histórica';
+$('geo-save').click();assert($('geo-note-status').textContent.includes('GEDCOM intacto'));
+$('geo-select-all').click();$('geo-replacement').value='Vila Fictícia Revisada, Ceará, Brasil';$('geo-edit-reason').value='Correção documentada';
+$('geo-prepare').click();assert.equal($('geo-apply').disabled,false,$('geo-preview').textContent);$('geo-apply').click();assert.equal($('catalog-dialog').open,false);
+assert($('status').textContent.includes('Localidades corrigidas'));$('undo').click();$('undo').click();assert($('status').textContent.includes('desfeita'));$('redo').click();$('redo').click();assert($('status').textContent.includes('refeita'));
+console.log('PASS: catalog list search, historical annotation, selected place correction, confirmation and undo/redo.');
