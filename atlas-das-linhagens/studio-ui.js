@@ -80,7 +80,49 @@ function bioDialog(id,existing=''){const bytes=activeBytes;dialog('Biografia par
 function bios(root,d){if(selected&&people[selected])root.append(btn('Editar biografia da pessoa atual',()=>bioDialog(selected,d.bios.find(b=>b.id===selected)?.body||''),true));list(root,d.bios,b=>[personName(b.id),b.body].join(' '),b=>row(personName(b.id),b.body.slice(0,180)+(b.body.length>180?'…':''),[btn('Editar texto',()=>bioDialog(b.id,b.body)),btn('Abrir ficha',()=>openPerson(b.id))]));}
 function externalLink(url){try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))return null;const a=el('a','Abrir referência');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}catch{return null}}
 function taskDialog(id,item=null){const bytes=activeBytes;dialog((item?'Editar pendência':'Nova pendência')+' — '+personName(id),(box,error,d)=>{box.append(text('Esta informação pertence ao GEDCOM privado e ao histórico local.'));const form=el('form');field(form,'Título','title',item?.title||'').required=true;field(form,'Tipo','type',item?.type||'Documento','select',M.taskTypes.map(t=>[t,t]));field(form,'Situação','status',item?.status||'Aberta','select',M.states.map(t=>[t,t]));const detail=field(form,'Observação / hipótese / contradição','detail',item?.detail||'','textarea');detail.maxLength=6000;field(form,'Onde pesquisar?','where',item?.where||'','textarea');const link=field(form,'Link para perfil, fonte ou acervo (opcional)','link',item?.link||'');link.maxLength=1500;submit(form,box,error,d,()=>guarded(bytes,()=>W.change('Plano de pesquisa',doc=>M.saveTask(doc,id,item?.id||null,values(form)))))})}
+
+/* Importação local de decisões NTA-REVIEW-2. Nunca aplica os patches da sessão. */
+function reviewCandidates(session,doc){
+ if(!session||session.format!=='NTA-REVIEW-2'||typeof session.working!=='string'||!Array.isArray(session.decisions))throw Error('Selecione uma sessão de revisão NTA válida.');
+ if(session.decisions.length>10000)throw Error('Sessão com mais de 10 mil decisões.');
+ const source=AtlasEdit.parse(session.working), map=new Map(source.records.filter(r=>r.tag==='INDI').map(r=>[r.id,r])), current=new Map(doc.records.filter(r=>r.tag==='INDI').map(r=>[r.id,r]));
+ // Compare the complete original record except previously imported Atlas research blocks.
+ function comparable(r){let skip=false;return r.lines.filter(l=>{if(/^\s*[01]\s/.test(l))skip=/^1 _ATASK(?:\s|$)/.test(l);return !skip&&l.trim()}).join('\n')}
+ const found=[], rejected=[];const seen=new Set();
+ for(const a of session.decisions){
+  if(!Array.isArray(a)||typeof a[0]!=='string'||!a[1]||typeof a[1].id!=='string'||typeof a[1].reason!=='string'||!['investigated','deferred'].includes(a[1].status))throw Error('Decisão inválida na sessão.');
+  const [key,v]=a;if(seen.has(key))throw Error('Decisão duplicada na sessão.');seen.add(key);
+  const id=v.id.replace(/^@|@$/g,''),src=map.get(id),dst=current.get(id);
+  if(!src||!dst||comparable(src)!==comparable(dst)){rejected.push({id,reason:'Registro ausente ou divergente: confira manualmente.'});continue}
+  const title=('Auditoria NTA: '+String(v.type||'Revisão')).slice(0,180).replace(/[\r\n]/g,' ');
+  const detail=['Decisão original: '+(v.status==='deferred'?'Adiada':'Investigada'),'Alerta: '+String(v.desc||''),'Justificativa: '+v.reason,'Data: '+String(v.when||''),'Referência da revisão: '+key].join('\n');
+  if(detail.length>6000||/[\x00-\x08\x0b-\x1f]/.test(detail.replace(/\r\n/g,'\n').replace(/\r/g,'\n'))) {rejected.push({id,reason:'Texto excede os limites do plano de pesquisa.'});continue}
+  found.push({id,title,detail:detail.replace(/\r\n?/g,'\n'),type:'Outro',status:'Aberta',where:'',link:''});
+ }
+ return {found,rejected}
+}
+function importReview(){
+ const bytes=activeBytes;
+ dialog('Importar revisão NTA',(box,error,dlg)=>{
+  box.append(text('Selecione a sessão privada JSON do Prisma. Somente decisões registradas serão importadas como tarefas abertas; nenhuma correção, fusão ou conclusão será aplicada ao GEDCOM.'));
+  const file=el('input');file.type='file';file.accept='.json';const preview=el('div');box.append(file,preview,error);
+  file.onchange=async()=>{preview.replaceChildren();error.textContent='';try{
+   const f=file.files[0];if(!f)return;if(f.size>50*1024*1024)throw Error('Sessão acima de 50 MB.');
+   const session=JSON.parse(await f.text());if(file.files[0]!==f||!dlg.open)return;
+   const result=guarded(bytes,()=>reviewCandidates(session,AtlasEdit.parse(decodeAtlasGedcom(bytes))));
+   const existing=data().tasks;const fresh=result.found.filter(t=>!existing.some(x=>x.person===t.id&&x.title===t.title&&x.detail===t.detail));
+   preview.append(el('strong',fresh.length+' nova(s) pendência(s) · '+result.rejected.length+' não vinculada(s) · '+(result.found.length-fresh.length)+' já importada(s)'));
+   for(const t of fresh.slice(0,30))preview.append(text(personName(t.id)+' — '+t.title+' — '+t.detail));
+   for(const t of result.rejected.slice(0,30))preview.append(text(t.id+' — '+t.reason));
+   if(fresh.length>30||result.rejected.length>30)preview.append(text('Prévia limitada aos primeiros 30 de cada grupo.'));
+   if(result.rejected.length)preview.append(btn('Baixar registros não vinculados',()=>W.download(new TextEncoder().encode(JSON.stringify(result.rejected,null,2)),'revisao-nao-vinculada.json')));
+   if(fresh.length){const apply=btn('Importar '+fresh.length+' pendência(s)',async()=>{if(!confirm('Criar estas tarefas privadas, sem modificar os fatos genealógicos?'))return;apply.disabled=true;try{await guarded(bytes,()=>W.change('Importação de revisão NTA',doc=>{for(const t of fresh)M.saveTask(doc,t.id,null,t);return selected}));dlg.close()}catch(e){error.textContent=e.message;apply.disabled=false}},true);preview.append(apply)}
+  }catch(e){error.textContent=e.message}}
+ })
+}
+
 function research(root,d){
+ root.append(btn('Importar revisão NTA (Prisma)',importReview,true));
  const chooser=picker(root,'Pessoa para nova pendência',selected);root.append(btn('Criar pendência',()=>{if(chooser.value)taskDialog(chooser.value);else message('Selecione uma pessoa','Escolha a pessoa à qual pertence a investigação.')},true));
  list(root,[...d.tasks].sort((a,b)=>(a.status==='Resolvida')-(b.status==='Resolvida')),t=>[t.title,t.type,t.status,t.where,t.detail,personName(t.person)].join(' '),t=>{const r=row(t.title,personName(t.person)+' · '+t.type+' · '+t.status+(t.where?' · '+t.where:''),[btn('Editar',()=>taskDialog(t.person,t)),btn('Abrir ficha',()=>openPerson(t.person))]);const link=externalLink(t.link);if(link)r.firstChild.append(link);return r});
  root.append(el('h3','Notas de investigação encontradas no GEDCOM'),text('Notas que mencionam Crivo, pendências, justificativas, hipóteses ou contradições. Preservadas como texto original; nenhuma conclusão é inferida automaticamente.'));
