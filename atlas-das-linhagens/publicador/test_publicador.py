@@ -23,6 +23,10 @@ GED = """0 HEAD
 1 NAME Pessoa /Fictícia/
 1 _FSFTID KZJS-B46
 1 _ATAG MARCADOR_PRIVADO_TESTE
+1 _ATASK AUDITORIA_PRIVADA_TESTE
+2 _TITLE CONTRADICAO_PRIVADA_TESTE
+2 NOTE JUSTIFICATIVA_PRIVADA_TESTE
+2 _AIMPORT aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 1 RESI
 2 DATE 1910
 2 PLAC Barbalha
@@ -92,7 +96,7 @@ class Test(unittest.TestCase):
             self.assertTrue(sent['published'])
             self.assertEqual(set(json.loads((repo/CAT).read_text())['individuals']),{'0','ABCD-123'})
             self.assertIn('Biografia fictícia.',(repo/BIO).read_text())
-            for token in ('MARCADOR_PRIVADO_TESTE','GRUPO_PRIVADO_TESTE','LUGAR_PRIVADO_TESTE','REPOSITORIO_PRIVADO_TESTE','NTAP1','NTAR1'):
+            for token in ('MARCADOR_PRIVADO_TESTE','AUDITORIA_PRIVADA_TESTE','CONTRADICAO_PRIVADA_TESTE','JUSTIFICATIVA_PRIVADA_TESTE','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','GRUPO_PRIVADO_TESTE','LUGAR_PRIVADO_TESTE','REPOSITORIO_PRIVADO_TESTE','NTAP1','NTAR1'):
                 self.assertNotIn(token,(repo/CAT).read_text())
             self.assertEqual(len(json.loads((repo/INDEX).read_text())),1)
             files=git(repo,'ls-tree','-r','--name-only','HEAD').splitlines()

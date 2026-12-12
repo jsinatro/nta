@@ -93,7 +93,7 @@ async function restoreBackup(file){
 function backupDialog(){
  dialog('Backup e recuperação',(box,error,d)=>{
   box.append(el('p','O backup inclui o GEDCOM atual, o original e os anexos locais. O histórico das 15 versões não integra este pacote. Importar cria outra coleção. O backup não é criptografado.','edit-muted'),error);
-  const b=el('button','Baixar backup completo','tool-btn');b.disabled=!W.getActive();b.onclick=async()=>{try{await backup(W.getActive())}catch(e){error.textContent=e.message}};box.append(b);
+  const b=el('button','Baixar backup completo','tool-btn');b.disabled=!W.getActive();b.onclick=async()=>{try{await backup(W.getActive())}catch(e){error.textContent=e.message}};box.append(b);const auto=el('button','Checkpoints automáticos','tool-btn');auto.onclick=()=>{d.close();AtlasPreserve.dialog()};box.append(auto);
   const form=el('form'),f=field(form,'Restaurar arquivo .nta.json','backup','','file');f.accept='.json';f.required=true;
   submit(form,box,error,d,()=>restoreBackup(f.files[0]),'Importar como nova árvore');
  });
@@ -105,5 +105,5 @@ function decorate(id){
  for(const [section,label,action] of [['timeline','Gerenciar fatos',()=>manageFacts(id)],['family','Corrigir vínculos',()=>manageLinks(id)],['memories','Fotografias e documentos',()=>showMedia(id)]]){const target=P.querySelector('[data-fs-section='+section+']');if(!target)continue;const b=el('button',label,'tool-btn');b.type='button';b.onclick=action;target.insertBefore(b,target.children[1]||null)}
 }
 function init(){document.getElementById('workspace-backup').onclick=backupDialog;document.getElementById('fs-backup').onclick=backupDialog;}
-return {init,decorate,validMedia,encode64,decode64,attach,showMedia};
+return {backup,init,decorate,validMedia,encode64,decode64,attach,showMedia};
 })();
