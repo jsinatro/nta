@@ -1,10 +1,18 @@
 # Crivo — auditoria genealógica NTA
 
-**Versão 0.1 · primeira implementação funcional**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
+**Versão 0.2 · revisão em grupos e homologação do motor**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
 
 ## Uso
 
 Abra `index.html` com os arquivos desta pasta no mesmo diretório, ou sirva a raiz NTA por HTTP local. Escolha um GEDCOM UTF-8 5.5.1 ou 7.0. A demonstração é totalmente fictícia. Abra um módulo e tome decisões em lotes configuráveis (sete por padrão). Leia as evidências e a ficha, indique o documento consultado e visualize as alterações antes de confirmar. Uma fusão exige seleção de registro principal, justificativa, simulação sem novos problemas estruturais e confirmação adicional.
+
+### Revisão em grupos (v0.2)
+
+Nos módulos Eventos e Lugares, selecione **Grupos idênticos**. Cada grupo é definido pelo mesmo campo, valor original e sugestão exata. Examine os registros vinculados e aprove explicitamente a decisão; ela é uma única transação reversível. Não há fusão em lote. Datas numéricas ambíguas (dia e mês até 12, diferentes) não podem ser corrigidas em lote; locais incompletos sem sugestão permanecem como estão. Ao padronizar coordenadas `LATI` e `LONG` assinadas, não alteramos magnitude, precisão ou o lugar; apenas a representação direcional. Coordenadas fora dos limites geográficos não são ajustadas por suposição. A posição continua sujeita à conferência documental.
+
+Há filtros de prioridade e busca por nome, ID GEDCOM e identificador FamilySearch, além de um painel independente de falhas estruturais e investigações adiadas. As comparações de fontes exibem onde o documento é citado, página, contexto, qualidade e transcrição. Fontes com metadados documentais incompatíveis e indivíduos com óbito/batismo incompatível são bloqueados na fusão.
+
+As decisões históricas de sessões 0.1 permanecem no histórico; alguns achados antigos de data/local podem reaparecer porque agora a chave de revisão identifica o valor original exato. A reavaliação evita que uma decisão sobre um conteúdo diferente seja reaplicada inadvertidamente.
 
 Use **Salvar sessão JSON** para backup portátil. **Retomar sessão local** usa IndexedDB; o armazenamento pode ser removido pelo navegador. O GEDCOM original permanece na sessão e pode ser baixado. Os relatórios e sessões contêm informações privadas: não publique em repositórios ou sites. O relatório JSON inclui os achados, decisões e antes/depois. A exportação saneada exige zero alertas estruturais detectados; a exportação original permanece disponível.
 
@@ -47,7 +55,7 @@ Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Ref
 ## Roadmap
 
 1. **Base funcional (entregue)** — parser preservador, seis módulos, grafo, assistente, simulação, decisões, exportação e testes.
-2. **Homologação de interface** — testar fluxo completo em navegadores desktop e mobile, acessibilidade, sessões extensas, desempenho e estabilidade. A interface foi checada sintaticamente; navegador headless indisponível neste ambiente de desenvolvimento.
+2. **Revisão em grupos (entregue na v0.2)** — agrupamento seguro de datas, lugares e coordenadas; simulações e histórico reversíveis; filtro de prioridade; citações reversas; testes de transição do estado da interface em DOM simulado. Homologação visual em navegador desktop/mobile continua pendente (executável headless indisponível).
 3. **Consolidação editorial avançada** — editar nomes com tipo, vínculos socioafetivos/duvidosos, edição de papéis específicos de padrinhos/testemunhas, separação de menções com reatribuição de citações, fontes associadas incorretamente, identificação de parentes sem vínculo explícito, comparar eventos e fontes campo a campo.
 4. **Gazetteer e documentação** — tabela local de localidades históricas, homônimas geográficas, geocodificação offline opcional, aliases validados, análise documental mais fina e agrupamento de ocorrências repetitivas.
 5. **Homologação GEDCOM e Atlas** — validador integral de esquema, GEDCOM 7 avançado, encodings legados, arquivos GEDZIP, regressão de IDs e arquivos anexos, integração de catálogo comercial e offline cache.
@@ -56,7 +64,13 @@ Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Ref
 
 ```sh
 node crivo-genealogico/tests/test.js
+node crivo-genealogico/tests/interface-state.js
 node crivo-genealogico/tests/test.js /caminho/privado/arvore.ged /caminho/parser_atlas.js
 ```
 
 O teste privado lê o arquivo, compara projeções se um parser Atlas exportado como CommonJS for informado e imprime somente contagens. Nenhum arquivo privado é incluído nos testes versionados.
+
+
+### Arquivo offline único
+
+Execute `python3 crivo-genealogico/build-offline.py Crivo_0.2_Offline.html` para reunir código e logotipo com CSP de hashes. O HTML resultante não contém nenhum GEDCOM privado.
