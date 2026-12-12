@@ -1,3 +1,9 @@
+# Atlas Publicador — v26 (identidade independente)
+
+- ID Atlas permanente no GEDCOM para novos registros e para pessoas sem identificação FamilySearch válida.
+- FamilySearch opcional; preserva IDs públicos e vínculos existentes.
+- Exportação do GEDCOM mestre atualizado no publicador. Bloqueio de identificadores duplicados e conflitantes.
+
 # Atlas Publicador — v25 (Galeria)
 
 - Galeria no menu do publicador, com busca, miniaturas e pessoas vinculadas.

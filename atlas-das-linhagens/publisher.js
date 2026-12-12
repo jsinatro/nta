@@ -13,13 +13,18 @@ function active(){const a=W().getActive();if(!a||a.demo||!a.bytes)throw Error('A
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('nta-atlas-publicador-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function read(key){const d=await db();try{return await new Promise((resolve,reject)=>{const r=d.transaction('drafts').objectStore('drafts').get(key);r.onsuccess=()=>resolve(r.result||{key,bios:[],photos:[]});r.onerror=()=>reject(r.error)})}finally{d.close()}}
 async function change(key,fn){const d=await db();try{await new Promise((resolve,reject)=>{const t=d.transaction('drafts','readwrite'),s=t.objectStore('drafts'),r=s.get(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Rascunho não salvo.'));r.onsuccess=()=>{const v=r.result||{key,bios:[],photos:[]};fn(v);s.put(v)}})}finally{d.close()}}
-function ident(a,id){const f=AtlasEdit.fields(decodeAtlasGedcom(a.bytes),id).familySearchId; if(!/^[A-Z0-9]+-[A-Z0-9]+$/.test(f))throw Error('Esta pessoa não tem ID FamilySearch válido. Abra Editar e preencha o ID, se conhecido.');return f==='KZJS-B46'?'0':f}
+function ident(a,id){const f=AtlasEdit.fields(decodeAtlasGedcom(a.bytes),id);if(f.familySearchId==='KZJS-B46')return '0';if(f.atlasId){if(!AtlasEdit.validAtlas(f.atlasId))throw Error('ID Atlas inválido. Revise o GEDCOM mestre.');return f.atlasId}if(AtlasEdit.validFs(f.familySearchId))return f.familySearchId;throw Error('Identificador permanente ausente. Gere os IDs no Atlas.')}
+async function ensureIdentities(){
+ const a=active(),ids=AtlasEdit.missingAtlasIds(AtlasEdit.parse(decodeAtlasGedcom(a.bytes)));
+ if(ids.length){const next=await W().change('Identificadores permanentes Atlas',doc=>{for(const id of ids)AtlasEdit.assignAtlasId(doc,id);return selected});if(!next)throw Error('O acervo mudou. Abra novamente a publicação.');return {a:next,count:ids.length}}
+ return {a,count:0};
+}
 function notice(message){W().dialog('Atlas Publicador',(box,error)=>{box.append(el('p',message,'edit-muted'),error)})}
 async function person(id,kind,requiresTree=false){
  try{
- const a=active(), key=a.id, publicId=ident(a,id), draft=await read(key), name=people[id]?.name||id;
+ const {a}=await ensureIdentities(), key=a.id, candidate=ident(a,id), identifying=await api('person',{id:candidate}), publicId=identifying.id, draft=await read(key), name=people[id]?.name||id;
  if(kind==='bio'){
- const current=draft.bios.find(x=>x.id===publicId);const existing=current?current.text:(await api('person',{id:publicId})).biography;
+ const current=draft.bios.find(x=>x.id===publicId);const existing=current?current.text:identifying.biography;
  W().dialog('Biografia para o portal',(box,error,d)=>{
  box.append(el('p',name+' · '+publicId+' · rascunho local até a publicação.','edit-muted'));
  const form=el('form'), field=W().field(form,'Biografia (Markdown)','text',existing,'textarea');field.maxLength=50000;field.rows=12;field.required=true;
@@ -37,10 +42,10 @@ async function person(id,kind,requiresTree=false){
 }
 async function gallery(id){
  try{
- const a=active(),key=a.id,name=people[id]?.name||'Nenhuma pessoa selecionada';
+ const {a}=await ensureIdentities(),key=a.id,name=people[id]?.name||'Nenhuma pessoa selecionada';
  let publicId='',identityError='';
  try{publicId=ident(a,id)}catch(e){identityError=e.message}
- const result=await api('gallery',{id:publicId}),draft=await read(key);
+ const result=await api('gallery',{id:publicId}),draft=await read(key);publicId=result.personId||publicId;
  W().dialog('Galeria do portal',(box,error,d)=>{
  box.append(el('p','Pessoa selecionada: '+name,'edit-muted'));
  if(identityError)box.append(el('p',identityError,'edit-error'));
@@ -92,10 +97,13 @@ function decorate(id){if(!ready)return;const area=P.querySelector('.person-heade
 async function publishing(){
  if(opening)return;opening=true;
  try{
- const a=active(),key=a.id;let drafts=await read(key);
+ const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);
  W().dialog('Publicar no Endogamia Barbalhense',(box,error,d)=>{
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
- box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'),content,output,actions,error);
+ box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'));
+ if(count)box.append(el('p',count+' identificador(es) Atlas atribuído(s) automaticamente e gravado(s) no acervo local.','edit-muted'));
+ box.append(button('Baixar GEDCOM mestre atualizado',()=>{const now=active();if(now.id===key)W().download(now.bytes,now.name.replace(/\.ged(com)?$/i,'')+'-Atlas.ged')}));
+ box.append(el('p','Guarde essa versão como mestre para preservar os novos identificadores.','edit-muted'),content,output,actions,error);
  const tree=el('input');tree.type='checkbox';tree.checked=(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
  const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);
  const list=el('div');content.append(list);
