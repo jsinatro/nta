@@ -103,3 +103,11 @@ Adotar organização, fluxos e conceitos; não copiar visual, textos, código, i
 - Lotes independentes de biografias e fotos/vínculos, seleção individual ou coletiva, atualização opcional da árvore. Rascunhos não selecionados são preservados; a limpeza após confirmação usa apenas os UIDs do lote enviado.
 - Limites do servidor refletidos na interface, bloqueio de lotes vazios e aviso de itens que exigem atualização da árvore. Mudanças no acervo, rascunhos ou seleção invalidam a confirmação.
 - Revisão explícita da exposição pública e confirmação separada de remoções. Nenhuma mudança na geração de dados públicos, no serviço Python ou no portal visitante. Publicação continua restrita à edição local autenticada pelo serviço.
+
+## Entrega v33 — Instalação e diagnóstico
+
+- Instalador local sem privilégios administrativos: atalho do menu de aplicativos e área de trabalho opcional (XDG). Mantém a mesma origem local, sem mudar banco ou acervo. Não substitui atalhos de outros aplicativos.
+- Atualizador da cópia NTA separado do portal, valida remoto e branch e permite somente fast-forward quando não há alterações/commits locais.
+- Diagnóstico no menu do Publicador antes de importar GEDCOM: identidade Git, destino, arquivos pendentes, Pillow e divergências. Consulta online explícita apenas faz fetch; não verifica permissão de push. API local autenticada, sem dados pessoais no relatório.
+- Falha de fetch após criação de commit retorna estado pendente, permitindo repetir na mesma sessão. A seleção não esconde o botão de recuperação. Recuperação persistente após reinício continua prevista para uma etapa futura.
+- Testes de atalhos, atualização sem destruição, diagnóstico em repositório sintético e falha de rede simulada; regressões de privacidade e módulos JS. Não altera a edição visitante e não instala nada no computador do usuário remotamente.

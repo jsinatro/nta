@@ -20,6 +20,27 @@ Abra `~/nta/atlas-das-linhagens/publicador/INICIAR.sh` (executar) ou, no termina
 
 Uma janela do navegador abre o Atlas local em http://127.0.0.1:8769/atlas-das-linhagens/. Mantenha o serviço aberto durante o trabalho. Para uma pasta diferente, use `--repo /caminho/da/copia`. A edição web pública não oferece acesso ao serviço.
 
+## Atalho e atualização simplificada (v33)
+
+Depois de obter a v33, instale o atalho uma única vez (sem sudo):
+
+    sh ~/nta/atlas-das-linhagens/publicador/INSTALAR.sh --desktop
+
+Sem `--desktop`, instala somente no menu de aplicativos. Procure **Atlas — Administrador**. Para outro local da cópia oficial, adicione `--repo /caminho/da/copia`. O atalho inicia o serviço privado no endereço já utilizado pelo Atlas, preservando o armazenamento do navegador. Mantenha o terminal aberto enquanto trabalha; depois feche-o para encerrar o serviço.
+
+Para atualizar a aplicação NTA (não o portal), feche o Publicador e execute:
+
+    sh ~/nta/atlas-das-linhagens/publicador/ATUALIZAR.sh
+
+O atualizador valida a raiz Git, o remoto oficial e a branch main. Só aceita fast-forward de uma cópia limpa, sem commits exclusivos locais. Não usa reset, não remove arquivos, não envia commits e não atualiza a cópia do Endogamia.
+
+No menu local do Atlas, **Diagnóstico** identifica destino, arquivos pendentes, identidade de autor/committer, disponibilidade da biblioteca de imagens e sincronização. **Consultar GitHub** atualiza apenas referências Git para confirmar a situação; não publica nem mescla alterações. A consulta não confirma permissão de escrita, e o diagnóstico local utiliza referências possivelmente desatualizadas. Se a identidade faltar, configure dados seus na cópia oficial:
+
+    git -C ~/endogamia-oficial config user.name "Seu Nome"
+    git -C ~/endogamia-oficial config user.email "seu-email"
+
+Se faltar Pillow, instale `python3-pil` pelo gerenciador de pacotes Linux. Nenhum destes passos envia o GEDCOM. Se o serviço não iniciar porque o portal está ausente ou inválido, revise a mensagem no terminal.
+
 ## Uso diário
 
 1. Abra o Atlas Publicador e importe o GEDCOM mestre (não o catálogo público ou exemplo). O acervo deste endereço permanece no navegador local; uma importação inicial é necessária mesmo que já haja acervo na edição web.
