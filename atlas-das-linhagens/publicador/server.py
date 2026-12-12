@@ -112,8 +112,10 @@ class Publisher:
     def person(self, req):
         ident = req.get('id', '')
         if not isinstance(ident, str) or not ID.fullmatch(ident):
-            raise ValueError('ID FamilySearch inválido.')
-        return {'biography': self.up.get_bio(self.read(BIO), ident)}
+            raise ValueError('Identificador de pessoa inválido.')
+        catalog = json.loads(self.read(CAT))
+        ident = catalog.get('legacyIds', {}).get(ident, ident)
+        return {'id': ident, 'biography': self.up.get_bio(self.read(BIO), ident)}
 
     def gallery(self, req):
         index = json.loads(self.read(INDEX))
@@ -133,7 +135,9 @@ class Publisher:
                 'portrait': item.get('portrait') is True,
                 'people': [people.get(i, {}).get('name', i) for i in canonical]
             })
-        return {'photos': result, 'personPublished': req.get('id') in people}
+        ident = req.get('id', '')
+        ident = aliases.get(ident, ident)
+        return {'photos': result, 'personId': ident, 'personPublished': ident in people}
 
     def gallery_photo(self, filename):
         if not PHOTO.fullmatch(filename):
@@ -148,6 +152,12 @@ class Publisher:
         if self.pending:
             raise ValueError('Existe envio pendente. Use Repetir envio antes de preparar outra atualização.')
         head = self.sync()
+        # The local clone may have just fast-forwarded to the new catalog generator.
+        importlib.invalidate_caches()
+        self.gen = importlib.reload(self.gen)
+        self.up = importlib.reload(self.up)
+        if getattr(self.gen, 'IDENTITY_VERSION', 0) < 2:
+            raise ValueError('A cópia oficial ainda não contém a atualização de IDs Atlas. Atualize o portal e tente novamente.')
         raw = decode(req.get('gedcom'), 25 * 1024 * 1024)
         source = raw.decode('utf-8-sig')
         records = self.gen.records(source)
@@ -182,10 +192,12 @@ class Publisher:
             changes[CAT] = json.dumps(db, ensure_ascii=False, separators=(',', ':')).encode()
         def target(item):
             ident = item.get('id', '')
+            if isinstance(ident, str):
+                ident = db.get('legacyIds', {}).get(ident, ident)
             if isinstance(ident, str) and ident in eligible and ident not in people and not update:
                 raise ValueError(f'Pessoa {ident} ainda não está no portal. Marque Atualizar a árvore pública e gere outra prévia.')
             if not isinstance(ident, str) or not ID.fullmatch(ident) or ident not in people or ident not in eligible:
-                raise ValueError(f'Pessoa {ident} não elegível no recorte público selecionado. Revise o ID e a privacidade.')
+                raise ValueError(f'Pessoa {ident} não elegível no recorte público selecionado. Revise a identificação e a privacidade.')
             return ident
         for item in drafts:
             ident = target(item)
