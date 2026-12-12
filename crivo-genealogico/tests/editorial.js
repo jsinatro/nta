@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('../engine'),fs=require('node:fs');
+const raw=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8').match(/const demo=`([\s\S]*?)`;/)[1],d=C.parse(raw);
+const find=(doc,id,tag)=>[...C.walk(C.index(doc).get(id))].filter(([n,p])=>n.tag===tag&&p.length);
+const path=(doc,id,tag)=>find(doc,id,tag)[0][1];
+const reversible=(before,after)=>{assert.equal(C.validate(C.parse(C.serialize(after))).length,0);const p=C.recordPatch(before,after);assert.equal(C.serialize(C.applyPatch(after,p,false)),C.serialize(before));assert.equal(C.serialize(C.applyPatch(before,p,true)),C.serialize(after));assert.deepEqual([...C.index(before).keys()],[...C.index(after).keys()]);};
+let a=C.editName(d,'@I5@',path(d,'@I5@','NAME'),{given:'Lua Maria',surname:'Vale',prefix:'Dona',suffix:'',nick:'Lulú',type:'BIRTH'},'Registro fictício');
+reversible(d,a);let n=C.kids(C.index(a).get('@I5@'),'NAME')[0];assert.equal(n.value,'Dona Lua Maria /Vale/');assert.equal(C.val(n,'GIVN'),'Lua Maria');assert.equal(C.val(n,'TYPE'),'birth');assert.equal(C.val(n,'NICK'),'Lulú');assert(C.serialize(a).includes('Nome anterior'));
+let b=C.editName(a,'@I5@',null,{given:'Lua Maria',surname:'Horizonte',type:'MARRIED'},'Casamento fictício');reversible(a,b);assert.equal(C.kids(C.index(b).get('@I5@'),'NAME').length,2);
+assert.throws(()=>C.editName(d,'@I5@',null,{given:'ab\ncd',surname:'x'},'Teste'));
+let p=C.setParentage(d,'@I5@','@F2@','ADOPTED','PROVEN','Adoção fictícia');reversible(d,p);assert.deepEqual(C.model(p).bio.get('@I5@'),[]);assert.equal(C.model(p).links.get('@I5@').origins[0].pedi,'ADOPTED');
+let soc=C.setParentage(d,'@I5@','@F2@','SOCIOAFETIVO','CHALLENGED','Hipótese fictícia');reversible(d,soc);assert(C.serialize(soc).includes('2 _CRIVO_PEDI SOCIOAFETIVO'));assert.deepEqual(C.model(soc).bio.get('@I5@'),[]);
+let linked=C.connectFamily(d,'@I9@','@F2@','CHIL','Vínculo documental');reversible(d,linked);assert(C.refs(C.index(linked).get('@F2@'),'CHIL').includes('@I9@'));assert.equal(C.model(linked).links.get('@I9@').origins[0].stat,'CHALLENGED');
+assert.throws(()=>C.connectFamily(d,'@I9@','@F2@','HUSB','Papel ocupado'));
+assert.throws(()=>C.connectFamily(d,'@I1@','@F2@','CHIL','Ciclo'));
+let moved=C.relocateChild(d,'@I8@','@F2@','@F3@','Família conferida');reversible(d,moved);assert(!C.refs(C.index(moved).get('@F2@'),'CHIL').includes('@I8@'));assert(C.refs(C.index(moved).get('@F3@'),'CHIL').includes('@I8@'));assert.equal(C.model(moved).links.get('@I8@').origins[0].stat,'CHALLENGED');
+assert.throws(()=>C.relocateChild(d,'@I3@','@F1@','@F2@','Ciclo'));
+const withProof=C.parse(raw.replace('1 FAMC @F2@','1 FAMC @F2@\n2 NOTE Prova específica'));assert.throws(()=>C.relocateChild(withProof,'@I5@','@F2@','@F3@','Não perder prova'));
+let aa=C.editAssociation(d,'@I5@',null,'@I2@','','Madrinha','Assento fictício');reversible(d,aa);assert(C.serialize(aa).includes('1 ASSO @I2@\n2 RELA Madrinha'));
+let ab=C.editAssociation(aa,'@I5@',path(aa,'@I5@','ASSO'),'@I1@','','Testemunha','Assento fictício');reversible(aa,ab);assert(C.serialize(ab).includes('1 ASSO @I1@\n2 RELA Testemunha'));
+const rich=C.parse(raw.replace('2 PAGE 52\n0 @I10@','2 PAGE 52\n2 QUAY 3\n2 DATA\n3 TEXT Transcrição fictícia\n2 _CUSTOM Preservar\n0 @I10@'));
+const c=C.moveCitation(rich,'@I9@',path(rich,'@I9@','SOUR'),'@I5@',path(rich,'@I5@','BIRT'),false,'Pessoa correta');reversible(rich,c);
+const rebuilt=C.parse(C.serialize(c)),birth=C.kids(C.index(rebuilt).get('@I5@'),'BIRT')[0],citation=C.kids(birth,'SOUR')[0];assert.equal(citation.value,'@S1@');assert.equal(C.val(citation,'PAGE'),'52');assert.equal(C.val(citation,'QUAY'),'3');assert.equal(C.val(citation,'_CUSTOM'),'Preservar');assert.equal(C.val(C.kids(citation,'DATA')[0],'TEXT'),'Transcrição fictícia');assert.equal(C.kids(C.index(rebuilt).get('@I9@'),'SOUR').length,0);
+assert.throws(()=>C.moveCitation(rich,'@I9@',path(rich,'@I9@','SOUR'),'@I9@',[],true,'Duplicada'));
+const cp=C.moveCitation(rich,'@I9@',path(rich,'@I9@','SOUR'),'@I5@',path(rich,'@I5@','BIRT'),true,'Ambos citados');reversible(rich,cp);assert.equal(C.kids(C.index(cp).get('@I9@'),'SOUR').length,1);
+const doubled=C.parse(raw.replace('2 PLAC Vila Fictícia, CE','2 PLAC Vila Fictícia, CE\n2 SOUR @S1@\n3 PAGE 11\n1 BIRT\n2 DATE 1902\n2 SOUR @S1@\n3 PAGE 12'));
+const [e1,e2]=find(doubled,'@I5@','BIRT').map(x=>x[1]);assert.throws(()=>C.consolidateEvent(doubled,'@I5@',e1,e2,{},'Conflito'));
+const e=C.consolidateEvent(doubled,'@I5@',e1,e2,{DATE:'other'},'Documento resolve data');reversible(doubled,e);const ev=C.kids(C.index(e).get('@I5@'),'BIRT');assert.equal(ev.length,1);assert.equal(C.val(ev[0],'DATE'),'1902');assert.deepEqual(C.kids(ev[0],'SOUR').map(n=>C.val(n,'PAGE')),['11','12']);
+const v7=C.parse(raw.replace('2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8','2 VERS 7.0'));
+const s7=C.setParentage(v7,'@I5@','@F2@','SOCIOAFETIVO','CHALLENGED','Hipótese');reversible(v7,s7);assert(C.serialize(s7).includes('2 PEDI OTHER\n3 PHRASE Socioafetivo'));assert.equal(C.model(s7).links.get('@I5@').origins[0].pedi,'SOCIOAFETIVO');
+const v7assoc=C.editAssociation(v7,'@I5@',null,'@I2@','OTHER','Declarante','Registro');reversible(v7,v7assoc);assert(C.serialize(v7assoc).includes('2 ROLE OTHER\n3 PHRASE Declarante'));
+const cue=C.parse(raw.replace('1 BIRT\n2 DATE 1900','1 BIRT\n2 FAMC @F1@\n2 DATE 1900'));assert(C.audit(cue).cases.some(c=>c.kind==='Família citada no evento sem filiação'&&c.ids.includes('@I5@')));
+assert.equal(C.serialize(d),raw);
+console.log('PASS: editorial operations, reversible edits, source subtree releveling, citations, family reciprocity, GEDCOM 7 status and role, and evidence-based family cues.');
+if(process.argv[2]){
+ const d=C.parse(fs.readFileSync(process.argv[2],'utf8')),m=C.model(d);const selected=[...m.people].find(([,r])=>C.kids(r,'NAME').length&&C.kids(r,'NAME')[0].value.split('/').length===3),[id,r]=selected,nn=C.kids(r,'NAME')[0],parts=nn.value.split('/');
+ const draft=C.editName(d,id,path(d,id,'NAME'),{given:parts[0].trim(),surname:parts[1],suffix:parts[2].trim(),type:C.val(nn,'TYPE'),prefix:C.val(nn,'NPFX'),nick:C.val(nn,'NICK')},'Simulação privada sem persistência');
+ reversible(d,draft);
+ const src=[...m.people].find(([,r])=>C.kids(r,'SOUR').some(n=>m.ix.get(n.value)?.tag==='SOUR'));if(src){const [owner,rec]=src,ss=find(d,owner,'SOUR').find(([n,p])=>p.length===1&&m.ix.get(n.value)?.tag==='SOUR');const target=[...m.people].find(([key,r])=>key!==owner&&C.kids(r,'BIRT').length&&!C.kids(C.kids(r,'BIRT')[0],'SOUR').some(n=>n.value===ss[0].value));if(target){const t=C.moveCitation(d,owner,ss[1],target[0],path(d,target[0],'BIRT'),true,'Simulação privada de citação');reversible(d,t);}}
+ console.log('PRIVATE: name edit and citation copy simulated on '+m.people.size+' individual records, all identifiers preserved; undo recovered exact normalized GEDCOM; no private values logged.');
+}

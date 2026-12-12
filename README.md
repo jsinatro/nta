@@ -10,7 +10,7 @@
 | Aplicativo | Finalidade | Acesso e documentação |
 |---|---|---|
 | <img src="atlas-das-linhagens/atlas-logo.svg" width="28" alt=""> **Atlas** | Árvore particular, fichas, ascendência, descendência, leque, editor GEDCOM, fontes e auditoria. | [Abrir](https://jsinatro.github.io/nta/atlas-das-linhagens/) · [Manual](atlas-das-linhagens/README.md) |
-| <img src="prisma-genealogico/prisma-logo.svg" width="28" alt=""> **Prisma Genealógico** | Análise, estatísticas, auditoria e revisão documental de GEDCOM. | [Abrir](https://jsinatro.github.io/nta/prisma-genealogico/) · [Manual](prisma-genealogico/README.md) |
+| <img src="crivo-genealogico/crivo-logo.svg" width="28" alt=""> **Crivo** | Auditoria, saneamento, endogamia, comparação de identidades e fusões explícitas. | [Abrir](https://jsinatro.github.io/nta/crivo-genealogico/) · [Manual](crivo-genealogico/README.md) |
 | <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
 | <img src="constelacao-genealogica/constelacao-logo.svg" width="28" alt=""> **Constelação Genealógica** | Mesa de representação espacial e mapa de vínculos GEDCOM. | [Abrir](https://jsinatro.github.io/nta/constelacao-genealogica/) · [Manual](constelacao-genealogica/README.md) |
 
@@ -25,7 +25,8 @@ nta/
 ├── nta-header.css / .js           # Cabeçalho e navegação compartilhados
 ├── nta-theme.js                   # Preferência de tema
 ├── atlas-das-linhagens/           # Atlas: interface, motor e armazenamento
-├── prisma-genealogico/            # Prisma: HTML autocontido
+├── crivo-genealogico/             # Crivo: auditoria em seis módulos
+├── prisma-genealogico/            # Prisma legado: rota preservada durante homologação
 ├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
 ├── constelacao-genealogica/       # Constelação: mesa e mapa
 ├── comercial/                     # Piloto Cloudflare: contas e serviços
@@ -43,9 +44,11 @@ Clone o repositório ou baixe uma cópia. Na raiz, execute:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Prisma também é autocontido e pode ser aberto diretamente do disco. A Ponte necessita de autorização oficial e URI de retorno cadastrada para consultas reais.
+Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Crivo funciona localmente a partir de sua pasta completa. O Prisma legado permanece disponível durante a homologação. A Ponte necessita de autorização oficial e URI de retorno cadastrada para consultas reais.
 
 ## Situação do projeto
+
+- Crivo v0.4: auditoria em seis módulos, inteligência contextual e editor reversível de nomes, filiações, eventos e citações; homologação visual pendente.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
 - Atlas: editor local com IndexedDB, histórico, fontes e documentos; cache offline disponível após carregamento bem-sucedido.
