@@ -1,10 +1,22 @@
 # Crivo — auditoria genealógica NTA
 
-**Versão 0.3 · inteligência genealógica contextual**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
+**Versão 0.4 · edição genealógica segura**. Estação independente de saneamento GEDCOM, sem rede, sem API paga e sem fusão automática. Substitui o Prisma no catálogo; a rota antiga do Prisma permanece disponível como legado durante a homologação. Nenhum dado GEDCOM privado é incorporado ao código.
 
 ## Uso
 
 Abra `index.html` com os arquivos desta pasta no mesmo diretório, ou sirva a raiz NTA por HTTP local. Escolha um GEDCOM UTF-8 5.5.1 ou 7.0. A demonstração é totalmente fictícia. Abra um módulo e tome decisões em lotes configuráveis (sete por padrão). Leia as evidências e a ficha, indique o documento consultado e visualize as alterações antes de confirmar. Uma fusão exige seleção de registro principal, justificativa, simulação sem novos problemas estruturais e confirmação adicional.
+
+### Editor genealógico (v0.4)
+
+Acesse **Editar registro** na estação de revisão ou no cartão da pessoa/família. Pesquise nome, ID GEDCOM ou FamilySearch. As operações independem da existência de alertas e não marcam casos como resolvidos automaticamente.
+
+- Nomes: editar NAME, GIVN, SURN, NPFX, NSFX, NICK e TYPE; adicionar variantes sem remover os outros nomes. Valores anteriores em nota e histórico. Não preencher sobrenome ausente por inferência.
+- Filiações: classificar natureza e estado documental (comprovada, duvidosa, refutada), adicionar vínculo recíproco a família existente ou transferir filho. Vínculo novo sem comprovação entra como duvidoso. Para socioafetivo, GEDCOM 7 usa PEDI OTHER e PHRASE; GEDCOM 5.5.1 usa extensão local _CRIVO_PEDI, sem alegar natureza biológica. O grafo não presume origem biológica para vínculos duvidosos, refutados ou socioafetivos. Vinculações com evidências próprias exigem revisão antes de transferência.
+- Associações documentais: ASSO/RELA (5.5.1), ASSO/ROLE (7.0), com pessoa existente, papel e justificativa. Não interpreta menções como novas pessoas. Edição de ASSO diretamente no indivíduo; associações subordinadas a eventos e extensões não são alteradas por este editor.
+- Citações: transferir ou copiar uma citação inteira entre indivíduos, famílias, nomes e eventos permitidos. Mantém seu ID de fonte, PAGE, QUAY, DATA, textos, referências e extensões, ajustando nível hierárquico na serialização. Contexto de destino selecionado pelo usuário. A operação não funde fontes.
+- Eventos: consolidar duas ocorrências do mesmo tipo no mesmo registro. Selecionar explicitamente DATE/PLAC/TYPE divergentes, incorporar citações/notas/mídias compatíveis e bloquear subestruturas conflitantes em vez de perder dados. Não une nascimento e batismo, óbito e sepultamento. Não compara todos os tipos de subestrutura ainda.
+- Pistas de parentesco: registros FAMC subordinados a eventos que apontam famílias existentes sem filiação individual são sinalizados. Não identifica parentes a partir de nome isolado.
+- Simulação obrigatória, justificativa, comparação integral, confirmação e histórico reversível. Validação estrutural e recodificação de níveis quando uma citação muda de contexto; validador integral de esquema ainda não implementado.
 
 ### Inteligência genealógica (v0.3)
 
@@ -67,7 +79,7 @@ Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Ref
 
 1. **Base funcional (entregue)** — parser preservador, seis módulos, grafo, assistente, simulação, decisões, exportação e testes.
 2. **Revisão em grupos (entregue na v0.2)** — agrupamento seguro de datas, lugares e coordenadas; simulações e histórico reversíveis; filtro de prioridade; citações reversas; testes de transição do estado da interface em DOM simulado. Homologação visual em navegador desktop/mobile continua pendente (executável headless indisponível).
-3. **Inteligência contextual (entregue na v0.3) e consolidação editorial avançada (próxima etapa)** — editar nomes com tipo, vínculos socioafetivos/duvidosos, edição de papéis específicos de padrinhos/testemunhas, separação de menções com reatribuição de citações, fontes associadas incorretamente, identificação de parentes sem vínculo explícito, comparar eventos e fontes campo a campo.
+3. **Inteligência contextual (v0.3) e editor genealógico (v0.4)** — nomes, vínculos, associações, citações e consolidação conservadora de eventos; resta aprofundar atribuição de menções e identificação de parentes por documentação indireta.
 4. **Gazetteer e documentação** — tabela local de localidades históricas, homônimas geográficas, geocodificação offline opcional, aliases validados, análise documental mais fina e agrupamento de ocorrências repetitivas.
 5. **Homologação GEDCOM e Atlas** — validador integral de esquema, GEDCOM 7 avançado, encodings legados, arquivos GEDZIP, regressão de IDs e arquivos anexos, integração de catálogo comercial e offline cache.
 
@@ -77,6 +89,7 @@ Especificações: [FamilySearch GEDCOM 5.5.1 e 7](https://gedcom.io/specs/). Ref
 node crivo-genealogico/tests/test.js
 node crivo-genealogico/tests/interface-state.js
 node crivo-genealogico/tests/identity.js
+node crivo-genealogico/tests/editorial.js
 node crivo-genealogico/tests/test.js /caminho/privado/arvore.ged /caminho/parser_atlas.js
 ```
 
@@ -85,4 +98,4 @@ O teste privado lê o arquivo, compara projeções se um parser Atlas exportado 
 
 ### Arquivo offline único
 
-Execute `python3 crivo-genealogico/build-offline.py Crivo_0.3_Offline.html` para reunir código e logotipo com CSP de hashes. O HTML resultante não contém nenhum GEDCOM privado.
+Execute `python3 crivo-genealogico/build-offline.py Crivo_0.4_Offline.html` para reunir código e logotipo com CSP de hashes. O HTML resultante não contém nenhum GEDCOM privado.
