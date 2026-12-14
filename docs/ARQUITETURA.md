@@ -2,21 +2,30 @@
 
 ## Separação de responsabilidades
 
-O NTA mantém um catálogo institucional e quatro aplicações independentes, com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
+O NTA mantém um catálogo institucional com exatamente quatro aplicações independentes — Atlas, Crivo, Nexo e Ponte — com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
 
 | Camada | Componentes atuais |
 |---|---|
 | Catálogo | index.html, logo.svg |
 | Apresentação | HTML/CSS por aplicativo; interface.js no Atlas |
-| Genealogia | parser GEDCOM, editor e modelos próprios de cada aplicativo |
-| Persistência | IndexedDB do Atlas e do Crivo; exportações locais dos demais aplicativos |
+| Genealogia | parser GEDCOM do Crivo compartilhado com Nexo e usado na validação da transferência ao Atlas; editor e modelos próprios |
+| Persistência | IndexedDB do Atlas, Crivo e caixa temporária Atlas–Nexo; exportações locais dos demais aplicativos |
 | Serviços autenticados (piloto) | Worker, D1, R2; pasta comercial |
 
-Os módulos não são totalmente desacoplados: o Atlas ainda concentra parte do motor gráfico no HTML, e a Constelação utiliza a demonstração do Atlas. O Crivo possui motor GEDCOM independente, grafo biológico separado do grafo relacional, transações reversíveis e interface de revisão. O Prisma legado permanece autocontido. Não mova ou renomeie pastas, recursos ou escopos de cache sem uma migração testada.
+A Constelação Genealógica é um projeto à parte, fora do catálogo e do build comercial; sua rota histórica foi preservada com todos os ativos próprios. O Atlas ainda concentra parte do motor gráfico no HTML. O Crivo possui motor GEDCOM independente, grafo biológico separado do grafo relacional, transações reversíveis e interface de revisão. O Prisma legado permanece autocontido. Não mova ou renomeie pastas, recursos ou escopos de cache sem uma migração testada.
 
 ## Crivo
 
-O Crivo substitui o Prisma no catálogo da versão 0.1. A rota anterior continua disponível durante a homologação. O Crivo não importa nem publica dados automaticamente; o GEDCOM revisado é exportado localmente e pode ser importado no Atlas. Veja [arquitetura, limites e roadmap](../crivo-genealogico/README.md).
+O Crivo substitui o Prisma no catálogo da versão 0.1. A rota anterior continua disponível durante a homologação. O Crivo não importa nem publica dados automaticamente; o GEDCOM revisado é exportado localmente. Pendências exportadas em JSON são selecionadas no Atlas sem alterar os fatos da árvore. Veja [arquitetura, limites e roadmap](../crivo-genealogico/README.md).
+
+## Fluxos entre os quatro aplicativos
+
+- **Atlas:** referência mestre privada; cria pessoas, dá manutenção a dados, fontes e vínculos.
+- **Crivo:** audita uma cópia; transfere pendências selecionadas por arquivo JSON, sem modificar fatos.
+- **Nexo:** recebe uma cópia por transferência local explícita, simula a expansão e volta ao Atlas com confirmação, hash e controle de revisão.
+- **Ponte:** permanece independente e inalterada; demonstração e exportação GEDCOM conforme disponível. A integração real depende da autorização oficial.
+
+O piloto comercial usa apenas os quatro produtos ativos, protege as rotas e isola armazenamento local por conta. O código compartilhado do Crivo é servido apenas às licenças que dele dependem, sem abrir acesso à interface de outro produto. O piloto não foi implantado por esta atualização.
 
 ## Integração com portais genealógicos
 

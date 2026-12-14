@@ -11,11 +11,14 @@
 |---|---|---|
 | <img src="atlas-das-linhagens/atlas-logo.svg" width="28" alt=""> **Atlas** | Árvore particular, fichas, ascendência, descendência, leque, editor GEDCOM, fontes e auditoria. | [Abrir](https://jsinatro.github.io/nta/atlas-das-linhagens/) · [Manual](atlas-das-linhagens/README.md) |
 | <img src="crivo-genealogico/crivo-logo.svg" width="28" alt=""> **Crivo** | Auditoria, saneamento, endogamia, comparação de identidades e fusões explícitas. | [Abrir](https://jsinatro.github.io/nta/crivo-genealogico/) · [Manual](crivo-genealogico/README.md) |
-| <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
-| <img src="constelacao-genealogica/constelacao-logo.svg" width="28" alt=""> **Constelação Genealógica** | Mesa de representação espacial e mapa de vínculos GEDCOM. | [Abrir](https://jsinatro.github.io/nta/constelacao-genealogica/) · [Manual](constelacao-genealogica/README.md) |
 | <img src="nexo-genealogico/nexo-logo.svg" width="28" alt=""> **Nexo** | Incorporação de GEDCOMs, comparação de identidades, mesclagem autorizada, validação e relatórios. | [Abrir](https://jsinatro.github.io/nta/nexo-genealogico/) · [Manual](nexo-genealogico/README.md) |
+| <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
 
-O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
+O NTA reúne exatamente quatro aplicativos: Atlas, Crivo, Nexo e Ponte. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
+
+## Projetos fora do catálogo
+
+A Constelação Genealógica é um projeto autônomo, com recursos e tema próprios. Sua pasta e endereço histórico foram conservados para não quebrar links e sessões exportadas; não é um produto ou módulo do NTA. O Prisma é uma rota legada, substituída pelo Crivo.
 
 ## Organização
 
@@ -28,9 +31,9 @@ nta/
 ├── atlas-das-linhagens/           # Atlas: interface, motor e armazenamento
 ├── crivo-genealogico/             # Crivo: auditoria em seis módulos
 ├── nexo-genealogico/              # Nexo: consolidação de novos ramos
-├── prisma-genealogico/            # Prisma legado: rota preservada durante homologação
+├── prisma-genealogico/            # Acervo de compatibilidade (não é aplicativo do catálogo)
 ├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
-├── constelacao-genealogica/       # Constelação: mesa e mapa
+├── constelacao-genealogica/       # Projeto independente; URL histórica preservada (fora do NTA)
 ├── comercial/                     # Piloto Cloudflare: contas e serviços
 │   └── migrations/                # Esquema D1
 ├── examples/                      # Exemplos públicos
@@ -51,10 +54,10 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 ## Situação do projeto
 
 - Nexo v0.2: consolidação GEDCOM com entrega revisável à árvore mestre no Atlas, preservando o fluxo independente.
-- Crivo v0.6: auditoria em seis módulos, edição reversível, catálogo geográfico/histórico e transferência de pendências para o Atlas v36.
+- Crivo v0.6: auditoria em seis módulos, edição reversível, catálogo geográfico/histórico e transferência de pendências para o Atlas.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
-- Atlas v37: ficha contextual, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo e incorporação segura de ramos do Nexo; cache offline disponível após carregamento bem-sucedido.
+- Atlas v38: ficha contextual, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo e incorporação segura de ramos do Nexo; cache offline disponível após carregamento bem-sucedido.
 - Cloudflare: código piloto de contas, licenças, armazenamento e sincronização; implantação e homologação pendentes.
 - FamilySearch: conversor demonstrativo; credencial e teste real pendentes.
 - Endogamia Barbalhense: projeto independente, com edição pública do Atlas sob regras próprias de privacidade.

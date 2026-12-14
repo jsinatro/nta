@@ -18,10 +18,10 @@ Mesa de representação espacial independente, destinada a facilitadores, com um
 | `facilitador.js`, `facilitador.css` | Mesa de representação e exportação |
 | `constelacao-logo.svg` | Marca exclusiva |
 
-A demonstração do mapa usa o GEDCOM fictício do Atlas. O botão NTA retorna ao catálogo.
+Projeto autônomo, fora dos quatro aplicativos NTA. A demonstração fictícia, tema e cabeçalho são próprios e locais à pasta. O endereço histórico foi preservado; os formatos antigos de sessão e mapa continuam aceitos.
 
 ## Privacidade e limites
 
 Processamento local, sem autosalvamento ou envio automático. Salve as sessões antes de fechar a página. JSON e SVG podem conter informações particulares e não são criptografados. Obtenha consentimento e mantenha-os protegidos. Símbolos, posições e interpretações não estabelecem fatos genealógicos, diagnósticos nem causas psicológicas.
 
-Para desenvolvimento, sirva a raiz do NTA por HTTP local; teste ambas as abas, exportação/importação e temas.
+Para desenvolvimento, sirva esta pasta por HTTP local; teste ambas as abas, exportação/importação e temas.

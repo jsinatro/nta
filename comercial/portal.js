@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const products={atlas:['Atlas','Sua árvore particular.','/atlas-das-linhagens/'],prisma:['Prisma Genealógico','Audite e revise seu GEDCOM.','/prisma-genealogico/'],ponte:['Ponte Genealógica','Integração FamilySearch pendente de aprovação.','/ponte-genealogica/'],constelacao:['Constelação Genealógica','Mesa de trabalho para facilitadores.','/constelacao-genealogica/']};
+const products={atlas:['Atlas','Sua árvore particular.','/atlas-das-linhagens/'],crivo:['Crivo','Audite e revise seu GEDCOM.','/crivo-genealogico/'],nexo:['Nexo','Incorpore novas linhagens com revisão e segurança.','/nexo-genealogico/'],ponte:['Ponte Genealógica','Integração FamilySearch pendente de aprovação.','/ponte-genealogica/']};
 function node(t,text,cls){const n=document.createElement(t);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function message(s='',error=false){$('message').textContent=s;$('message').dataset.error=String(error)}
 async function api(path,method='GET',data,headers={}){
@@ -41,7 +41,7 @@ async function loadUsers(){
  const data=await api('admin/users'),box=$('users');box.replaceChildren();
  for(const u of data.users){
   const row=node('div',undefined,'row'),c=node('div',undefined,'checks');checks(c,u.tools.split(',').filter(Boolean));
-  row.append(node('strong',u.name),node('small',u.email+' · '+(u.active?'Ativo':'Suspenso')+(u.must_change?' · Senha temporária':'')),c);
+  row.append(node('strong',u.name),node('small',u.email+' · '+(u.active?'Ativo':'Suspenso')+(u.must_change?' · Senha temporária':'')),c);const legacy=u.tools.split(',').filter(k=>k&&!Object.hasOwn(products,k));if(legacy.length)row.append(node('small','Registros de licenças legadas preservados: '+legacy.join(', ')));
   row.append(action('Salvar licenças',async()=>{if(!confirm('Atualizar as licenças deste cliente?'))return;await api('admin/users/'+u.id+'/licenses','POST',{tools:chosen(c)});await loadUsers();message('Licenças atualizadas.')}));
   row.append(action(u.active?'Suspender':'Reativar',async()=>{if(!confirm('Alterar acesso deste cliente?'))return;await api('admin/users/'+u.id+'/status','POST',{active:!u.active});await loadUsers()}));
   row.append(action('Redefinir senha',async()=>{if(!confirm('Revogar sessões e gerar nova senha temporária?'))return;const x=await api('admin/users/'+u.id+'/reset','POST',{});temporary(x.temporaryPassword);await loadUsers()}));

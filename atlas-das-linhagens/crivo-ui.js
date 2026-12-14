@@ -31,5 +31,15 @@ function review(source,rows,bytes){const d=doc(),index=C.identities(d),old=C.exi
   box.append(btn('Baixar pendências sem pessoa identificada',()=>W.download(new TextEncoder().encode(JSON.stringify(state.filter(x=>!x.personId).map(x=>({id:x.row.id,reference:x.row.target,title:x.row.title,description:x.row.description,reason:x.row.reason})),null,2)),'pendencias-sem-vinculo.json')),save);q.oninput=()=>{query=AtlasSources.normalize(q.value);page=0;render()};status.onchange=()=>{filter=status.value;page=0;render()};render();
  })
 }
-return {open};
+function workflow(){dialog('Auditar árvore com o Crivo',(box,error,d)=>{
+ const bytes=activeBytes,name=typeof activeFilename==='string'?activeFilename:'arvore.ged';
+ box.append(text('O Crivo revisa uma cópia da sua árvore. Seu GEDCOM mestre permanece no Atlas; as pendências voltam apenas depois da sua confirmação.'));
+ box.append(el('h3','1 · Preparar uma cópia para auditoria'),text('Baixe o GEDCOM atual e use Importar GEDCOM no Crivo.'));
+ const download=btn('Baixar GEDCOM atual',()=>{if(activeBytes!==bytes){error.textContent='A árvore mudou. Reabra esta janela.';return}W.download(bytes,name)});download.disabled=!bytes;box.append(download);
+ box.append(el('h3','2 · Revisar no Crivo'),text('Compare registros, resolva inconsistências e use Enviar pendências ao Atlas para baixar as investigações abertas ou adiadas.'));
+ const link=el('a','Abrir Crivo');link.href='../crivo-genealogico/?v=6';link.target='_blank';link.rel='noopener noreferrer';box.append(link);
+ box.append(el('h3','3 · Voltar ao Atlas'),text('Importe o JSON de pendências, confira cada pessoa e selecione os casos que deseja acompanhar. Nenhum fato será substituído.'));
+ const receive=btn('Importar pendências do Crivo',()=>{if(activeBytes!==bytes){error.textContent='A árvore mudou. Reabra a janela.';return}d.close();open()});receive.disabled=!bytes;box.append(receive,error);
+ })}
+ return {open,workflow};
 })();

@@ -1,3 +1,10 @@
+# NTA — Quatro aplicativos, Atlas v38
+
+- Catálogo público com exatamente Atlas, Crivo, Nexo e Ponte, guia de fluxo por finalidade e acesso facilitado à auditoria e expansão na Central do Atlas.
+- Constelação Genealógica independente: sem cartão NTA, marca, preferência de tema ou dependências externas ao seu diretório; endereço histórico e formatos de sessão preservados.
+- Piloto comercial alinhado aos quatro produtos; build e dependências compartilhadas restritos, isolamento de checkpoints, Crivo e transferência Atlas–Nexo por conta. Migração de esquema preserva registros legados; não implantada.
+- Ponte e portal Endogamia Barbalhense inalterados.
+
 # Atlas v37 + Nexo v0.2 — Expansão reversível da árvore
 
 - Transferência local explícita Atlas → Nexo → Atlas no mesmo navegador, com fila temporária, hash SHA-256, controle de revisão e confirmação separada na árvore mestre.

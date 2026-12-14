@@ -15,6 +15,7 @@ admin.sql
 *.ged
 *.gedcom
 !atlas-das-linhagens/data/exemplo.ged
+!constelacao-genealogica/data/exemplo.ged
 !examples/dom-pedro-ii.ged
 __pycache__/
 .DS_Store

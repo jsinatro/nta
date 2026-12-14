@@ -1,5 +1,5 @@
 import { randomBytes, createHash, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
-const tools={atlas:'atlas-das-linhagens',prisma:'prisma-genealogico',ponte:'ponte-genealogica',constelacao:'constelacao-genealogica'};
+const tools={atlas:'atlas-das-linhagens',crivo:'crivo-genealogico',nexo:'nexo-genealogico',ponte:'ponte-genealogica'};
 const TTL=60*60*24*7, MAX_BACKUP=20*1024*1024, MAX_BACKUPS=5, now=()=>Math.floor(Date.now()/1000);
 const cookieName='__Host-nta_session';
 const token=()=>randomBytes(32).toString('hex');
@@ -20,7 +20,7 @@ function sessionToken(req){return (req.headers.get('Cookie')||'').split(';').map
 const query=(env,sql,...args)=>env.DB.prepare(sql).bind(...args);
 async function session(req,env){const t=sessionToken(req);if(!/^[a-f0-9]{64}$/.test(t))return null;return query(env,'SELECT u.id,u.email,u.name,u.role,u.must_change,s.token_hash FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.active=1',digest(t),now()).first()}
 async function allowed(env,user,tool){return user.role==='admin'||!!await query(env,'SELECT 1 FROM grants WHERE user_id=? AND tool=?',user.id,tool).first()}
-async function access(env,user){if(user.role==='admin')return Object.keys(tools);return (await query(env,'SELECT tool FROM grants WHERE user_id=?',user.id).all()).results.map(x=>x.tool)}
+async function access(env,user){if(user.role==='admin')return Object.keys(tools);return (await query(env,'SELECT tool FROM grants WHERE user_id=?',user.id).all()).results.map(x=>x.tool).filter(k=>Object.hasOwn(tools,k))}
 function requireUser(u,change=false){if(!u)throw err(401,'Entre na sua conta.');if(u.must_change&&!change)throw err(403,'Altere a senha temporária primeiro.');return u}
 function admin(u){requireUser(u);if(u.role!=='admin')throw err(403,'Acesso administrativo necessário.')}
 function sameOrigin(req){if(req.headers.get('Origin')!==new URL(req.url).origin||req.headers.get('Sec-Fetch-Site')==='cross-site')throw err(403,'Origem não autorizada.')}
@@ -93,7 +93,7 @@ async function api(req,env,path,u){const method=req.method;if(!['GET','HEAD'].in
    await env.DB.batch([query(env,"INSERT INTO users(id,email,name,password_hash,role,active,must_change,created_at) VALUES(?,?,?,?,'customer',1,1,?)",id,e,name,hashPassword(temp),now()),...list.map(k=>query(env,'INSERT INTO grants(user_id,tool,granted_at,order_ref) VALUES(?,?,?,?)',id,k,now(),ref)),query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',u.id,'create_customer',id,now())]);return json({id,email:e,temporaryPassword:temp},201)}
   const match=/^\/api\/admin\/users\/([^/]+)\/(licenses|status|reset)$/.exec(path);
   if(match&&method==='POST'){const [,id,action]=match;if(!validId(id)||!await query(env,"SELECT id FROM users WHERE id=? AND role='customer'",id).first())throw err(404,'Cliente não encontrado.');const b=await body(req);
-   if(action==='licenses'){const list=grants(b.tools),ref=String(b.orderRef||'').slice(0,120);await env.DB.batch([query(env,'DELETE FROM grants WHERE user_id=?',id),...list.map(k=>query(env,'INSERT INTO grants(user_id,tool,granted_at,order_ref) VALUES(?,?,?,?)',id,k,now(),ref)),query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',u.id,'licenses',id,now())]);return json({ok:true})}
+   if(action==='licenses'){const list=grants(b.tools),ref=String(b.orderRef||'').slice(0,120);await env.DB.batch([query(env,"DELETE FROM grants WHERE user_id=? AND tool IN ('atlas','crivo','nexo','ponte')",id),...list.map(k=>query(env,'INSERT INTO grants(user_id,tool,granted_at,order_ref) VALUES(?,?,?,?)',id,k,now(),ref)),query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',u.id,'licenses',id,now())]);return json({ok:true})}
    if(action==='status'){if(typeof b.active!=='boolean')throw err(400,'Estado inválido.');await env.DB.batch([query(env,'UPDATE users SET active=? WHERE id=?',b.active?1:0,id),query(env,'DELETE FROM sessions WHERE user_id=?',id),query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',u.id,b.active?'reactivate':'suspend',id,now())]);return json({ok:true})}
    const temp=randomBytes(18).toString('base64url');await env.DB.batch([query(env,'UPDATE users SET password_hash=?,must_change=1 WHERE id=?',hashPassword(temp),id),query(env,'DELETE FROM sessions WHERE user_id=?',id),query(env,'INSERT INTO audit(actor,action,target,at) VALUES(?,?,?,?)',u.id,'reset_password',id,now())]);return json({temporaryPassword:temp});
   }
@@ -125,7 +125,14 @@ async function route(req,env){
  if(!['GET','HEAD'].includes(req.method))return json({error:'Método não permitido.'},405);
  if(path==='/'||path==='/portal'||path==='/portal/'||['/portal.js','/portal.css','/logo.svg'].includes(path)){const target=path==='/'||path==='/portal'||path==='/portal/'?'/portal.html':path;return secure(await env.ASSETS.fetch(new Request(new URL(target,url),req)))}
  if(/[%\\]/.test(path)||path.includes('//'))throw err(404,'Caminho inválido.');
- if(u&&!u.must_change&&['/nta-header.css','/nta-header.js','/nta-theme.js','/atlas-das-linhagens/data/exemplo.ged'].includes(path))return secure(await env.ASSETS.fetch(req));
+ if(u&&!u.must_change&&['/nta-header.css','/nta-header.js','/nta-theme.js','/account-init.js','/atlas-das-linhagens/data/exemplo.ged'].includes(path))return secure(await env.ASSETS.fetch(req));
+ // Exact shared code dependencies; these do not grant access to another application.
+ if(path==='/crivo-genealogico/engine.js'||path==='/nta-nexo-transfer.js'){
+  if(!u||u.must_change)return redirect('/');
+  const dependencies=path==='/crivo-genealogico/engine.js'?['atlas','crivo','nexo']:['atlas','nexo'];
+  for(const k of dependencies)if(await allowed(env,u,k))return secure(await env.ASSETS.fetch(req));
+  return json({error:'Ferramenta não contratada.'},403);
+ }
  const tool=safeTool(path);
  if(!tool)return json({error:'Não encontrado.'},404);
  if(!u||u.must_change)return redirect('/');
@@ -137,7 +144,8 @@ async function route(req,env){
  const target=path==='/' + tools[tool]+'/'?'/'+tools[tool]+'/index.html':path;
  const asset=await env.ASSETS.fetch(new Request(new URL(target,url),req));if(!asset.ok)return secure(asset);
  if((asset.headers.get('Content-Type')||'').includes('text/html')){
-  const rewriter=new HTMLRewriter().on('head',{element(e){e.prepend('<script>window.NTA_ACCOUNT_ID='+JSON.stringify(u.id)+';<\/script>',{html:true})}});return secure(rewriter.transform(asset));
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u.id))throw err(500,'Conta inválida.');
+  const rewriter=new HTMLRewriter().on('head',{element(e){e.prepend('<meta name="nta-account" content="'+u.id+'"><script src="/account-init.js"><\/script>',{html:true})}});return secure(rewriter.transform(asset));
  }
  return secure(asset);
 }
