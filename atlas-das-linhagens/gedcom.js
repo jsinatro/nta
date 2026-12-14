@@ -48,12 +48,15 @@ function parseAtlasGedcom(text){
  // Choose one coherent origin family; an explicit birth pedigree takes priority.
  for(const [id,p] of Object.entries(people)){
   const r=recMap.get(id),links=[];
-  for(const block of blocks(r?.lines||[])){if(block.tag==='FAMC'){links.push({id:valRef(block.value),pedigree:(block.children.find(x=>x.level===2&&x.tag==='PEDI')?.value||'').toLowerCase()})}}
-  const ordered=[...p.parentFamilies].sort((a,b)=>{const rank=f=>{const k=links.findIndex(x=>x.id===f.id);return k>=0&&links[k].pedigree==='birth'?0:k>=0?1:2};return rank(a)-rank(b)});
+  for(const block of blocks(r?.lines||[])){if(block.tag==='FAMC'){const get=t=>block.children.find(x=>x.level===2&&x.tag===t)?.value||'';const mark=get('_CRIVO_PEDI').toLowerCase(),status=get('_NEXO_STATUS');links.push({id:valRef(block.value),pedigree:mark||get('PEDI').toLowerCase(),hypothesis:!!status||['pesquisa','hipotese'].includes(mark)})}}
+  p.parentFamilyStatus=Object.fromEntries(links.map(x=>[x.id,{pedigree:x.pedigree,hypothesis:x.hypothesis}]));
+  const ordered=p.parentFamilies.filter(f=>!p.parentFamilyStatus[f.id]?.hypothesis).sort((a,b)=>{const rank=f=>{const k=links.findIndex(x=>x.id===f.id);return k>=0&&links[k].pedigree==='birth'?0:k>=0?1:2};return rank(a)-rank(b)});
   const primary=ordered[0];p.primaryParentFamilyId=primary?.id||null;
   p.fatherId=primary?.husbandId!==id?primary?.husbandId||null:null;p.motherId=primary?.wifeId!==id?primary?.wifeId||null:null;
  }
 
+ // Documentary hypothesis links remain in the family cards, not the ordinary descent graph.
+ for(const p of Object.values(people))p.childrenIds=p.childrenIds.filter(id=>p.unions.some(f=>f.children.includes(id)&&!people[id]?.parentFamilyStatus?.[f.id]?.hypothesis));
  for(const person of Object.values(people)){Object.assign(person,details(recMap.get(person.id)));for(const f of person.unions){const d=details(recMap.get(f.id));for(const key of ['events','sources','notes','mediaItems'])person[key].push(...d[key])}}
 
  return {individuals:people,meta:{totalIndividuals:Object.keys(people).length,totalFamilies:families.length}};

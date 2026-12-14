@@ -64,3 +64,10 @@ Para o roteiro de navegador (Playwright/Chromium disponíveis), sirva a raiz por
 ### Integração com Crivo 0.6 (Atlas v36)
 
 Em **Central → Pesquisas pendentes**, use **Abrir Crivo para auditar GEDCOM** e, após a análise, baixe o arquivo em **Enviar pendências ao Atlas**. Importe o JSON no Atlas, confira as pessoas e selecione as pesquisas a incluir. O botão de seleção em lote exige identificador Atlas/FamilySearch único e nome coincidente. Casos envolvendo múltiplas pessoas indicam os registros relacionados, sem pré-selecionar um titular. A importação é reversível pelo histórico local e não altera fatos, fontes ou relações; o relatório antigo do Prisma continua aceito. Dados exclusivamente locais.
+
+
+### Expandir árvore com o Nexo (Atlas v37)
+
+Na Central, clique em **Expandir árvore com o Nexo → Preparar árvore para o Nexo**. Abra o Nexo e clique em **Usar árvore enviada pelo Atlas**; importe o GEDCOM complementar, confirme identidades, revise famílias e divergências e valide a simulação. Na Exportação, clique em **Entregar resultado ao Atlas**. Volte ao Atlas, atualize a situação e examine as contagens, amostra de registros e backup antes de confirmar.
+
+A troca local no mesmo navegador/origem é voluntária e expira em 24 horas (a cópia expirada é removida no acesso seguinte). Uma transferência de cada vez; é possível encerrá-la sem alterar a árvore. O resultado só é aplicado à coleção e revisão exatas que originaram o mestre, com SHA-256, validação estrutural, IDs mestres e subestruturas privadas verificadas. A atualização conserva ID da coleção, original e anexos, cria uma nova revisão e guarda a anterior no histórico. Hipóteses de filiação marcadas por Nexo/Crivo ficam identificadas na ficha, fora da ascendência/descendência principal e não são usadas como prova biológica. A exportação GEDCOM tradicional continua disponível para uso independente ou arquivos acima de 100 MB.

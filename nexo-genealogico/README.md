@@ -75,3 +75,10 @@ O teste do contrato DOM não equivale à homologação visual. A demonstração 
 | 4 — Recursos avançados | Revisão em lote explicitamente selecionada, duplicatas internas do mestre (delegadas ao Crivo na 0.1), pesquisa manual avançada, comparação visual expandida, checkpoint local opcional, importação de GEDZIP e mídias binárias, melhor tratamento de versões distintas e conformidade integral. **Planejados**. |
 
 A v0.1 não substitui a verificação documental humana. O Nexo conserva referências de mídia, não copia arquivos de imagem externos. Identidades e fatos que exigem revisão permanecem sinalizados.
+
+
+### Integração local com Atlas v37 (Nexo 0.2)
+
+O Atlas pode preparar uma cópia do mestre para o Nexo, sem exportação e reimportação manual desse arquivo. Abra o Nexo no mesmo navegador/origem, clique em **Usar árvore enviada pelo Atlas**, e importe o ramo complementar normalmente. Após a validação, use **Entregar resultado ao Atlas**. O Atlas confere a revisão, a identidade da coleção e o hash da cópia recebida antes da autorização final. Nenhuma árvore é gravada pelo Nexo diretamente; o Atlas guarda sua versão anterior e anexos. Se a árvore mudou, reinicie a mesclagem a partir da revisão atual. O resultado também pode ser exportado em GEDCOM como antes.
+
+A troca usa uma caixa local temporária (24 horas de validade; remoção quando encerrada ou consultada após expirar). Não há envio de dados por rede. Arquivos de sessão e relatórios são privados. A integração não requer credenciais, nem altera o mecanismo de mesclagem ou os relatórios existentes.

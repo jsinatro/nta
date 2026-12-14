@@ -47,9 +47,9 @@ const AtlasPersonUI=(()=>{
   const intro=el('p','Escolha uma pessoa para abrir sua ficha ou inclua um familiar diretamente no grupo correto.','atlas-family-intro');container.append(intro);
   if(!origins.length){const g=group('Pais e irmãos','Família de origem ainda não registrada');g.append(slot(id,null,'father','Pai',''),slot(id,null,'mother','Mãe',''));container.append(g)}
   else origins.forEach((f,i)=>{
-   const g=group(origins.length>1?'Família de origem '+(i+1):'Pais e irmãos',f.id);
+   const hypothesis=p.parentFamilyStatus?.[f.id]?.hypothesis;const g=group(hypothesis?'Filiação alternativa — hipótese':origins.length>1?'Família de origem '+(i+1):'Pais e irmãos',f.id+(hypothesis?' · Não confirmada':''));if(hypothesis)g.append(el('p','Vínculo documental a investigar; não representa ascendência biológica confirmada.','atlas-family-intro'));
    g.append(slot(id,f.husbandId,'father','Pai',f.id),slot(id,f.wifeId,'mother','Mãe',f.id));
-   const siblings=(f.children||[]).filter(x=>x!==id&&people[x]);for(const sibling of siblings)g.append(relative(sibling,'Irmão(ã) nesta família'));
+   const siblings=(f.children||[]).filter(x=>x!==id&&people[x]);for(const sibling of siblings)g.append(relative(sibling,'Irmão(ã) nesta família'+(hypothesis||people[sibling]?.parentFamilyStatus?.[f.id]?.hypothesis?' — hipótese':'')));
    g.append(addRelative(id,'sibling','Adicionar irmão(ã) nesta família',f.id));container.append(g);
   });
   if(!unions.length){const g=group('Cônjuges e filhos','Nenhuma união ou descendência registrada');g.append(addRelative(id,'partner','Adicionar cônjuge'),addRelative(id,'child','Adicionar filho(a)'));container.append(g)}
@@ -61,7 +61,7 @@ const AtlasPersonUI=(()=>{
     const marriages=events.filter(e=>e.record===f.id&&e.tag==='MARR');
     if(!marriages.length)g.append(eventLine(f.id,'Casamento',null,'MARR'));
     else marriages.forEach((e,i)=>g.append(eventLine(f.id,marriages.length>1?'Casamento · registro '+(i+1):'Casamento',e,'MARR')));
-    for(const child of f.children.filter(x=>people[x]))g.append(relative(child,'Filho(a)'));
+    for(const child of f.children.filter(x=>people[x]))g.append(relative(child,'Filho(a)'+(people[child]?.parentFamilyStatus?.[f.id]?.hypothesis?' — hipótese':'')));
     g.append(addRelative(id,'child','Adicionar filho(a) nesta família',f.id));container.append(g);
    });
    container.append(addRelative(id,'partner','Adicionar outra união','__new'));

@@ -29,5 +29,19 @@ click('Baixar GEDCOM consolidado');const out=await blob.text();assert.equal(N.va
 click('Salvar sessão reversível JSON');const saved=await blob.text();assert.equal(JSON.parse(saved).format,'NEXO_SESSION_1');$('session-file').onchange({target:{files:[{text:async()=>saved}]}});
 await new Promise(r=>setImmediate(r));assert.match($('status').textContent,/Sessão retomada/);assert.match($('work').textContent,/Retorne à validação/);
 $('theme').click();assert.equal(doc.documentElement.dataset.theme,'dark');
+// Explicit local Atlas exchange, using the same synthetic session with a real checksum.
+const Bridge=require('../../nta-nexo-transfer');if(!global.crypto)Object.defineProperty(global,'crypto',{value:require('node:crypto').webcrypto});const initial=JSON.parse(saved).state;
+let envelope=await Bridge.prepare({id:'demo-atlas',name:initial.master.name,revision:4,bytes:new TextEncoder().encode(initial.master.text).buffer});
+let delivered=null;ctx.NTANexoTransfer={...Bridge,read:async()=>envelope,deliver:async x=>{delivered=x;envelope=x;}};
+$('reset').click();click('Usar árvore enviada pelo Atlas');for(let i=0;i<30&&!$('status').textContent.includes('Mestre do Atlas recebido');i++)await new Promise(r=>setTimeout(r,10));assert.match($('status').textContent,/Mestre do Atlas recebido/);
+const uploads=all().filter(x=>x.tagName==='input'&&x.type==='file');assert.equal(uploads.length,2);
+uploads[1].files=[{name:initial.complement.name,arrayBuffer:async()=>new TextEncoder().encode(initial.complement.text).buffer}];uploads[1].onchange();await new Promise(r=>setImmediate(r));next();
+find(x=>x.tagName==='button'&&x.textContent.includes('Helena Vale · @I1@')).click();click('Selecionar');find(x=>x.placeholder==='Justificativa documental obrigatória').value='Teste de identidade fictícia';click('Confirmar identidade comum');next();
+find(x=>x.placeholder==='Justificativa da decisão').value='Manter homônimos distintos';click('Manter separados');
+next();next();next();next();next();const confirmCheck=find(x=>x.tagName==='input'&&x.type==='checkbox');confirmCheck.checked=true;confirmCheck.onchange();next();
+click('Entregar resultado ao Atlas');
+for(let i=0;i<30&&!delivered;i++)await new Promise(r=>setTimeout(r,10));
+assert(delivered,$('status').textContent);assert.equal(delivered.status,'ready');assert.equal(delivered.treeId,'demo-atlas');assert.match($('status').textContent,/Resultado entregue/);
+console.log('PASS: recebimento local do mestre Atlas, nove etapas e entrega do resultado validado.');
 console.log('PASS: importação fictícia, conexão, decisão, desfazer/refazer, nove etapas, GEDCOM exportado, sessão restaurada, tema.');
 })().catch(e=>{console.error(e);process.exitCode=1});

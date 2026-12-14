@@ -9,7 +9,7 @@ function input(doc){
  const people=new Map(),families=new Map(),links=new Map();
  for(const r of doc.records.filter(r=>r.id)){
   const bs=blocks(r);
-  if(r.tag==='INDI')people.set(r.id,{id:r.id,adoption:bs.some(b=>b.tag==='ADOP'),links:bs.filter(b=>b.tag==='FAMC').map(b=>({id:ref(b.value),types:b.children.filter(x=>x.level===2&&x.tag==='PEDI').map(x=>x.value.toLowerCase()),flags:b.children.filter(x=>['STAT','_FREL','_MREL','_PEDI'].includes(x.tag)).some(x=>x.value.toLowerCase()!=='proven')}))});
+  if(r.tag==='INDI')people.set(r.id,{id:r.id,adoption:bs.some(b=>b.tag==='ADOP'),links:bs.filter(b=>b.tag==='FAMC').map(b=>({id:ref(b.value),types:b.children.filter(x=>x.level===2&&x.tag===(b.children.some(y=>y.level===2&&y.tag==='_CRIVO_PEDI')?'_CRIVO_PEDI':'PEDI')).map(x=>x.value.toLowerCase()),flags:b.children.some(x=>x.tag==='_NEXO_STATUS'||['STAT','_FREL','_MREL','_PEDI'].includes(x.tag)&&x.value.toLowerCase()!=='proven')}))});
   if(r.tag==='FAM'){
    const father=bs.filter(b=>b.tag==='HUSB'),mother=bs.filter(b=>b.tag==='WIFE'),children=bs.filter(b=>b.tag==='CHIL');
    const parents=[...father,...mother].map(b=>ref(b.value)),invalid=father.length>1||mother.length>1||parents.some(x=>!x)||new Set(parents).size!==parents.length;

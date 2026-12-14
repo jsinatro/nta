@@ -1,3 +1,10 @@
+# Atlas v37 + Nexo v0.2 — Expansão reversível da árvore
+
+- Transferência local explícita Atlas → Nexo → Atlas no mesmo navegador, com fila temporária, hash SHA-256, controle de revisão e confirmação separada na árvore mestre.
+- Retorno validado estruturalmente; preservação de IDs mestres, dados privados estruturados, original, mídias e histórico. Bloqueio se outra aba ou edição alterar o mestre.
+- Marcações de hipóteses de filiação mantidas na ficha e excluídas da ascendência/descendência principal e do cálculo biológico.
+- Fluxos tradicionais de GEDCOM e sessões Nexo preservados; teste real do motor Nexo e ciclo simulado de gravação e segurança. Sem alteração do Crivo, Ponte, Constelação ou portal Endogamia.
+
 # Atlas v36 + Crivo v0.6 — Integração da pesquisa
 
 - Exportação de pendências a revisar e adiadas no formato privado NTA, em lotes de até 500 casos; relatório integral e GEDCOM continuam independentes.
