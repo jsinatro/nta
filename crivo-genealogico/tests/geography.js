@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('../engine'),fs=require('node:fs');
+const demo=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8').match(/const demo=`([\s\S]*?)`;/)[1];
+const fixture=demo.replace('0 TRLR','0 @I11@ INDI\n1 NAME Pessoa /Fictícia/\n1 BIRT\n2 DATE 1880\n2 PLAC Sítio Aurora, Vila Fictícia, CE\n3 MAP\n4 LATI S7.1\n4 LONG W39.1\n3 _TEST Mantido\n2 SOUR @S1@\n3 PAGE 23\n1 RESI\n2 DATE 1900\n2 PLAC Sitio Aurora, Vila Fictícia, Ceará, Brasil\n3 MAP\n4 LATI -7.1\n4 LONG -39.1\n1 DEAT\n2 DATE 1930\n2 PLAC Sítio Aurora, Outra Vila, Ceará, Brasil\n1 BURI\n2 PLAC Sítio Aurora, Vila Fictícia, CE\n3 MAP\n4 LATI S8.1\n4 LONG W39.1\n0 TRLR');
+const d=C.parse(fixture),cat=C.catalogPlaces(d),name='Sítio Aurora, Vila Fictícia, CE',g=cat.entries.find(g=>g.name===name);
+assert.equal(g.rows.length,2);assert(g.variants.includes('Sitio Aurora, Vila Fictícia, Ceará, Brasil'));assert(g.homonyms.includes('Sítio Aurora, Outra Vila, Ceará, Brasil'));assert(g.spatial.warning);assert(g.spatial.maxPair>100);assert.equal(g.hierarchy.municipality,'Vila Fictícia');assert.equal(g.hierarchy.state,'Ceará');assert.equal(g.hierarchy.kind,'Sítio');
+assert.deepEqual(g.yearRange,[1880,1880]);assert.throws(()=>C.renamePlaces(d,g.rows,'Sítio Aurora, Vila Fictícia, Ceará, Brasil','Teste'),/Coordenadas/);
+const fixed=C.renamePlaces(d,[g.rows[0]],'Sítio Aurora, Vila Fictícia, Ceará, Brasil','Documento fictício');
+assert.equal(C.validate(C.parse(C.serialize(fixed))).length,0);
+assert.deepEqual([...C.index(fixed).keys()],[...C.index(d).keys()]);
+const birth=C.kids(C.index(fixed).get('@I11@'),'BIRT')[0],plac=C.kids(birth,'PLAC')[0];assert.equal(plac.value,'Sítio Aurora, Vila Fictícia, Ceará, Brasil');assert.equal(C.val(plac,'_TEST'),'Mantido');assert.equal(C.val(C.kids(plac,'MAP')[0],'LATI'),'S7.1');assert.equal(C.val(C.kids(birth,'SOUR')[0],'PAGE'),'23');assert(C.serialize(fixed).includes('PLAC anterior'));
+assert.equal(C.serialize(C.applyPatch(fixed,C.recordPatch(d,fixed),false)),fixture);assert.equal(C.serialize(d),fixture);
+assert.throws(()=>C.renamePlaces(fixed,[g.rows[0]],'Outra grafia','Desatualizado'));
+const formFixture=demo.replace('1 CHAR UTF-8','1 CHAR UTF-8\n1 PLAC\n2 FORM Município, Estado, País').replace('Vila Fictícia, CE','Vila Fictícia, , Brasil');
+const fd=C.parse(formFixture),fg=C.catalogPlaces(fd).entries.find(x=>x.name==='Vila Fictícia, , Brasil');
+assert.equal(fg.hierarchy.declared,true);assert.equal(fg.hierarchy.municipality,'Vila Fictícia');assert.equal(fg.hierarchy.state,'');assert.equal(fg.hierarchy.country,'Brasil');assert.equal(fg.hierarchy.parts.length,3);
+assert.throws(()=>C.renamePlaces(fd,fg.rows,'Vila Fictícia, Brasil','Não perder vazio'),/FORM/);
+assert(!C.audit(fd).cases.some(c=>c.originalValue==='Vila Fictícia, , Brasil'&&c.proposal==='Vila Fictícia, Brasil'));
+assert.deepEqual(C.placeHierarchy('Fazenda Fictícia, Cidade, Estado, País','Local, Município, Estado, País').labels[0],{value:'Fazenda Fictícia',level:'Local'});
+assert.throws(()=>C.catalogAnnotation(name,{status:'histórico',reason:'Sem fonte'}));
+assert.throws(()=>C.catalogAnnotation(name,{status:'histórico',source:'Livro 1',reason:'Teste',from:'1900',to:'1850'}));
+const hist=C.catalogAnnotation(name,{status:'histórico',preferred:'Nova denominação',source:'Livro 1',reason:'Documento',from:'1800',to:'1888'});assert.equal(hist.name,name);assert.equal(hist.from,'1800');
+assert.throws(()=>C.catalogAnnotation(name,{status:'variante confirmada',reason:'Teste',preferred:name}));
+assert.equal(C.place('Barbalha / Ceara'),'Barbalha, Ceará, Brasil');assert.equal(C.place('Barbalha-CE'),'Barbalha, Ceará, Brasil');assert.equal(C.place('Manaus, Amazonas'),'Manaus, Amazonas');assert.equal(C.place('São Paulo'),'São Paulo');assert.equal(C.place('Vila, Ceara, Brazil'),'Vila, Ceará, Brasil');
+const dateline=C.distanceKm({lat:0,lon:179},{lat:0,lon:-179});assert(dateline>220&&dateline<225);
+console.log('PASS: catalog hierarchy, variants vs homonyms, coordinate divergence, FORM blanks, historical annotations, reversible selective correction, preservation of source and unknown tags.');
+if(process.argv[2]){
+ const raw=fs.readFileSync(process.argv[2],'utf8'),d=C.parse(raw),c=C.catalogPlaces(d);
+ assert.equal(C.serialize(d),raw.replace(/^\uFEFF/,'').replace(/\r\n|\r/g,'\n').replace(/\n$/,'')+'\n');assert.equal(C.validate(d).length,0);
+ const g=c.entries.find(g=>!g.spatial.warning&&g.rows.length>10&&g.variants.length&&g.forms.length===1&&!g.forms[0]);const target=g.variants[0],selected=g.rows.slice(0,25);
+ const fixed=C.renamePlaces(d,selected,target,'Simulação privada de variantes, sem persistência');
+ const patch=C.recordPatch(d,fixed);assert.equal(C.validate(fixed).length,0);assert.deepEqual([...C.index(fixed).keys()],[...C.index(d).keys()]);assert.equal(C.serialize(C.applyPatch(fixed,patch,false)),C.serialize(d));
+ console.log('PRIVATE: '+JSON.stringify(c.totals)+'; simulated '+selected.length+' occurrences in '+patch.length+' records; original restored exactly after undo; no private places or names logged.');
+}
