@@ -25,19 +25,7 @@ function manageFacts(id){
   }
  });
 }
-function manageLinks(id){
- dialog('Corrigir vínculos familiares',(box,error,d)=>{
-  box.append(el('p','Desvincular remove apenas a participação desta pessoa no núcleo escolhido, incluindo os detalhes do vínculo. Para substituir alguém, desvincule o registro incorreto e adicione o correto. As pessoas não são excluídas.','edit-muted'),error);
-  const links=AtlasEdit.memberships(decodeAtlasGedcom(activeBytes),id);if(!links.length)box.append(el('p','Nenhum vínculo registrado.'));
-  for(const l of links){
-   const row=el('div',undefined,'edit-list');
-   row.append(el('strong',({HUSB:'Progenitor / HUSB',WIFE:'Progenitor / WIFE',CHIL:'Filho(a)'})[l.role]+' · '+l.family),el('small',[l.husband,l.wife].filter(Boolean).map(k=>people[k]?.name||k).join(' + ')+' · '+l.children.length+' filho(s)'));
-   const b=el('button','Desvincular','tool-btn');
-   b.onclick=async()=>{if(!confirm('Desvincular esta pessoa deste núcleo? A versão anterior ficará no histórico.'))return;b.disabled=true;try{await change('Correção de vínculo '+l.family,doc=>AtlasEdit.unlink(doc,id,l.family,l.role));d.close()}catch(e){error.textContent=e.message;b.disabled=false}};
-   row.append(b);box.append(row);
-  }
- });
-}
+function manageLinks(id){AtlasPersonUI.correctLinks(id)}
 const mediaTypes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf'};
 const maxFile=10*1024*1024,maxMedia=50*1024*1024;
 function validMedia(mime,bytes){

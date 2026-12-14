@@ -71,3 +71,9 @@ Em **Central → Pesquisas pendentes**, use **Abrir Crivo para auditar GEDCOM** 
 Na Central, clique em **Expandir árvore com o Nexo → Preparar árvore para o Nexo**. Abra o Nexo e clique em **Usar árvore enviada pelo Atlas**; importe o GEDCOM complementar, confirme identidades, revise famílias e divergências e valide a simulação. Na Exportação, clique em **Entregar resultado ao Atlas**. Volte ao Atlas, atualize a situação e examine as contagens, amostra de registros e backup antes de confirmar.
 
 A troca local no mesmo navegador/origem é voluntária e expira em 24 horas (a cópia expirada é removida no acesso seguinte). Uma transferência de cada vez; é possível encerrá-la sem alterar a árvore. O resultado só é aplicado à coleção e revisão exatas que originaram o mestre, com SHA-256, validação estrutural, IDs mestres e subestruturas privadas verificadas. A atualização conserva ID da coleção, original e anexos, cria uma nova revisão e guarda a anterior no histórico. Hipóteses de filiação marcadas por Nexo/Crivo ficam identificadas na ficha, fora da ascendência/descendência principal e não são usadas como prova biológica. A exportação GEDCOM tradicional continua disponível para uso independente ou arquivos acima de 100 MB.
+
+### Atlas v39 — edição contextual
+
+- Em Dados pessoais, edite nome, sexo ou um evento sem abrir a ficha completa.
+- Na árvore, use **Editar pessoa central**.
+- Em Família, use **Corrigir vínculos desta família**, selecione a participação incorreta e confira o impacto. Remover um progenitor afeta todos os filhos do núcleo; remover um filho não altera os irmãos. A ficha individual permanece cadastrada. Vínculos com detalhes documentais ou inconsistências são bloqueados na correção direta. A versão anterior permanece no histórico.

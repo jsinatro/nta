@@ -1,3 +1,9 @@
+# NTA — Atlas v39
+
+- Edição direta de nome e sexo com formulários específicos; acesso à edição da pessoa central pelo mapa da árvore.
+- Correção de vínculos por núcleo familiar, previsão de impacto, consentimento e proteção contra remoção de detalhes documentais.
+- Ponte, Crivo, Nexo e Constelação permanecem inalterados.
+
 # NTA — Quatro aplicativos, Atlas v38
 
 - Catálogo público com exatamente Atlas, Crivo, Nexo e Ponte, guia de fluxo por finalidade e acesso facilitado à auditoria e expansão na Central do Atlas.

@@ -56,6 +56,22 @@ function personEditor(id=null,focus='given'){
   submit(form,box,error,d,()=>{if(bytes!==activeBytes)throw Error('A coleção mudou. Abra a ficha novamente.');const v=personValues(form,data);return change(id?'Edição de pessoa':'Cadastro de pessoa',doc=>id?AtlasEdit.updatePerson(doc,id,v):AtlasEdit.addPerson(doc,v))},id?'Salvar alterações':'Cadastrar pessoa');
  });dlg.querySelector('[name="'+focus+'"]')?.focus();return dlg;
 }
+function quickPersonEditor(id,kind){
+ if(!activeBytes||!people[id]||!['name','sex'].includes(kind))return;
+ const bytes=activeBytes,data=AtlasEdit.fields(decodeAtlasGedcom(bytes),id),n=AtlasPersonInput.splitName(data.name);
+ return dialog((kind==='name'?'Editar nome':'Editar sexo registrado')+' — '+people[id].name,(box,error,d)=>{
+  box.append(el('p','Somente este dado será alterado. Os outros eventos e fontes permanecem como estão.','edit-muted'));
+  const form=el('form');
+  if(kind==='name'){field(form,'Nome(s)','given',n.given).required=true;field(form,'Sobrenome(s)','surname',n.surname);field(form,'Sufixo — opcional','suffix',n.suffix)}
+  else{const opts=[['U','Não informado'],['M','Masculino'],['F','Feminino'],['X','Outro / X']];if(!opts.some(x=>x[0]===data.sex))opts.push([data.sex,'Valor original: '+data.sex]);field(form,'Sexo registrado','sex',data.sex, 'select',opts)}
+  submit(form,box,error,d,()=>{
+   if(bytes!==activeBytes)throw Error('A coleção mudou. Abra a ficha novamente.');
+   const v=values(form),next=kind==='name'?{...data,name:AtlasPersonInput.name(v.given,v.surname,v.suffix,data.name)}:{...data,sex:v.sex};
+   if(next.name===data.name&&next.sex===data.sex)return;
+   return change(kind==='name'?'Correção de nome':'Correção de sexo registrado',doc=>AtlasEdit.updateIdentity(doc,id,kind==='name'?{name:next.name}:{sex:next.sex}));
+  },'Salvar alterações')
+ })
+}
 function relationship(id,options={}){
  if(!activeBytes||!people[id])return;const bytes=activeBytes;
  const labels={father:'Pai',mother:'Mãe',partner:'Cônjuge / parceiro(a)',child:'Filho(a)',sibling:'Irmão(ã) da mesma família'};
@@ -111,5 +127,5 @@ function history(personId=null){dialog(personId?'Histórico da pessoa':'Históri
  function render(){area.replaceChildren();for(const snap of rows.filter(s=>String(s.revision).includes(filter.value)||norm(s.label).includes(norm(filter.value)))){const row=el('div',undefined,'edit-list');row.append(el('strong',snap.label),el('small','Versão '+snap.revision+(snap.at?' · '+new Date(snap.at).toLocaleString('pt-BR'):'')));const dl=el('button','Baixar GEDCOM','tool-btn'),res=el('button','Restaurar coleção','tool-btn');dl.onclick=()=>download(snap.bytes,'versao-'+snap.revision+'-'+item.name);res.onclick=async()=>{if(!confirm('Restaurar toda a coleção a esta versão? A atual ficará no histórico.'))return;res.disabled=true;try{await restore(item,snap);d.close()}catch(e){error.textContent=e.message;res.disabled=false}};row.append(dl,res);area.append(row)}}filter.oninput=render;render()})}
 function decorate(id){const header=P.querySelector('.person-header>div:last-child');if(!header)return;const area=el('div',undefined,'edit-actions');for(const [label,action] of [['Editar pessoa',()=>personEditor(id)],['Adicionar familiar',()=>relationship(id)],['Adicionar nota',()=>noteEditor(id)],['Adicionar fonte',()=>sourceEditor(id)]]){const b=el('button',label,'tool-btn');b.type='button';b.onclick=action;area.append(b)}header.append(area)}
 function init(){document.getElementById('workspace-library').onclick=library;document.getElementById('workspace-history').onclick=()=>history();document.getElementById('workspace-add').onclick=()=>personEditor();document.getElementById('fs-library').onclick=library;document.getElementById('fs-add').onclick=()=>personEditor();document.getElementById('fs-history').onclick=()=>history()}
-return {history,start,bind,importTree,decorate,init,status,change,incorporateNexo,dialog,field,submit,values,el,download,readAll,write,fresh,display,personEditor,relationship,getActive:()=>active,get,isBusy:()=>busy};
+return {history,start,bind,importTree,decorate,init,status,change,incorporateNexo,dialog,field,submit,values,el,download,readAll,write,fresh,display,personEditor,quickPersonEditor,relationship,getActive:()=>active,get,isBusy:()=>busy};
 })();

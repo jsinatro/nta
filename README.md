@@ -57,7 +57,7 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 - Crivo v0.6: auditoria em seis módulos, edição reversível, catálogo geográfico/histórico e transferência de pendências para o Atlas.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
-- Atlas v38: ficha contextual, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo e incorporação segura de ramos do Nexo; cache offline disponível após carregamento bem-sucedido.
+- Atlas v39: ficha contextual, correção revisável de vínculos, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo e incorporação segura de ramos do Nexo; cache offline disponível após carregamento bem-sucedido.
 - Cloudflare: código piloto de contas, licenças, armazenamento e sincronização; implantação e homologação pendentes.
 - FamilySearch: conversor demonstrativo; credencial e teste real pendentes.
 - Endogamia Barbalhense: projeto independente, com edição pública do Atlas sob regras próprias de privacidade.

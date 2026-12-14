@@ -17,7 +17,7 @@ const AtlasPersonUI=(()=>{
  function eventsOf(events,tags){return events.filter(e=>tags.includes(e.tag))}
  function vitalRows(id,p,events){
   const panel=el('div',undefined,'atlas-context-list');
-  panel.append(line('Nome completo',p.name,()=>W.personEditor(id,'given')),line('Sexo registrado',({M:'Masculino',F:'Feminino',X:'Outro / X'})[p.sex]||'',()=>W.personEditor(id,'sex')));
+  panel.append(line('Nome completo',p.name,()=>W.quickPersonEditor(id,'name')),line('Sexo registrado',({M:'Masculino',F:'Feminino',X:'Outro / X'})[p.sex]||'',()=>W.quickPersonEditor(id,'sex')));
   for(const [label,tags] of [['Nascimento',['BIRT']],['Batismo',['CHR','BAPM']],['Falecimento',['DEAT']],['Sepultamento',['BURI']]]){
    const matches=eventsOf(events,tags);
    if(!matches.length)panel.append(eventLine(id,label,null,tags[0]));
@@ -40,6 +40,45 @@ const AtlasPersonUI=(()=>{
   if(personId&&people[personId])return relative(personId,label+' registrado(a)');
   const row=el('div',undefined,'atlas-context-row atlas-empty-relative');row.append(text(label,'Não informado'),addRelative(id,role,'Adicionar '+label.toLowerCase(),familyId));return row;
  }
+ function correctGroup(id,familyId){return button('Corrigir vínculos desta família',()=>correctLinks(id,familyId),'atlas-context-action atlas-correct-group')}
+ function correctLinks(center,familyId=''){
+  const bytes=activeBytes;if(!bytes||!people[center])return;
+  const p=people[center],families=[...new Map([...(p.parentFamilies||[]),...(p.unions||[])].filter(f=>!familyId||f.id===familyId).map(f=>[f.id,f])).values()];
+  W.dialog('Corrigir vínculos — '+p.name,(box,error,d)=>{
+   box.append(el('p','Escolha o registro familiar incorreto. Nenhuma pessoa será excluída; apenas o vínculo selecionado será removido. Para cadastrar o vínculo correto, use os botões Adicionar na ficha.','edit-muted'));
+   if(!families.length){box.append(el('p','Nenhum vínculo familiar registrado.'));return}
+   const form=el('form'),options=[],entries=[];
+   for(const f of families){
+    for(const [role,personId] of [['HUSB',f.husbandId],['WIFE',f.wifeId],...f.children.map(x=>['CHIL',x])]){
+     if(!personId)continue;
+     const name=people[personId]?.name||personId,kind=role==='HUSB'?'Pai / cônjuge':role==='WIFE'?'Mãe / cônjuge':'Filho(a)';
+     entries.push({role,personId,familyId:f.id});options.push([String(entries.length-1),name+' · '+kind+' · '+f.id+(personId===center?' (pessoa atual)':'')]);
+    }
+   }
+   const selection=W.field(form,'Qual participação está incorreta?','membership','','select',[['','Escolha uma participação…'],...options]);selection.required=true;
+   const preview=el('div',undefined,'atlas-relative-preview');preview.setAttribute('aria-live','polite');form.append(preview);
+   const consent=W.field(form,'Conferi as pessoas afetadas e quero remover apenas este vínculo.','consent',false,'checkbox');consent.required=true;
+   const refresh=()=>{
+    const entry=selection.value===''?null:entries[Number(selection.value)];preview.replaceChildren();consent.checked=false;consent.disabled=true;
+    if(!entry){preview.append(el('small','Selecione uma participação para conferir o impacto.'));return}
+    try{
+     const plan=AtlasEdit.unlinkPlan(doc(),entry.personId,entry.familyId,entry.role),name=people[entry.personId]?.name||entry.personId,others=[...new Set(entry.role==='CHIL'?plan.parents:[...plan.parents,...plan.children])].filter(x=>x!==entry.personId);
+     preview.append(el('strong','Remover '+name+' da família '+entry.familyId));
+     preview.append(el('p',entry.role==='CHIL'?'Somente esta pessoa deixará de ser filha neste grupo. Os irmãos permanecerão vinculados.':'A participação será removida de todo este núcleo, inclusive como progenitor(a) de todos os filhos deste grupo.'));
+     if(others.length){preview.append(el('small','Pessoas diretamente afetadas: '+others.map(x=>people[x]?.name||x).join(' · ')))}
+     if(plan.hasFamilyDetails)preview.append(el('small','Atenção: os eventos, notas e fontes do registro familiar continuarão nesta família. Confira-os antes de adicionar outro vínculo.'));
+     preview.append(el('small','A versão anterior ficará no histórico da coleção.'));consent.disabled=false;
+    }catch(e){preview.append(el('strong','Correção bloqueada'),el('p',e.message,'edit-muted'))}
+   };
+   selection.onchange=refresh;refresh();
+   W.submit(form,box,error,d,()=>{
+    if(bytes!==activeBytes)throw Error('A coleção mudou. Abra a ficha novamente.');
+    if(!consent.checked||consent.disabled||selection.value==='')throw Error('Confira e confirme o impacto antes de remover.');
+    const entry=entries[Number(selection.value)];
+    return W.change('Correção de vínculo '+entry.familyId,document=>{AtlasEdit.unlinkSafe(document,entry.personId,entry.familyId,entry.role);return center});
+   },'Remover vínculo');
+  })
+ }
  function group(title,sub){const g=el('div',undefined,'atlas-family-card');const h=el('div',undefined,'atlas-family-heading');h.append(el('strong',title));if(sub)h.append(el('small',sub));g.append(h);return g}
  function familyCards(id,p,events){
   const container=el('div',undefined,'atlas-family-cards');
@@ -50,7 +89,7 @@ const AtlasPersonUI=(()=>{
    const hypothesis=p.parentFamilyStatus?.[f.id]?.hypothesis;const g=group(hypothesis?'Filiação alternativa — hipótese':origins.length>1?'Família de origem '+(i+1):'Pais e irmãos',f.id+(hypothesis?' · Não confirmada':''));if(hypothesis)g.append(el('p','Vínculo documental a investigar; não representa ascendência biológica confirmada.','atlas-family-intro'));
    g.append(slot(id,f.husbandId,'father','Pai',f.id),slot(id,f.wifeId,'mother','Mãe',f.id));
    const siblings=(f.children||[]).filter(x=>x!==id&&people[x]);for(const sibling of siblings)g.append(relative(sibling,'Irmão(ã) nesta família'+(hypothesis||people[sibling]?.parentFamilyStatus?.[f.id]?.hypothesis?' — hipótese':'')));
-   g.append(addRelative(id,'sibling','Adicionar irmão(ã) nesta família',f.id));container.append(g);
+   g.append(addRelative(id,'sibling','Adicionar irmão(ã) nesta família',f.id),correctGroup(id,f.id));container.append(g);
   });
   if(!unions.length){const g=group('Cônjuges e filhos','Nenhuma união ou descendência registrada');g.append(addRelative(id,'partner','Adicionar cônjuge'),addRelative(id,'child','Adicionar filho(a)'));container.append(g)}
   else {
@@ -62,7 +101,7 @@ const AtlasPersonUI=(()=>{
     if(!marriages.length)g.append(eventLine(f.id,'Casamento',null,'MARR'));
     else marriages.forEach((e,i)=>g.append(eventLine(f.id,marriages.length>1?'Casamento · registro '+(i+1):'Casamento',e,'MARR')));
     for(const child of f.children.filter(x=>people[x]))g.append(relative(child,'Filho(a)'+(people[child]?.parentFamilyStatus?.[f.id]?.hypothesis?' — hipótese':'')));
-    g.append(addRelative(id,'child','Adicionar filho(a) nesta família',f.id));container.append(g);
+    g.append(addRelative(id,'child','Adicionar filho(a) nesta família',f.id),correctGroup(id,f.id));container.append(g);
    });
    container.append(addRelative(id,'partner','Adicionar outra união','__new'));
   }
@@ -78,5 +117,5 @@ const AtlasPersonUI=(()=>{
   const advanced=facts.querySelector('.studio-profile-extra');if(advanced){const d=el('details',undefined,'atlas-profile-details');d.append(el('summary','Pesquisa, identificação e histórico'));d.open=document.documentElement.dataset.atlasExperience==='advanced';advanced.replaceWith(d);d.append(advanced)}
   const history=button('Histórico da pessoa',()=>W.history(id));const footer=el('div',undefined,'atlas-context-footer');footer.append(history);facts.append(footer);
  }
- return {decorate};
+ return {decorate,correctLinks};
 })();

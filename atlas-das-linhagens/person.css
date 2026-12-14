@@ -43,3 +43,8 @@
  #profile .atlas-context-action{min-height:40px;padding:7px 9px;font-size:12px}
  .atlas-editor .atlas-person-fields{grid-template-columns:minmax(0,1fr)}
 }
+
+#profile .atlas-family-card>.atlas-correct-group{justify-self:start;margin:0 10px 10px;color:var(--muted);background:transparent;border-style:dashed;white-space:normal;text-align:left}
+.atlas-editor .atlas-relative-preview p{margin:0;font-size:13px;line-height:1.5}
+.atlas-editor .edit-field:has([name=consent]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start;gap:10px;line-height:1.5}
+.atlas-editor .edit-field:has([name=consent]) input{width:18px;height:18px;flex:none;margin:2px 0 0}
