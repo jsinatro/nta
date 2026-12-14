@@ -1,0 +1,54 @@
+'use strict';
+// Run against a local server: ATLAS_URL=http://127.0.0.1:8769/atlas-das-linhagens/ node .../person-ui-browser.js
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ const context=await browser.newContext({viewport:{width:1360,height:900},acceptDownloads:true});
+ const page=await context.newPage();const problems=[];page.on('pageerror',e=>problems.push(e.message));
+ try{
+  const url=process.env.ATLAS_URL||'http://127.0.0.1:8769/atlas-das-linhagens/';
+  await page.goto(url+'#pessoa=D1');await page.locator('.atlas-context-list').waitFor();
+  assert(await page.getByRole('button',{name:'Editar Nome completo',exact:true}).isVisible());
+  await page.getByRole('button',{name:'Editar Nome completo',exact:true}).click();
+  await page.locator('dialog [name=given]').fill('Caio Augusto');
+  await page.locator('dialog [name=birthDate]').fill('12/04/1971');
+  await page.getByRole('button',{name:'Salvar alterações',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});
+  assert((await page.locator('.person-header h2').textContent()).includes('Caio Augusto Vale das Estrelas'));
+  assert((await page.locator('.atlas-context-list').textContent()).includes('12/04/1971'));
+  const raw=()=>page.evaluate(()=>decodeAtlasGedcom(activeBytes));
+  assert((await raw()).includes('1 NAME Caio Augusto /Vale das Estrelas/'));
+  assert((await raw()).includes('2 DATE 12 APR 1971'));
+  await page.getByRole('button',{name:'Adicionar Batismo',exact:true}).click();
+  assert.equal(await page.locator('dialog [name=tag]').inputValue(),'CHR');
+  await page.locator('dialog [name=date]').fill('cerca de 1971');
+  await page.locator('dialog [name=place]').fill('Local de teste');
+  await page.getByRole('button',{name:'Salvar alteração',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});
+  assert((await raw()).includes('2 DATE ABT 1971'));
+  assert((await page.locator('.atlas-context-list').textContent()).includes('cerca de 1971'));
+  await page.getByRole('button',{name:'Fontes de Batismo',exact:true}).click();await page.getByRole('dialog',{name:'Fontes e citações'}).waitFor();await page.getByRole('button',{name:'Cadastrar e vincular fonte',exact:true}).click();await page.locator('dialog [name=title]').fill('Livro fictício');await page.locator('dialog [name=page]').fill('Folha 12');await page.getByRole('button',{name:'Salvar fonte e citação',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert((await raw()).includes('3 PAGE Folha 12'));
+  await page.getByRole('button',{name:'+ Adicionar irmão(ã) nesta família',exact:true}).first().click();
+  assert.equal(await page.locator('dialog [name=role]').inputValue(),'sibling');
+  assert.equal(await page.locator('dialog [name=family]').inputValue(),'F1');
+  await page.locator('dialog [name=query]').fill('Aurora');assert((await page.locator('dialog [name=target]').textContent()).includes('Pais:'));
+  await page.locator('dialog [name=mode]').selectOption('new');
+  await page.locator('dialog [name=given]').fill('Irmã Teste');
+  await page.locator('dialog [name=surname]').fill('Vale das Estrelas');
+  await page.locator('dialog [name=sex]').selectOption('F');
+  await page.getByRole('button',{name:'Salvar vínculo',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});
+  assert((await page.locator('.atlas-family-cards').textContent()).includes('Irmã Teste Vale das Estrelas'));
+  const data=await page.evaluate(()=>({person:people[selected],sibling:Object.values(people).find(p=>p.name==='Irmã Teste Vale das Estrelas')}));
+  assert(data.person.parentFamilies[0].children.includes(data.sibling.id));assert.equal(data.sibling.fatherId,data.person.fatherId);
+  await page.getByRole('button',{name:'Interface',exact:true}).click();await page.locator('#atlas-mode-advanced').click();
+  assert.equal(await page.locator('html').getAttribute('data-atlas-experience'),'advanced');
+  await page.locator('#atlas-standard').click();assert.equal(await page.locator('html').getAttribute('data-atlas-mode'),'standard');assert(await page.locator('.atlas-context-list').isVisible());
+  await page.locator('#atlas-fs').click();await page.locator('#atlas-mode-simple').click();
+  await page.locator('#atlas-mode-simple').press('Escape');
+  await page.setViewportSize({width:390,height:844});await page.locator('.atlas-context-list').waitFor();
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert.equal(overflow,false,'mobile horizontal overflow');
+  await page.screenshot({path:'/tmp/atlas-person-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1360,height:900});await page.screenshot({path:'/tmp/atlas-person-desktop.png',fullPage:true});
+  await page.reload();await page.locator('.atlas-context-list').waitFor();assert((await page.locator('.person-header h2').textContent()).includes('Caio Augusto'));
+  assert((await page.locator('.atlas-family-cards').textContent()).includes('Irmã Teste'));
+  assert.deepEqual(problems,[]);console.log('PASS: edição direta, GEDCOM, batismo, fonte, irmão, modos, mobile e persistência.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

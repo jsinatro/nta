@@ -19,17 +19,73 @@ async function change(label,operation,attachments=[]){if(busy||!activeBytes)thro
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function dialog(title,build){const d=el('dialog',undefined,'atlas-editor');d.setAttribute('aria-label',title);const box=el('div',undefined,'edit-body'),head=el('div',undefined,'edit-head');head.append(el('h2',title));const close=el('button','Fechar','tool-btn');close.type='button';close.onclick=()=>{if(!busy)d.close()};head.append(close);box.append(head);const error=el('p','','edit-error');error.setAttribute('role','alert');d.addEventListener('cancel',ev=>{if(busy)ev.preventDefault()});d.addEventListener('close',()=>d.remove(),{once:true});d.append(box);document.body.append(d);build(box,error,d);d.showModal();return d}
 function field(form,label,name,value='',type='text',opts=[]){const l=el('label',label,'edit-field'),input=type==='select'?el('select'):type==='textarea'?el('textarea'):el('input');input.name=name;if(type==='select'){for(const [v,t] of opts){const o=el('option',t);o.value=v;input.append(o)}input.value=value}else if(type==='checkbox'){input.type='checkbox';input.checked=!!value}else{if(type!=='textarea')input.type=type;input.value=value??'';if(type==='text')input.maxLength=200;if(type==='textarea'){input.maxLength=2000;input.rows=5}}l.append(input);form.append(l);return input}
-function personFields(form,data={}){field(form,'Nome (use barras /Sobrenome/ se desejar)','name',data.name||'').required=true;field(form,'ID FamilySearch (opcional; use somente um ID confirmado)','familySearchId',data.familySearchId||'');field(form,'Sexo registrado','sex',data.sex||'U','select',[['U','Não informado'],['M','Masculino'],['F','Feminino'],['X','Outro / X']]);field(form,'Data de nascimento (formato GEDCOM: 12 JAN 1900)','birthDate',data.birthDate||'');field(form,'Local de nascimento','birthPlace',data.birthPlace||'');field(form,'Data de falecimento','deathDate',data.deathDate||'');field(form,'Local de falecimento','deathPlace',data.deathPlace||'');field(form,'Óbito registrado, mesmo sem data','deathRecorded',data.deathRecorded||false,'checkbox')}
+function personFields(form,data={}){
+ const n=AtlasPersonInput.splitName(data.name),identity=el('div',undefined,'atlas-person-fields'),vitals=el('div',undefined,'atlas-person-fields');
+ identity.append(el('h3','Identificação'));
+ field(identity,'Nome(s)','given',n.given).required=true;field(identity,'Sobrenome(s) — se conhecido','surname',n.surname);field(identity,'Sufixo (Júnior, Filho, Neto etc.) — opcional','suffix',n.suffix);
+ field(identity,'Sexo registrado','sex',data.sex||'U','select',[['U','Não informado'],['M','Masculino'],['F','Feminino'],['X','Outro / X']]);
+ field(identity,'ID FamilySearch — opcional','familySearchId',data.familySearchId||'');
+ vitals.append(el('h3','Nascimento e falecimento'),el('p','Datas: 12/04/1875, abr 1875, 1875, cerca de 1875, antes de 1900 ou entre 1870 e 1880. Deixe o que não sabe em branco.','edit-muted'));
+ field(vitals,'Data de nascimento','birthDate',AtlasPersonInput.dateDisplay(data.birthDate));field(vitals,'Local de nascimento','birthPlace',data.birthPlace||'');
+ field(vitals,'Data de falecimento','deathDate',AtlasPersonInput.dateDisplay(data.deathDate));field(vitals,'Local de falecimento','deathPlace',data.deathPlace||'');field(vitals,'Falecimento registrado, mesmo sem data','deathRecorded',data.deathRecorded||false,'checkbox');
+ form.append(identity,vitals);
+}
+function personValues(form,data={}){const v=values(form);return {...v,name:AtlasPersonInput.name(v.given,v.surname,v.suffix,data.name||''),birthDate:AtlasPersonInput.date(v.birthDate,data.birthDate||''),deathDate:AtlasPersonInput.date(v.deathDate,data.deathDate||'')}}
 function values(form){const out=Object.fromEntries(new FormData(form));out.deathRecorded=form.elements.deathRecorded?.checked||false;return out}
 function submit(form,box,error,d,action,label='Salvar alteração'){const btn=el('button',label,'tool-btn edit-primary');btn.type='submit';form.append(btn,error);box.append(form);form.onsubmit=async ev=>{ev.preventDefault();btn.disabled=true;error.textContent='';try{await action();d.close()}catch(e){error.textContent=e.message||String(e);btn.disabled=false}}}
-function personEditor(id=null){if(!activeBytes)return;dialog(id?'Editar pessoa':'Cadastrar pessoa',(box,error,d)=>{box.append(el('p','Alterações serão gravadas localmente. Os demais campos e registros do GEDCOM serão mantidos.','edit-muted'));const form=el('form');personFields(form,id?AtlasEdit.fields(decodeAtlasGedcom(activeBytes),id):{});submit(form,box,error,d,()=>change(id?'Edição de pessoa':'Cadastro de pessoa',doc=>id?AtlasEdit.updatePerson(doc,id,values(form)):AtlasEdit.addPerson(doc,values(form))))})}
-function relationship(id){if(!activeBytes||!people[id])return;dialog('Adicionar familiar',(box,error,d)=>{box.append(el('p','Escolha uma pessoa existente ou cadastre uma nova. Selecione a família correta; nenhum vínculo existente será substituído.','edit-muted'));const form=el('form'),role=field(form,'Parentesco','role','father','select',[['father','Pai'],['mother','Mãe'],['partner','Cônjuge / parceiro(a)'],['child','Filho(a)']]),family=field(form,'Núcleo familiar','family','','select'),slot=field(form,'Papel da pessoa selecionada no novo núcleo','slot',people[id].sex==='F'?'WIFE':'HUSB','select',[['HUSB','Pai / HUSB'],['WIFE','Mãe / WIFE']]),partner=field(form,'Papel do novo cônjuge','partner',people[id].sex==='F'?'HUSB':'WIFE','select',[['HUSB','Pai / HUSB'],['WIFE','Mãe / WIFE']]);const mode=field(form,'Pessoa a vincular','mode','existing','select',[['existing','Pessoa já cadastrada'],['new','Cadastrar nova pessoa']]),search=field(form,'Buscar nome ou ID','query'),target=field(form,'Pessoa encontrada','target','','select');const newFields=el('div');personFields(newFields,{});form.append(newFields);
-function refreshFamily(){const list=AtlasEdit.familyOptions(decodeAtlasGedcom(activeBytes),id,role.value);family.replaceChildren(new Option('Criar novo núcleo familiar',''));for(const f of list){const name=[f.husband,f.wife].filter(Boolean).map(k=>people[k]?.name||k).join(' + ');family.add(new Option((name||'Pais não informados')+' · '+f.id,f.id))}if(list.length===1)family.value=list[0].id;refreshRoles()}
-function refreshRoles(){slot.parentElement.hidden=!!family.value||!['child','partner'].includes(role.value);partner.parentElement.hidden=role.value!=='partner'}
-function refreshSearch(){const q=norm(search.value.trim());target.replaceChildren(new Option('Selecione uma pessoa',''));for(const p of visiblePeople.filter(p=>p.id!==id&&(!q||norm(p.name+' '+p.id).includes(q))).slice(0,100))target.add(new Option(p.name+' · '+p.id,p.id))}
-function refreshMode(){const isNew=mode.value==='new';newFields.hidden=!isNew;for(const input of newFields.querySelectorAll('input,select'))input.disabled=!isNew;search.parentElement.hidden=isNew;target.parentElement.hidden=isNew;target.required=!isNew;target.disabled=isNew;search.disabled=isNew}
-role.onchange=refreshFamily;family.onchange=refreshRoles;search.oninput=refreshSearch;mode.onchange=refreshMode;refreshFamily();refreshSearch();refreshMode();
-submit(form,box,error,d,()=>change('Inclusão de vínculo familiar',doc=>{const v=values(form);const targetId=v.mode==='new'?AtlasEdit.addPerson(doc,v):v.target;if(!targetId)throw Error('Selecione a pessoa.');AtlasEdit.relate(doc,id,targetId,v.role,v.family,v.slot,v.partner);return id}),'Adicionar familiar')})}
+function personEditor(id=null,focus='given'){
+ if(!activeBytes)return;const bytes=activeBytes,data=id?AtlasEdit.fields(decodeAtlasGedcom(bytes),id):{};
+ const dlg=dialog(id?'Editar pessoa — '+(people[id]?.name||id):'Cadastrar pessoa',(box,error,d)=>{
+  box.append(el('p','Altere apenas o que deseja corrigir. Para fatos com várias versões, use a edição do evento na ficha. Os demais registros e fontes são preservados.','edit-muted'));
+  const form=el('form');personFields(form,data);
+  submit(form,box,error,d,()=>{if(bytes!==activeBytes)throw Error('A coleção mudou. Abra a ficha novamente.');const v=personValues(form,data);return change(id?'Edição de pessoa':'Cadastro de pessoa',doc=>id?AtlasEdit.updatePerson(doc,id,v):AtlasEdit.addPerson(doc,v))},id?'Salvar alterações':'Cadastrar pessoa');
+ });dlg.querySelector('[name="'+focus+'"]')?.focus();return dlg;
+}
+function relationship(id,options={}){
+ if(!activeBytes||!people[id])return;const bytes=activeBytes;
+ const labels={father:'Pai',mother:'Mãe',partner:'Cônjuge / parceiro(a)',child:'Filho(a)',sibling:'Irmão(ã) da mesma família'};
+ dialog(options.role?'Adicionar '+(labels[options.role]||'familiar')+' — '+people[id].name:'Adicionar familiar — '+people[id].name,(box,error,d)=>{
+ box.append(el('p','Escolha o parentesco e procure primeiro uma pessoa já cadastrada. Nenhum vínculo existente será substituído.','edit-muted'));
+ const form=el('form'),role=field(form,'Parentesco','role',options.role||'','select',[['','Escolha o parentesco'],...Object.entries(labels)]);role.required=true;
+ const family=field(form,'Família em que será incluído o vínculo','family','','select'),slot=field(form,'Papel da pessoa nesta nova família','slot',people[id].sex==='F'?'WIFE':'HUSB','select',[['HUSB','Pai / cônjuge 1'],['WIFE','Mãe / cônjuge 2']]);
+ const partner=field(form,'Papel do novo cônjuge','partner',people[id].sex==='F'?'HUSB':'WIFE','select',[['HUSB','Pai / cônjuge 1'],['WIFE','Mãe / cônjuge 2']]);
+ const mode=field(form,'Quem será vinculado?','mode','existing','select',[['existing','Pessoa já cadastrada'],['new','Cadastrar nova pessoa']]);
+ const search=field(form,'Buscar por nome, ID, ano ou local','query');search.placeholder='Ex.: Maria 1875 Barbalha';
+ const target=field(form,'Selecionar pessoa','target','','select'),preview=el('div',undefined,'atlas-relative-preview');preview.setAttribute('aria-live','polite');form.append(preview);
+ const newFields=el('div',undefined,'atlas-relative-new');personFields(newFields,{});form.append(newFields);
+ let families=[];
+ function refreshFamily(preferred=''){
+  if(!role.value){family.replaceChildren(new Option('Escolha o parentesco primeiro',''));family.disabled=true;refreshRoles();return}
+  family.disabled=false;families=AtlasEdit.familyOptions(decodeAtlasGedcom(bytes),id,role.value);
+  const usable=f=>role.value==='father'?!f.husband:role.value==='mother'?!f.wife:role.value==='partner'?!(f.husband&&f.wife):true;
+  family.replaceChildren(new Option('Escolha a família…','__choose'));
+  for(const f of families){const name=[f.husband,f.wife].filter(Boolean).map(k=>people[k]?.name||k).join(' + '),o=new Option((name||'Pais não informados')+' · '+f.id+(usable(f)?'':' · vínculo já preenchido'),f.id);o.disabled=!usable(f);family.add(o)}
+  family.add(new Option(families.length?'Criar outra família (não alterar as existentes)':'Criar nova família',''));
+  const available=families.filter(usable);
+  if(preferred==='__new')family.value='';
+  else if(preferred&&available.some(f=>f.id===preferred))family.value=preferred;
+  else if(available.length===1)family.value=available[0].id;
+  else if(families.length===0)family.value='';
+  refreshRoles();
+ }
+ function refreshRoles(){
+  const f=families.find(x=>x.id===family.value);slot.parentElement.hidden=!(role.value==='child'||role.value==='partner')||family.value!=='';
+  partner.parentElement.hidden=role.value!=='partner'||family.value==='__choose';
+  if(role.value==='partner'&&f)partner.value=f.husband?'WIFE':'HUSB';
+  if(role.value==='partner'&&!f&&family.value==='')partner.value=slot.value==='HUSB'?'WIFE':'HUSB';
+ }
+ function showPreview(){preview.replaceChildren();const p=people[target.value];preview.hidden=!p||mode.value==='new';if(p){preview.append(el('strong',p.name),el('small',AtlasPersonInput.personText(p,people).slice(p.name.length+3)));const spouse=(p.spouseIds||[]).map(x=>people[x]?.name).filter(Boolean);if(spouse.length)preview.append(el('small','Cônjuges: '+spouse.join(' · ')));}}
+ function refreshSearch(){const old=target.value,q=search.value.trim(),list=visiblePeople.filter(p=>p.id!==id&&AtlasPersonInput.matches(p,q,people));target.replaceChildren(new Option(list.length?'Selecione uma pessoa ('+list.length+' encontrada(s))':'Nenhuma pessoa encontrada',''));for(const p of list.slice(0,100))target.add(new Option(AtlasPersonInput.personText(p,people),p.id));if(list.some(p=>p.id===old))target.value=old;showPreview()}
+ function refreshMode(){const isNew=mode.value==='new';newFields.hidden=!isNew;for(const input of newFields.querySelectorAll('input,select'))input.disabled=!isNew;search.parentElement.hidden=isNew;target.parentElement.hidden=isNew;target.required=!isNew;target.disabled=isNew;search.disabled=isNew;showPreview()}
+ role.onchange=()=>refreshFamily();family.onchange=refreshRoles;slot.onchange=refreshRoles;search.oninput=refreshSearch;target.onchange=showPreview;mode.onchange=refreshMode;refreshFamily(options.familyId);refreshSearch();refreshMode();
+ submit(form,box,error,d,()=>{
+  if(bytes!==activeBytes)throw Error('A coleção mudou. Abra a ficha novamente.');
+  const v=values(form);if(!v.role||v.family==='__choose')throw Error('Escolha o parentesco e a família.');
+  let newData=null;if(v.mode==='new'){newData=personValues(form);const name=norm(newData.name.replace(/\//g,' ').replace(/\s+/g,' ').trim());const similar=visiblePeople.filter(p=>norm(p.name)===name);if(similar.length&&!confirm('Já existe(m) '+similar.length+' pessoa(s) com este nome. Você verificou que se trata de uma pessoa diferente?'))throw Error('Revise os resultados em Pessoa já cadastrada.');}
+  return change('Inclusão de vínculo familiar',doc=>{const targetId=newData?AtlasEdit.addPerson(doc,newData):v.target;if(!targetId)throw Error('Selecione a pessoa.');AtlasEdit.relate(doc,id,targetId,v.role,v.family,v.slot,v.partner);return id});
+ },'Salvar vínculo');
+ });
+}
 function noteEditor(id){dialog('Adicionar nota',(box,error,d)=>{const form=el('form');field(form,'Nota ou memória','note','','textarea').required=true;submit(form,box,error,d,()=>change('Nota adicionada',doc=>{AtlasEdit.addNote(doc,id,values(form).note);return id}))})}
 function sourceEditor(id){dialog('Adicionar fonte',(box,error,d)=>{const form=el('form');field(form,'Título da fonte','title').required=true;field(form,'Página, livro ou referência','page');submit(form,box,error,d,()=>change('Fonte adicionada',doc=>{const v=values(form);AtlasEdit.addSource(doc,id,v.title,v.page);return id}))})}
 async function restore(item,snap){if(busy)throw Error('Aguarde.');busy=true;try{parseAtlasGedcom(decodeAtlasGedcom(snap.bytes));const next={...item,bytes:snap.bytes,revision:item.revision+1,updated:Date.now(),history:[oldSnapshot(item,'Antes da restauração'),...item.history].slice(0,15)};await write(next,item.revision);++loadTicket;display(next,selected)}finally{busy=false}}
@@ -40,5 +96,5 @@ function history(personId=null){dialog(personId?'Histórico da pessoa':'Históri
  function render(){area.replaceChildren();for(const snap of rows.filter(s=>String(s.revision).includes(filter.value)||norm(s.label).includes(norm(filter.value)))){const row=el('div',undefined,'edit-list');row.append(el('strong',snap.label),el('small','Versão '+snap.revision+(snap.at?' · '+new Date(snap.at).toLocaleString('pt-BR'):'')));const dl=el('button','Baixar GEDCOM','tool-btn'),res=el('button','Restaurar coleção','tool-btn');dl.onclick=()=>download(snap.bytes,'versao-'+snap.revision+'-'+item.name);res.onclick=async()=>{if(!confirm('Restaurar toda a coleção a esta versão? A atual ficará no histórico.'))return;res.disabled=true;try{await restore(item,snap);d.close()}catch(e){error.textContent=e.message;res.disabled=false}};row.append(dl,res);area.append(row)}}filter.oninput=render;render()})}
 function decorate(id){const header=P.querySelector('.person-header>div:last-child');if(!header)return;const area=el('div',undefined,'edit-actions');for(const [label,action] of [['Editar pessoa',()=>personEditor(id)],['Adicionar familiar',()=>relationship(id)],['Adicionar nota',()=>noteEditor(id)],['Adicionar fonte',()=>sourceEditor(id)]]){const b=el('button',label,'tool-btn');b.type='button';b.onclick=action;area.append(b)}header.append(area)}
 function init(){document.getElementById('workspace-library').onclick=library;document.getElementById('workspace-history').onclick=()=>history();document.getElementById('workspace-add').onclick=()=>personEditor();document.getElementById('fs-library').onclick=library;document.getElementById('fs-add').onclick=()=>personEditor();document.getElementById('fs-history').onclick=()=>history()}
-return {history,start,bind,importTree,decorate,init,status,change,dialog,field,submit,values,el,download,readAll,write,fresh,display,getActive:()=>active,get,isBusy:()=>busy};
+return {history,start,bind,importTree,decorate,init,status,change,dialog,field,submit,values,el,download,readAll,write,fresh,display,personEditor,relationship,getActive:()=>active,get,isBusy:()=>busy};
 })();

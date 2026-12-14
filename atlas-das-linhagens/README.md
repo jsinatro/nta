@@ -8,11 +8,13 @@
 
 1. Abra o acervo fictício ou **Arquivo → Importar e exportar GEDCOM**.
 2. Importe um arquivo local ou um endereço HTTP/HTTPS direto com CORS.
-3. Abra **Central** para o painel e os módulos; alterne entre modo simples e avançado. **Árvore**, **Pessoa**, **Buscar** e **Acervos** continuam disponíveis.
+3. Abra **Central** para o painel e os módulos; alterne entre os modos Familiar e Genealogista. **Árvore**, **Pessoa**, **Buscar** e **Acervos** continuam disponíveis.
 4. Edite pessoas, famílias, fatos, notas e citações; organize pesquisa, biografias particulares e mídias. Consulte Parentescos para ancestrais comuns e repetidos. Consulte **Pesquisa** para fontes, duplicatas e auditoria.
 5. Exporte um GEDCOM atualizado ou um backup completo antes de alterações importantes.
 
-O modo Clássico apresenta abas; o Completo apresenta as informações em sequência. Ambos aceitam tema claro ou escuro. Árvores de ascendência, descendência e leque oferecem zoom, arraste e tela cheia. O seletor de visualização e gerações e os comandos de navegação ficam sobre o próprio mapa, sem acompanhar o zoom ou arraste.
+O modo **Familiar** prioriza as tarefas cotidianas; o modo **Genealogista** destaca a pesquisa avançada. A preferência **Abas / Contínua**, independente do modo, controla apenas como a ficha é apresentada. Ambos aceitam tema claro ou escuro.
+
+Na ficha, clique em **Editar** ou **Adicionar** ao lado do nascimento, batismo, falecimento ou sepultamento. Use **Fonte +** para vincular uma fonte existente ou cadastrar uma fonte com a citação no mesmo salvamento. Para editar nome, sexo e identificadores, use **Editar ficha**. As datas aceitam português (ex.: 12/04/1875, cerca de 1875, entre 1870 e 1880); datas já armazenadas não são reinterpretadas quando permanecem intocadas. Os cartões de família permitem incluir pais, irmãos na família de origem selecionada, cônjuges e filhos. Resultados de busca exibem datas, localidades e pais quando registrados. O vínculo é validado antes de salvar; a identificação da pessoa é sempre responsabilidade do usuário. Árvores de ascendência, descendência e leque oferecem zoom, arraste e tela cheia. O seletor de visualização e gerações e os comandos de navegação ficam sobre o próprio mapa, sem acompanhar o zoom ou arraste.
 
 ## Organização técnica
 
@@ -20,6 +22,7 @@ O modo Clássico apresenta abas; o Completo apresenta as informações em sequê
 |---|---|
 | `index.html` | Estrutura da aplicação, fichas e motor gráfico atual |
 | `interface.css`, `interface.js` | Organização visual e navegação |
+| `person-model.js`, `person-ui.js`, `person.css` | Entrada em português, edição contextual e cartões familiares |
 | `atlas-logo.svg` | Identidade exclusiva |
 | `gedcom.js` | Leitura e projeção genealógica |
 | `editor-model.js` | Edição preservando registros GEDCOM |
@@ -50,3 +53,9 @@ Não publique dados reais neste repositório. A homologação de navegador e da 
 ## Evolução
 
 Leia o [plano modular do Atlas](../docs/ATLAS-EVOLUCAO.md). As extensões privadas de tarefa, biografia e retrato permanecem no GEDCOM mestre e não são publicadas automaticamente. A análise de caminhos é documental, limitada em profundidade, não calcula coeficientes genéticos.
+
+
+### Testes da ficha
+
+Execute `node --test atlas-das-linhagens/tests/*.cjs` na raiz do NTA.
+Para o roteiro de navegador (Playwright/Chromium disponíveis), sirva a raiz por HTTP local na porta 8769 e execute `node atlas-das-linhagens/tests/person-ui-browser.js`. O roteiro usa a demonstração fictícia em um contexto isolado; não deve ser executado sobre acervos reais.

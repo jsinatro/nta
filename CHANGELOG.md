@@ -1,3 +1,12 @@
+# Atlas v35 — Ficha intuitiva e edição contextual
+
+- Dados pessoais, nascimento, batismo, óbito e sepultamento com edição no próprio cartão; todas as versões vitais continuam separadas.
+- Nomes em campos naturais; datas em português com conversão explícita para GEDCOM. Datas e nomes legados intocados permanecem como estavam.
+- Famílias agrupadas, inclusão de parentes (inclusive irmão na família escolhida), edição de casamento e busca contextual de homônimos; vínculos existentes não são substituídos.
+- Cadastro de fonte e citação do evento numa única transação. Mantém os editores, validações, backups e histórico de coleção.
+- Um modo de trabalho (Familiar/Genealogista) e uma preferência de apresentação (Abas/Contínua), sem modificar os dados. Cache offline atualizado.
+- Escopo restrito ao Atlas particular. Portal Endogamia Barbalhense, Nexo, Crivo, Ponte e Constelação não foram alterados.
+
 # Atlas v34 — Administração e recuperação
 
 ## Nexo 0.1 — consolidação de linhagens
