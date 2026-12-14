@@ -63,7 +63,7 @@ Roteiro de navegador real (Playwright e Chromium instalados separadamente):
 NEXO_URL=http://127.0.0.1:8765/nexo-genealogico/ node nexo-genealogico/tests/browser.test.js
 ```
 
-O teste do contrato DOM não equivale à homologação visual. Os arquivos reais de referência foram utilizados somente em simulações privadas, não como dados de demonstração, nem como evidência de que correspondências históricas foram aprovadas por um genealogista.
+O teste do contrato DOM não equivale à homologação visual. A demonstração pública foi percorrida em navegador real até a etapa de exportação, com validação estrutural aprovada. A homologação ampla de arquivos reais na interface continua em andamento. Os arquivos reais de referência foram utilizados somente em simulações privadas, não como dados de demonstração, nem como evidência de que correspondências históricas foram aprovadas por um genealogista.
 
 ## Desenvolvimento incremental
 
