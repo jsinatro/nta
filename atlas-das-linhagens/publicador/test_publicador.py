@@ -69,14 +69,17 @@ class Test(unittest.TestCase):
             git(base,'init','-b','main',str(repo))
             git(repo,'config','user.name','Test')
             git(repo,'config','user.email','test@example.invalid')
-            for f in ('atualizar.py','gerar_catalogo.py','gerar_seo.py','seo-template.html'):
+            for f in ('atualizar.py','gerar_catalogo.py','gerar_seo.py','seo-template.html','blog_editorial.py','editor_blog.py'):
                 if (TOOLS/f).is_file(): shutil.copy(TOOLS/f,repo/f)
             (repo/'data').mkdir(); (repo/'galeria').mkdir()
+            if (repo/'blog_editorial.py').exists():
+                posts=repo/'blog/posts';posts.mkdir(parents=True)
+                (posts/'teste.md').write_text('---\ntitle: Artigo fictício\ndescription: Texto de teste\ncategory: História de Barbalha\ndate: 2020-01-01\n---\nArtigo público fictício.\n')
             (repo/CAT).write_text(json.dumps({'individuals':{},'meta':{},'legacyIds':{}}))
             (repo/BIO).write_text('# Teste\n')
             (repo/INDEX).write_text('[]')
             git(repo,'add','.');git(repo,'commit','-m','fixture');git(repo,'remote','add','origin',str(remote));git(repo,'push','-u','origin','main')
-            app=LocalPublisher(repo)
+            app=LocalPublisher(repo, home / "envios")
             initial_head = git(repo,'rev-parse','HEAD')
             status = app.status({})
             self.assertTrue(all(x['ok'] for x in status['checks']))
@@ -84,17 +87,7 @@ class Test(unittest.TestCase):
             self.assertEqual((status['ahead'],status['behind']),(0,0))
             self.assertTrue(app.status({'online':True})['online'])
             self.assertEqual(git(repo,'rev-parse','HEAD'),initial_head)
-            def failed_fetch(*args):
-                if args[0] == 'fetch':
-                    raise ValueError('simulated unavailable network')
-                return original_git(*args)
             original_git = app.git
-            app.pending = (initial_head, initial_head)
-            with patch.object(app,'git',side_effect=failed_fetch):
-                self.assertTrue(app.retry()['pending'])
-                self.assertFalse(app.status({'online':True})['online'])
-            self.assertTrue(app.retry()['published'])
-            self.assertIsNone(app.pending)
             with patch.object(app,'git',side_effect=lambda *a: (_ for _ in ()).throw(ValueError('identity missing')) if a[0]=='var' else original_git(*a)):
                 self.assertFalse(next(x['ok'] for x in app.status({})['checks'] if x['label']=='Identidade Git'))
             from PIL import Image
@@ -111,8 +104,46 @@ class Test(unittest.TestCase):
             self.assertEqual(git(repo,'status','--porcelain'),'')
             with self.assertRaisesRegex(ValueError,'expirada'):
                 app.publish({'plan':'wrong'})
-            with patch('pathlib.Path.home',return_value=home):
+            # Simulate a network failure after the approved commit, then restart.
+            def failed_fetch(*args):
+                if args[0] == 'fetch' and git(repo,'rev-parse','HEAD') != initial_head:
+                    raise ValueError('simulated unavailable network')
+                return original_git(*args)
+            with patch('pathlib.Path.home',return_value=home), patch.object(app,'git',side_effect=failed_fetch):
                 sent=app.publish({'plan':result['plan']})
+            self.assertTrue(sent['pending'])
+            pending_commit=git(repo,'rev-parse','HEAD')
+            self.assertEqual(git(repo,'rev-parse','origin/main'),initial_head)
+            self.assertTrue(app.journal.is_file())
+            self.assertEqual(app.journal.stat().st_mode & 0o777,0o600)
+            self.assertEqual(set(json.loads(app.journal.read_text())),{'version','parent','tree'})
+            app=LocalPublisher(repo, home / "envios")
+            self.assertEqual(app.recovery()['state'],'ready')
+            # Restart does not push; only explicit recovery does.
+            self.assertEqual(git(repo,'rev-parse','origin/main'),initial_head)
+            with self.assertRaisesRegex(ValueError,'pendente'):
+                app.preview(request)
+            # Dirty or corrupted journal blocks recovery rather than guessing.
+            (repo/'local.txt').write_text('untouched')
+            self.assertEqual(app.recovery()['state'],'blocked')
+            with self.assertRaisesRegex(ValueError,'pendentes'):
+                app.retry()
+            (repo/'local.txt').unlink()
+            journal_bytes=app.journal.read_bytes()
+            app.journal.write_text('{}')
+            self.assertEqual(app.recovery()['state'],'blocked')
+            with self.assertRaisesRegex(ValueError,'inválido'):
+                app.retry()
+            app.journal.write_bytes(journal_bytes)
+            # Extra local commit is detected and never sent.
+            git(repo,'commit','--allow-empty','-m','unapproved')
+            self.assertEqual(app.recovery()['state'],'blocked')
+            with self.assertRaisesRegex(ValueError,'mudou'):
+                app.retry()
+            git(repo,'reset','--hard',pending_commit)  # synthetic fixture only
+            self.assertEqual(app.recovery()['state'],'ready')
+            sent=app.retry()
+            self.assertFalse(app.journal.exists())
             self.assertTrue(sent['published'])
             self.assertEqual(set(json.loads((repo/CAT).read_text())['individuals']),{'0','ABCD-123'})
             self.assertIn('Biografia fictícia.',(repo/BIO).read_text())
@@ -122,6 +153,10 @@ class Test(unittest.TestCase):
             files=git(repo,'ls-tree','-r','--name-only','HEAD').splitlines()
             self.assertFalse(any(x.endswith('.ged') for x in files))
             self.assertEqual(len(list(home.rglob('*.ged'))),1)
+            if (repo/'blog_editorial.py').exists():
+                self.assertIn('blog/rss.xml',files)
+                self.assertIn('blog/teste/index.html',files)
+                self.assertIn('Artigo público fictício.', (repo/'blog/teste/index.html').read_text())
             self.assertEqual(git(repo,'rev-parse','HEAD'),git(repo,'rev-parse','origin/main'))
             # Reuse the published file for a second (new) person, without copying the picture.
             photo = json.loads((repo/INDEX).read_text())[0]

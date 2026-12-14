@@ -1,3 +1,10 @@
+# Atlas v34 — Administração e recuperação
+
+- Painel administrativo local, diagnóstico e retomada explícita após reiniciar.
+- Registro privado da árvore Git aprovada e do commit-pai; bloqueia mudanças locais inesperadas.
+- Compatibilidade com páginas públicas e RSS gerados pelo novo blog do Endogamia.
+- Crivo v0.5 disponível no catálogo NTA; Prisma legado preservado.
+
 # Atlas v33 — Instalação e diagnóstico
 
 - Atalho Linux para o Atlas Administrador, com atualização segura da cópia NTA.

@@ -95,7 +95,7 @@ function decorate(id){if(!ready)return;const area=P.querySelector('.person-heade
  const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Galeria do portal',()=>gallery(id)));area.append(div)
 }
 function diagnostic(){
- W().dialog('Diagnóstico da publicação',(box,error)=>{
+ W().dialog('Administração do site',(box,error)=>{
  const out=el('div'),actions=el('div',undefined,'edit-actions');
  box.append(el('p','Verifique a instalação sem alterar o GEDCOM, os arquivos do portal ou enviar commits.','edit-muted'),actions,out,error);
  let busy=false;
@@ -105,7 +105,18 @@ function diagnostic(){
  try{
  const result=await api('status',{online});out.replaceChildren();
  for(const item of result.checks){const row=el('p');row.append(el('strong',(item.ok?'✓ ':'⚠ ')+item.label+' — '),document.createTextNode(item.message));out.append(row)}
- if(result.pending)out.append(el('p','Há um envio preparado nesta sessão. Volte à publicação e use Repetir envio.','edit-muted'));
+ const recovery=result.recovery;
+ if(recovery?.state==='ready'){
+ const panel=el('div');panel.append(el('h3','Publicação aguardando confirmação de envio'),el('p','Commit '+recovery.commit.slice(0,12)+' · '+recovery.files+' arquivo(s) público(s). A autorização original foi preservada.'));
+ panel.append(button('Recuperar envio',async()=>{
+ if(busy||!confirm('Retomar o envio deste commit anteriormente autorizado ao Endogamia Barbalhense?'))return;
+ busy=true;const buttons=box.querySelectorAll('button');for(const b of buttons)b.disabled=true;error.textContent='';
+ try{const r=await api('retry',{});if(r.published){pendingSnapshot=null;panel.replaceChildren(el('p',r.message),el('p','Rascunhos locais foram preservados. Revise-os antes de uma nova publicação.','edit-muted'));}else panel.prepend(el('p',r.message));}
+ catch(e){error.textContent=e.message}finally{busy=false;for(const b of buttons)b.disabled=false}
+ },true));out.append(panel);
+ }else if(recovery?.state==='blocked'){out.append(el('h3','Recuperação bloqueada'),el('p',recovery.message),el('p','Nada será descartado ou enviado automaticamente. Revise a cópia oficial antes de continuar.','edit-muted'))}
+ else if(result.pending)out.append(el('p','Há envio pendente. Atualize o serviço local para recuperar.','edit-muted'));
+ else out.append(el('p','Nenhuma publicação aguardando recuperação.','edit-muted'));
  out.append(el('p','Este diagnóstico não testa a permissão de escrita no GitHub nem substitui a prévia de privacidade.','edit-muted'));
  }catch(e){out.replaceChildren();error.textContent=e.message}finally{busy=false;for(const b of actions.querySelectorAll('button'))b.disabled=false}
  }
@@ -116,6 +127,7 @@ function diagnostic(){
 async function publishing(){
  if(opening)return;opening=true;
  try{
+ const status=await api('status',{});if(!status.pending)pendingSnapshot=null;else if(!pendingSnapshot){diagnostic();return}
  const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);const chosen=new Set([...drafts.bios,...drafts.photos].map(x=>x.uid));
  W().dialog('Publicar no Endogamia Barbalhense',(box,error,d)=>{
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
@@ -190,7 +202,7 @@ async function publishing(){
 async function init(){
  if(!local)return;
  const b=document.getElementById('atlas-publish');if(!b)return;
- try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const check=button('Diagnóstico',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
+ try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
 }
 return {init,decorate};
 })();
