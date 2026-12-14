@@ -51,10 +51,10 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 ## Situação do projeto
 
 - Nexo v0.1: primeira versão funcional do consolidador GEDCOM, em homologação.
-- Crivo v0.5: auditoria em seis módulos, edição reversível e catálogo geográfico/histórico local; homologação visual pendente.
+- Crivo v0.6: auditoria em seis módulos, edição reversível, catálogo geográfico/histórico e transferência de pendências para o Atlas v36.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
-- Atlas: editor local com IndexedDB, histórico, fontes e documentos; cache offline disponível após carregamento bem-sucedido.
+- Atlas v36: ficha contextual, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo; cache offline disponível após carregamento bem-sucedido.
 - Cloudflare: código piloto de contas, licenças, armazenamento e sincronização; implantação e homologação pendentes.
 - FamilySearch: conversor demonstrativo; credencial e teste real pendentes.
 - Endogamia Barbalhense: projeto independente, com edição pública do Atlas sob regras próprias de privacidade.

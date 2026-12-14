@@ -537,6 +537,32 @@ function research(m,id){
  if(fs(r).length)h.push('FamilySearch registrado: '+fs(r).join(' · ')+'. Conferir histórico e imagens manualmente; sem consulta de rede.');
  return h.length?h:['Revisar fontes originais, variantes e registros de parentes próximos.'];
 }
-return {MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,catalogPlaces,catalogAnnotation,placeHierarchy,spatialSummary,distanceKm,renamePlaces,editName,setParentage,connectFamily,relocateChild,editAssociation,moveCitation,consolidateEvent,citationTargets,editorNameTypes,editorRoles,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
+// Portable, private research queue. No GEDCOM changes, no decision replay.
+const ATLAS_BATCH=500;
+const boundedText=(value,max)=>{const s=String(value??'').replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b-\x0c\x0e-\x1f]/g,'').trim();const suffix='… (veja o relatório completo)';return s.length>max?s.slice(0,max-suffix.length)+suffix:s};
+function atlasPerson(r){
+ const singular=(a,max)=>{const v=uniq(a.map(x=>String(x||'').trim()));return {value:v.length===1&&v[0].length<=max?v[0]:'',ambiguous:v.length>1||v.some(x=>x.length>max)}};
+ const at=singular(refs(r,'_ATLASID'),160),f=singular([...fs(r),...refs(r,'NOTE').map(n=>/^FamilySearch ID:\s*([A-Z0-9]+-[A-Z0-9]+)$/i.exec(n)?.[1]||'')].map(x=>x.toUpperCase()),40),book=singular(refs(r,'REFN').filter(x=>/^(?:[0-9]+(?:\.[A-Z0-9]+)*|EXT\.[0-9]+)$/.test(x)),160);
+ return {id:boundedText(r.id.replace(/^@|@$/g,''),160),name:boundedText(names(r)[0],300),atlas:at.value,fs:f.value,book:book.value,ambiguous:at.ambiguous||f.ambiguous||book.ambiguous};
+}
+function atlasPending(cases,decisions,{module='all',includeInfo=false}={}){
+ return cases.filter(c=>(!decisions[c.key]||decisions[c.key].status==='later')&&(includeInfo||c.severity!=='informativa')&&(module==='all'||c.module===module));
+}
+async function atlasReport(m,cases,decisions){
+ if(cases.length>ATLAS_BATCH)throw Error('Selecione um lote de até '+ATLAS_BATCH+' pendências.');
+ const selected=await Promise.all(cases.map(async c=>{
+  const status=decisions[c.key]?.status;if(status&&status!=='later')throw Error('Uma decisão resolvida ou ignorada não pode virar pendência.');
+  const direct=uniq(c.ids.filter(id=>m.people.has(id))), related=new Set(direct);
+  for(const id of c.ids){const f=m.families.get(id);if(f)for(const x of [...refs(f,'HUSB'),...refs(f,'WIFE'),...refs(f,'CHIL')])if(m.people.has(x))related.add(x);}
+  const references=[...related].slice(0,20).map(id=>atlasPerson(m.people.get(id)));
+  const target=direct.length===1?atlasPerson(m.people.get(direct[0])):{};
+  const description=[c.description,c.proposal?'Sugestão do Crivo (não aplicada): '+c.proposal:'',c.evidence?.classification?'Classificação: '+c.evidence.classification:'',c.evidence?.plus?.length?'A favor: '+c.evidence.plus.join('; '):'',c.evidence?.minus?.length?'Cautelas: '+c.evidence.minus.join('; '):'','Registros do caso: '+c.ids.join(' · '),related.size?'Pessoas relacionadas: '+[...related].slice(0,20).map(id=>label(m.people.get(id))+' ('+id+')').join(' · ')+(related.size>20?' · demais no relatório completo':''):''].filter(Boolean).join('\n');
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.key));
+  const id='CRIVO-'+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+  return {id,person:target,related:references,title:boundedText(c.kind,180).replace(/\n/g,' '),type:boundedText(c.module+' · '+c.kind,100),status:status==='later'?'deferred':'pending',description:boundedText(description,3400),reason:boundedText(decisions[c.key]?.reason,1800),when:boundedText(decisions[c.key]?.at,100),where:boundedText(direct.length===1?research(m,direct[0]).join('\n'):'',2000),priority:boundedText(c.severity||'A conferir',100)};
+ }));
+ return {format:'NTA-CRIVO-PENDENCIAS',version:1,findings:selected};
+}
+return {ATLAS_BATCH,atlasPending,atlasReport,MODS,parse,serialize,model,validate,audit,ancestry,commonAnc,kinship,merge,correct,transfer,link,recordDecision,batchGroups,batchReview,recordPatch,applyPatch,coordinate,catalogPlaces,catalogAnnotation,placeHierarchy,spatialSummary,distanceKm,renamePlaces,editName,setParentage,connectFamily,relocateChild,editAssociation,moveCitation,consolidateEvent,citationTargets,editorNameTypes,editorRoles,research,sourceInfo,documentEvidence,nameProfile,roleMentions,evidence,events,names,label,fs,refs,kids,val,walk,get,render,date,place,index};
 })();
 if(typeof module!=='undefined')module.exports=Crivo;

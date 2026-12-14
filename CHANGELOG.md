@@ -1,3 +1,10 @@
+# Atlas v36 + Crivo v0.6 — Integração da pesquisa
+
+- Exportação de pendências a revisar e adiadas no formato privado NTA, em lotes de até 500 casos; relatório integral e GEDCOM continuam independentes.
+- Prévia Atlas com identificação indexada, seleção em lote restrita a ID Atlas/FamilySearch único e nome coincidente, pessoas relacionadas e revisão manual dos casos ambíguos.
+- Importação idempotente por pessoa e caso; mantém fatos, documentos, relações, notas e histórico. Teste ponta a ponta com o exportador real do Crivo.
+- Nexo, Ponte, Constelação e portal Endogamia não alterados.
+
 # Atlas v35 — Ficha intuitiva e edição contextual
 
 - Dados pessoais, nascimento, batismo, óbito e sepultamento com edição no próprio cartão; todas as versões vitais continuam separadas.

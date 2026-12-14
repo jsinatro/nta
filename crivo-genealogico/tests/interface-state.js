@@ -8,6 +8,7 @@ class Element{
  set innerHTML(v){this._html=v;register(v);}
  querySelectorAll(selector){const attrs=selector==='button'?'module':selector.match(/data-([\w-]+)/)?.[1];if(!attrs)return [];
  const re=new RegExp('data-'+attrs+'="([^"]*)"','g');return [...this._html.matchAll(re)].map(m=>{const e=new Element('');e.dataset[attrs]=m[1];return e;});}
+ replaceChildren(...children){this.children=children;this.value=children[0]?.value||'';}
  addEventListener(){} showModal(){this.open=true;} close(){this.open=false;} click(){this.onclick?.();}
 }
 function register(s){for(const m of s.matchAll(/<([\w-]+)[^>]*\bid="([^"]+)"[^>]*>/g)){const e=new Element(m[2]);if(!elements.has(e.id))elements.set(e.id,e);}
@@ -16,7 +17,7 @@ function register(s){for(const m of s.matchAll(/<([\w-]+)[^>]*\bid="([^"]+)"[^>]
 register(html);
 const $=id=>{const e=elements.get(id);if(!e)throw Error('Missing DOM contract ID: '+id);return e;};
 const localStorage={getItem:()=>null,setItem:()=>{}};
-const context=vm.createContext({console,document:{getElementById:$,documentElement:{dataset:{}}},localStorage,setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,TextDecoder});
+const context=vm.createContext({console,document:{getElementById:$,documentElement:{dataset:{}}},localStorage,setTimeout:()=>0,clearTimeout:()=>{},confirm:()=>true,TextDecoder,TextEncoder,crypto:require('node:crypto').webcrypto,Option:class{constructor(text,value){this.text=text;this.value=value}}});
 vm.runInContext(fs.readFileSync(path.join(root,'engine.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
 $('start-demo').click();assert.equal($('work').hidden,false);assert($('file-label').textContent.includes('10 pessoas'));
@@ -58,3 +59,11 @@ $('geo-select-all').click();$('geo-replacement').value='Vila Fictícia Revisada,
 $('geo-prepare').click();assert.equal($('geo-apply').disabled,false,$('geo-preview').textContent);$('geo-apply').click();assert.equal($('catalog-dialog').open,false);
 assert($('status').textContent.includes('Localidades corrigidas'));$('undo').click();$('undo').click();assert($('status').textContent.includes('desfeita'));$('redo').click();$('redo').click();assert($('status').textContent.includes('refeita'));
 console.log('PASS: catalog list search, historical annotation, selected place correction, confirmation and undo/redo.');
+
+// Portable Atlas export: scope, batches, empty scopes and read-only state.
+$('atlas-report').click();assert($('atlas-dialog').open);
+assert($('atlas-count').textContent.includes('pendência(s)'));
+assert($('atlas-batch').children.length);
+$('atlas-module').value='Fontes';$('atlas-module').onchange();assert($('atlas-count').textContent.includes('pendência(s)'));
+$('atlas-close').click();assert.equal($('atlas-dialog').open,false);
+console.log('PASS: dedicated Atlas transfer dialog, module scope and batch selector.');

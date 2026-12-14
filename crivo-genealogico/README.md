@@ -79,6 +79,16 @@ Grafo relacional e grafo biológico são separados: PEDI BIRTH tem prioridade; v
 
 A coancestria (φ) e F são calculados por matriz tabular de parentesco aditivo nos ancestrais relevantes (até 1.800 registros): A(i,j) = (A(pai,j)+A(mãe,j))/2 e A(i,i) = 1 + A(pai,mãe)/2. φ(i,j)=A(i,j)/2; F(i)=A(i,i)-1. Fundadores desconhecidos são tratados como não aparentados; o resultado é condicional e pode subestimar parentesco ausente. A interface mostra a quantidade de posições parentais desconhecidas e origens presumidas. Caminhos não são prova de identidade nem de vínculo genético real.
 
+### Enviar pendências ao Atlas (v0.6)
+
+1. Abra a árvore GEDCOM no Crivo; revise os casos normalmente.
+2. Clique em **Enviar pendências ao Atlas**. Escolha um módulo ou todos, e se deseja incluir casos informativos. Casos resolvidos e ignorados não são exportados; pendentes e adiados são exportados.
+3. Baixe o lote JSON (até 500 ocorrências por arquivo). O relatório completo de auditoria continua disponível separadamente.
+4. No Atlas, vá a **Central → Pesquisas pendentes → Importar pendências Crivo / Prisma**. Confirme os vínculos individuais ou selecione o lote de correspondências por ID permanente e nome. Casos de família, fonte ou envolvendo várias pessoas podem ser vinculados manualmente.
+5. Confirme a importação. Somente tarefas de pesquisa são criadas, sem alterar datas, fontes, pessoas ou relações. Reimportar o mesmo caso para a mesma pessoa não duplica a tarefa.
+
+O formato privado `NTA-CRIVO-PENDENCIAS` v1 é aceito pelo Atlas v36. Os arquivos são locais e não são enviados à rede. Para incorporar correções efetivamente feitas no GEDCOM, use a exportação GEDCOM validada em separado; não equivale a importar tarefas.
+
 ### Segurança e Atlas
 
 A simulação de fusão não altera o documento original: compara o grafo antes/depois, bloqueia ciclos, novos ponteiros quebrados, duplicação de papéis, filiações divergentes, sexo incompatível, datas de nascimento incompatíveis e casamentos sucessivos. Redireciona referências GEDCOM ao ID principal e conserva IDs anteriores em REFN/NOTEs e histórico. Nomes alternativos e citações são preservados. Divergências estruturais não resolvidas são bloqueadas; informações contraditórias em campos editáveis podem ser transferidas para nota com justificativa. A auditoria é conservadora, não um validador completo do esquema de todas as extensões.

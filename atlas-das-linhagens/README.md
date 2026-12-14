@@ -59,3 +59,8 @@ Leia o [plano modular do Atlas](../docs/ATLAS-EVOLUCAO.md). As extensões privad
 
 Execute `node --test atlas-das-linhagens/tests/*.cjs` na raiz do NTA.
 Para o roteiro de navegador (Playwright/Chromium disponíveis), sirva a raiz por HTTP local na porta 8769 e execute `node atlas-das-linhagens/tests/person-ui-browser.js`. O roteiro usa a demonstração fictícia em um contexto isolado; não deve ser executado sobre acervos reais.
+
+
+### Integração com Crivo 0.6 (Atlas v36)
+
+Em **Central → Pesquisas pendentes**, use **Abrir Crivo para auditar GEDCOM** e, após a análise, baixe o arquivo em **Enviar pendências ao Atlas**. Importe o JSON no Atlas, confira as pessoas e selecione as pesquisas a incluir. O botão de seleção em lote exige identificador Atlas/FamilySearch único e nome coincidente. Casos envolvendo múltiplas pessoas indicam os registros relacionados, sem pré-selecionar um titular. A importação é reversível pelo histórico local e não altera fatos, fontes ou relações; o relatório antigo do Prisma continua aceito. Dados exclusivamente locais.
