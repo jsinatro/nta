@@ -82,4 +82,4 @@ Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotograf
 
 ## Apoio voluntário
 
-O projeto permanece gratuito. Se desejar recompensar o esforço de desenvolvimento, a contribuição voluntária via Pix é **sinatro@msn.com**. Não há bloqueio de funções, cadastro de doadores ou integração de pagamento.
+O NTA é gratuito e independente. Contribuições espontâneas ajudam a manter o projeto e a desenvolver novos recursos. Pix (e-mail): **sinatro@msn.com**. Não há bloqueio de funções, cadastro de doadores ou integração de pagamento.

@@ -1,3 +1,7 @@
+# NTA — Apoio ao desenvolvimento
+
+- Identidade editorial do apoio voluntário modernizada no catálogo, aplicativos web, Linhara portátil e pacotes. Sem alteração de valores, motores ou armazenamento.
+
 # NTA — Acesso público e apoio voluntário
 
 - Catálogo simplificado para iniciantes, com Linhara em destaque e Constelação Genealógica reintegrada.
