@@ -1,3 +1,10 @@
+# NTA — Obter GEDCOM (FStoGEDCOM externo)
+
+- Substituição do Ponte no catálogo por um guia independente do FStoGEDCOM. Endereço anterior preservado como aviso de descontinuação; código anterior preservado no histórico do Git.
+- Assistente opcional Windows/Linux, instalação externa em venv, cache temporário por sessão e conferência GEDCOM local. Nenhum login ou chave recebidos pelo NTA.
+- Links no Linhara 1.1 web e 1.2 web; versões portáteis, motor Atlas, Nexo, Crivo e portal Endogamia preservados.
+- Login real, autorização da integração externa e execução nativa Windows ainda pendentes; o ZIP não contém Python nem o software externo.
+
 # NTA — Linhara v1.1 (homologação)
 
 - Inclusão do Linhara como quinto aplicativo do catálogo público; modos Básico e Genealogista, pessoa-raiz e painel de investigação.

@@ -1,3 +1,7 @@
+# Projeto arquivado
+
+O Ponte foi descontinuado. O NTA indica o [guia FStoGEDCOM](../fstogedcom/) como opção de obtenção de GEDCOM externa, sem API própria. A página original e sua documentação estão preservadas no [histórico anterior à migração](https://github.com/jsinatro/nta/tree/edc50612744a48924d5eb2f4386d3bc4fff65373/ponte-genealogica). O texto abaixo é histórico; não representa uma integração em produção.
+
 # <img src="ponte-logo.svg" width="40" alt=""> Ponte Genealógica
 
 Conversor independente de ascendência FamilySearch em GEDCOM 5.5.1, sem servidor próprio. A demonstração usa exclusivamente dados fictícios, inclusive IDs fictícios. Não é uma ferramenta oficial do FamilySearch.

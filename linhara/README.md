@@ -20,3 +20,7 @@ A demonstração é fictícia. Importe seu próprio GEDCOM, escolha uma pessoa-r
 - Linhara_1.1_Offline.html: versão portátil autônoma, sem dependências externas.
 - Linhara_1.1_Windows_Linux.zip: pacote de distribuição.
 - linhara-logo.svg: identidade própria.
+
+## Obter GEDCOM
+
+O [guia FStoGEDCOM](https://jsinatro.github.io/nta/fstogedcom/) é uma opção externa de obtenção do arquivo. O Linhara importa GEDCOM de qualquer origem e não depende de uma conexão com o FamilySearch.

@@ -2,7 +2,7 @@
 
 ## Separação de responsabilidades
 
-O NTA mantém um catálogo institucional com cinco aplicações independentes — Atlas, Crivo, Nexo, Ponte e Linhara — com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
+O NTA mantém um catálogo institucional com quatro aplicações próprias independentes — Atlas, Crivo, Nexo e Linhara — com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
 
 | Camada | Componentes atuais |
 |---|---|
@@ -23,7 +23,7 @@ O Crivo substitui o Prisma no catálogo da versão 0.1. A rota anterior continua
 - **Atlas:** referência mestre privada; cria pessoas, dá manutenção a dados, fontes e vínculos.
 - **Crivo:** audita uma cópia; transfere pendências selecionadas por arquivo JSON, sem modificar fatos.
 - **Nexo:** recebe uma cópia por transferência local explícita, simula a expansão e volta ao Atlas com confirmação, hash e controle de revisão.
-- **Ponte:** permanece independente e inalterada; demonstração e exportação GEDCOM conforme disponível. A integração real depende da autorização oficial.
+- **FStoGEDCOM (externo):** guia e assistente de instalação do GetMyAncestors; intercâmbio exclusivamente por GEDCOM local, sem login, chave de API ou sincronização no NTA. O Ponte foi descontinuado e sua URL preservada.
 
 - **Linhara:** aplicação pessoal autocontida com versões online e portátil, motores integrados localmente, armazenamento e backups próprios. Intercâmbio por arquivos GEDCOM/JSON revisados; não integra o motor público do Atlas, nem usa sincronização ou API FamilySearch.
 

@@ -1,0 +1,47 @@
+FStoGEDCOM no NTA — assistente de instalação 1.0
+================================================
+Ferramenta externa. GetMyAncestors 1.2.0, autor original Giulio Genovese,
+manutenção Linekio e colaboradores; GNU GPL versão 3 ou posterior.
+Código original: https://github.com/Linekio/getmyancestors
+Pacote: https://pypi.org/project/getmyancestors/1.2.0/
+Guia: https://jsinatro.github.io/nta/fstogedcom/
+
+WINDOWS
+1. Extraia todo o ZIP para uma pasta particular.
+2. Abra ABRIR_FSTOGEDCOM.cmd e leia o aviso; confirme apenas se desejar
+   instalar/abrir o software externo.
+3. Se Python não estiver instalado, o assistente oferece abrir o site oficial.
+   Instale Python 3.12 (inclua Tcl/Tk e pip) e execute o .cmd novamente.
+4. Na primeira execução o assistente precisa de internet para instalar o pacote.
+5. Nas próximas vezes, execute o mesmo .cmd. Não é necessário reinstalar.
+   Se o Windows bloquear a execução, não desative a proteção; verifique a origem
+   dos arquivos e use as instruções de instalação manual do projeto original.
+
+LINUX
+1. Extraia todo o ZIP.
+2. No terminal aberto na pasta extraída: bash ABRIR_FSTOGEDCOM.sh
+3. No Linux Mint/Debian/Ubuntu, se faltarem os requisitos:
+   sudo apt install python3 python3-venv python3-tk
+4. Execute novamente ABRIR_FSTOGEDCOM.sh.
+
+PRIVACIDADE, SUPORTE E LIMITAÇÕES
+O NTA não recebe nem solicita login, senha ou token e não usa uma chave de API.
+FStoGEDCOM é um software de terceiros e realiza autenticação própria pela internet.
+Em revisão do repositório upstream, identificamos opção de salvar senha em cache
+e um redirecionamento de autenticação de terceiro. Não verificamos a autorização
+dessa integração pelo FamilySearch nem efetuamos login real. Não habilite
+"Save Password". O assistente inicia cada sessão em cache temporário separado,
+removido ao encerramento normal; interrupção abrupta pode deixar resíduos.
+Não divulgue download.log: ele pode conter dados privados. Escolha uma pasta
+privada ao salvar GEDCOM. O diretório de trabalho é ~/FStoGEDCOM.
+Use somente conta própria e dados a que você tem acesso autorizado.
+Se não desejar autenticar por esse programa, use um exportador compatível de sua
+escolha e importe o arquivo diretamente no Linhara, sem dependências.
+Este ZIP contém apenas o assistente, não contém o programa externo nem Python.
+A instalação consulta o PyPI e obtém a versão indicada e suas dependências.
+Não é um .exe assinado nem um aplicativo certificado pelo FamilySearch.
+
+A árvore local não sincroniza automaticamente, e informações importadas precisam
+ser verificadas com documentos. Nunca publique GEDCOM com pessoas vivas.
+
+Licenca do assistente NTA: MIT (consulte LICENSE.assistente).

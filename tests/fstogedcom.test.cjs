@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict"),{inspectGedcom}=require("../fstogedcom/app.js");
+const enc=s=>new TextEncoder().encode(s);
+const valid="0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Exemplo /Fictício/\n1 FAMS @F1@\n0 @I2@ INDI\n0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n0 TRLR\n";
+const result=inspectGedcom(enc(valid));assert.equal(result.people,2);assert.equal(result.families,1);assert.equal(result.version,"5.5.1");assert.deepEqual(result.warnings,[]);
+assert.throws(()=>inspectGedcom(enc("")),/vazio/);
+assert.throws(()=>inspectGedcom(new Uint8Array([0,0,0])),/binário/);
+assert(inspectGedcom(enc(valid.replace("0 TRLR",""))).warnings.some(x=>x.includes("TRLR")));
+assert(inspectGedcom(enc(valid.replace("0 @I2@ INDI","0 @I1@ INDI"))).warnings.some(x=>x.includes("repetido")));
+assert(inspectGedcom(enc(valid.replace("1 WIFE @I2@","1 WIFE @I9@"))).warnings.some(x=>x.includes("sem destino")));
+assert(inspectGedcom(enc(valid.replace("1 FAMS","3 FAMS"))).warnings.some(x=>x.includes("salto")));
+assert(inspectGedcom(enc("not a GEDCOM")).warnings.length>1);
+const utf16=Buffer.concat([Buffer.from([255,254]),Buffer.from(valid,"utf16le")]);assert.equal(inspectGedcom(utf16).encoding,"UTF-16 LE");
+assert.equal(inspectGedcom(enc(valid.replaceAll("\n","\r\n"))).warnings.length,0);
+console.log("12 verificações de estrutura GEDCOM: OK");

@@ -12,10 +12,10 @@
 | <img src="atlas-das-linhagens/atlas-logo.svg" width="28" alt=""> **Atlas** | Árvore particular, fichas, ascendência, descendência, leque, editor GEDCOM, fontes e auditoria. | [Abrir](https://jsinatro.github.io/nta/atlas-das-linhagens/) · [Manual](atlas-das-linhagens/README.md) |
 | <img src="crivo-genealogico/crivo-logo.svg" width="28" alt=""> **Crivo** | Auditoria, saneamento, endogamia, comparação de identidades e fusões explícitas. | [Abrir](https://jsinatro.github.io/nta/crivo-genealogico/) · [Manual](crivo-genealogico/README.md) |
 | <img src="nexo-genealogico/nexo-logo.svg" width="28" alt=""> **Nexo** | Incorporação de GEDCOMs, comparação de identidades, mesclagem autorizada, validação e relatórios. | [Abrir](https://jsinatro.github.io/nta/nexo-genealogico/) · [Manual](nexo-genealogico/README.md) |
-| <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
+| **FStoGEDCOM (externo)** | Obtenção opcional de GEDCOM via GetMyAncestors, GPL-3.0-or-later; não é aplicativo próprio do NTA. | [Guia e assistente](https://jsinatro.github.io/nta/fstogedcom/) · [Projeto original](https://github.com/Linekio/getmyancestors) |
 | <img src="linhara/linhara-logo.svg" width="28" alt=""> **Linhara** | Árvore pessoal local-first, modos Básico e Genealogista, raiz, investigação, fontes, auditoria e mesclagem revisável. | [Abrir](https://jsinatro.github.io/nta/linhara/) · [HTML portátil](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Offline.html) · [Pacote Windows/Linux](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Windows_Linux.zip) · [Manual](linhara/README.md) |
 
-O catálogo público do NTA reúne cinco aplicativos: Atlas, Crivo, Nexo, Ponte e Linhara. O Linhara é independente e não integra, neste ciclo, o piloto comercial de quatro produtos. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
+O catálogo público do NTA reúne quatro aplicativos próprios: Atlas, Crivo, Nexo e Linhara; e um guia de instalação opcional do FStoGEDCOM (projeto externo). O NTA é gratuito, independente e não requer conta do FamilySearch. O piloto comercial permanece como acervo histórico, não como requisito de uso. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
 
 ## Projetos fora do catálogo
 
@@ -33,7 +33,8 @@ nta/
 ├── crivo-genealogico/             # Crivo: auditoria em seis módulos
 ├── nexo-genealogico/              # Nexo: consolidação de novos ramos
 ├── prisma-genealogico/            # Acervo de compatibilidade (não é aplicativo do catálogo)
-├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
+├── fstogedcom/                    # Guia de ferramenta externa e assistente opcional
+├── ponte-genealogica/             # Ponte arquivado: endereço preservado
 ├── linhara/                      # Linhara: aplicação offline e distribuição portátil
 ├── constelacao-genealogica/       # Projeto independente; URL histórica preservada (fora do NTA)
 ├── comercial/                     # Piloto Cloudflare: contas e serviços
@@ -51,7 +52,7 @@ Clone o repositório ou baixe uma cópia. Na raiz, execute:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Crivo funciona localmente a partir de sua pasta completa. O Prisma legado permanece disponível durante a homologação. A Ponte necessita de autorização oficial e URI de retorno cadastrada para consultas reais.
+Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Crivo funciona localmente a partir de sua pasta completa. O Prisma legado permanece disponível durante a homologação. O Ponte foi descontinuado; a importação de GEDCOM independe da origem do arquivo.
 
 ## Situação do projeto
 
@@ -63,7 +64,7 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
 - Atlas v39: ficha contextual, correção revisável de vínculos, editor local com IndexedDB, histórico, fontes, documentos e importação revisável de pendências do Crivo e incorporação segura de ramos do Nexo; cache offline disponível após carregamento bem-sucedido.
 - Cloudflare: código piloto de contas, licenças, armazenamento e sincronização; implantação e homologação pendentes.
-- FamilySearch: conversor demonstrativo; credencial e teste real pendentes.
+- FStoGEDCOM: ferramenta externa opcional, sem API/credenciais no NTA. O assistente obtém GetMyAncestors 1.2.0 diretamente no PyPI; login real, autorização externa e execução nativa Windows ainda não homologados.
 - Endogamia Barbalhense: projeto independente, com edição pública do Atlas sob regras próprias de privacidade.
 
 ## Documentação
