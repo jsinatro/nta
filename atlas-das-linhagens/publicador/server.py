@@ -13,6 +13,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import tempfile
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,7 +29,7 @@ INDEX = 'galeria/indice.json'
 ALLOWED = re.compile(r'(?:data/catalogo-publico\.json|biografias\.md|galeria/indice\.json|galeria/[A-Za-z0-9-]+\.webp)')
 ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+|EB-(?:[0-9]+(?:-[A-Z0-9]+)*|EXT-[0-9]+))')
 ORIGIN = f'http://127.0.0.1:{PORT}'
-SEO_ALLOWED = re.compile(r'(?:sitemap\.xml|seo-manifest\.json|metodologia\.html|(?:pessoas/[A-Za-z0-9-]+|familias/[a-z0-9-]+|tag/[a-z0-9-]+|[a-z0-9-]+)/index\.html)')
+SEO_ALLOWED = re.compile(r'(?:sitemap\.xml|seo-manifest\.json|metodologia\.html|blog/rss\.xml|(?:blog/[a-z0-9-]+|pessoas/[A-Za-z0-9-]+|familias/[a-z0-9-]+|tag/[a-z0-9-]+|[a-z0-9-]+)/index\.html)')
 PHOTO = re.compile(r'[A-Za-z0-9-]+\.webp')
 STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
 
@@ -50,16 +51,84 @@ def decode(value, limit):
 
 
 class Publisher:
-    def __init__(self, repo):
+    def __init__(self, repo, state_dir=None):
         self.repo = Path(repo).resolve()
         self.lock = threading.Lock()
         self.plan = None
-        self.pending = None
+        self.state_dir = Path(state_dir or Path.home() / '.local/share/atlas-publicador/envios')
+        self.journal = self.state_dir / (hashlib.sha256(os.fsencode(self.repo)).hexdigest() + '.json')
         self.verify()
         sys.path.insert(0, str(self.repo))
         sys.dont_write_bytecode = True
         self.up = importlib.import_module('atualizar')
         self.gen = importlib.import_module('gerar_catalogo')
+
+    @property
+    def pending(self):
+        # Only metadata, never GEDCOM, names, drafts, credentials or images.
+        if self.state_dir.resolve().is_relative_to(self.repo):
+            raise ValueError('O registro de recuperação deve ficar fora do portal.')
+        if self.journal.is_symlink():
+            raise ValueError('Registro de recuperação inválido; nenhum envio será feito.')
+        try:
+            with self.journal.open('r', encoding='utf-8') as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            raise ValueError('Registro de recuperação ilegível; nenhum envio será feito.') from None
+        if (not isinstance(data, dict) or set(data) != {'version','parent','tree'} or data['version'] != 1
+                or any(not isinstance(data[k], str) or not re.fullmatch(r'[0-9a-f]{40,64}', data[k]) for k in ('parent','tree'))):
+            raise ValueError('Registro de recuperação inválido; nenhum envio será feito.')
+        return data
+
+    def save_pending(self, parent, tree):
+        if self.pending:
+            raise ValueError('Existe publicação pendente. Resolva-a antes de iniciar outra.')
+        self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.state_dir.chmod(0o700)
+        fd, tmp = tempfile.mkstemp(dir=self.state_dir, prefix='.envio-')
+        try:
+            with os.fdopen(fd, 'w', encoding='utf-8') as f:
+                json.dump({'version': 1, 'parent': parent, 'tree': tree}, f)
+                f.flush()
+                os.fsync(f.fileno())
+            # Exclusive installation: never replace another authorization.
+            os.link(tmp, self.journal)
+            self.sync_journal_dir()
+        finally:
+            os.unlink(tmp)
+
+    def sync_journal_dir(self):
+        fd = os.open(self.state_dir, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def authorized_commit(self, pending):
+        head = self.git('rev-parse', 'HEAD')
+        if head == pending['parent']:
+            raise ValueError('O commit autorizado ainda não foi criado. Revise os arquivos locais; nenhum envio foi feito.')
+        if (self.git('rev-list', '--parents', '-n', '1', head).split() != [head, pending['parent']]
+                or self.git('rev-parse', head + '^{tree}') != pending['tree']):
+            raise ValueError('A cópia local mudou desde a autorização. Nenhum outro commit será enviado.')
+        files = self.git('diff', '--name-only', pending['parent'], head).splitlines()
+        if not files or any(not (ALLOWED.fullmatch(p) or SEO_ALLOWED.fullmatch(p)) for p in files):
+            raise ValueError('O commit contém arquivos não autorizados.')
+        return head, len(files)
+
+    def recovery(self):
+        try:
+            pending = self.pending
+            if not pending:
+                return {'state':'none'}
+            self.verify()
+            self.clean()
+            commit, count = self.authorized_commit(pending)
+            return {'state':'ready', 'commit':commit, 'files':count}
+        except (ValueError, OSError) as e:
+            return {'state':'blocked', 'message':str(e)}
 
     def git(self, *args):
         try:
@@ -132,8 +201,9 @@ class Publisher:
                 checks.append({'label': 'Sincronização', 'ok': ahead == 0, 'message': msg})
             except (ValueError, OSError):
                 checks.append({'label': 'Sincronização', 'ok': False, 'message': 'Não foi possível comparar com origin/main.'})
-        return {'checks': checks, 'online': fetched, 'pending': bool(self.pending),
-                'ahead': ahead, 'behind': behind}
+        recovery = self.recovery()
+        return {'checks': checks, 'online': fetched, 'pending': recovery['state'] != 'none',
+                'recovery': recovery, 'ahead': ahead, 'behind': behind}
 
     def sync(self):
         self.verify()
@@ -205,6 +275,8 @@ class Publisher:
         # The local clone may have just fast-forwarded to the new catalog generator.
         importlib.invalidate_caches()
         self.gen = importlib.reload(self.gen)
+        if 'blog_editorial' in sys.modules:
+            importlib.reload(sys.modules['blog_editorial'])
         if 'gerar_seo' in sys.modules:
             importlib.reload(sys.modules['gerar_seo'])
         self.up = importlib.reload(self.up)
@@ -361,26 +433,23 @@ class Publisher:
         staged = set(self.git('diff', '--cached', '--name-only').splitlines())
         if not staged or not staged.issubset(changes):
             raise ValueError('Arquivos pendentes inesperados. Envio interrompido; alterações locais preservadas.')
+        # Record the exact staged tree before committing, including crash recovery.
+        self.save_pending(head, self.git('write-tree'))
         self.git('commit', '-m', 'Atualiza acervo pelo Atlas Publicador')
-        commit = self.git('rev-parse', 'HEAD')
-        committed = set(self.git('diff', '--name-only', head, commit).splitlines())
-        if not committed or not committed.issubset(changes) or self.git('rev-parse', 'HEAD^') != head:
-            raise ValueError('O commit contém alterações inesperadas. Não foi enviado.')
-        self.pending = (commit, head)
         return self.retry()
 
     def retry(self):
-        if not self.pending:
-            raise ValueError('Não há envio pendente nesta sessão.')
-        commit, parent = self.pending
+        pending = self.pending
+        if not pending:
+            raise ValueError('Não há envio pendente.')
         self.verify()
         self.clean()
-        if self.git('rev-parse', 'HEAD') != commit:
-            raise ValueError('A cópia local mudou. Não será enviado outro commit.')
+        commit, _ = self.authorized_commit(pending)
+        parent = pending['parent']
         try:
             self.git('fetch', 'origin', 'main')
         except ValueError:
-            return {'pending': True, 'message': 'Commit salvo localmente; não foi possível consultar o GitHub. Use Repetir envio nesta sessão.'}
+            return {'pending': True, 'message': 'Commit salvo localmente; não foi possível consultar o GitHub. Use Recuperar envio no painel administrativo.'}
         remote = self.git('rev-parse', 'origin/main')
         if remote not in (parent, commit):
             raise ValueError('O portal recebeu outra atualização. Não será feito envio forçado.')
@@ -388,8 +457,9 @@ class Publisher:
             try:
                 self.git('push', 'origin', f'{commit}:refs/heads/main')
             except ValueError:
-                return {'pending': True, 'message': 'Commit salvo localmente; envio não confirmado. Use Repetir envio nesta sessão.'}
-        self.pending = None
+                return {'pending': True, 'message': 'Commit salvo localmente; envio não confirmado. Use Recuperar envio no painel administrativo.'}
+        self.journal.unlink()
+        self.sync_journal_dir()
         return {'published': True, 'commit': commit, 'message': 'Enviado ao GitHub. O portal pode levar alguns minutos para atualizar.'}
 
 

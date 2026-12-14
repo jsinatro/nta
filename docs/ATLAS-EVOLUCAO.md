@@ -111,3 +111,12 @@ Adotar organização, fluxos e conceitos; não copiar visual, textos, código, i
 - Diagnóstico no menu do Publicador antes de importar GEDCOM: identidade Git, destino, arquivos pendentes, Pillow e divergências. Consulta online explícita apenas faz fetch; não verifica permissão de push. API local autenticada, sem dados pessoais no relatório.
 - Falha de fetch após criação de commit retorna estado pendente, permitindo repetir na mesma sessão. A seleção não esconde o botão de recuperação. Recuperação persistente após reinício continua prevista para uma etapa futura.
 - Testes de atalhos, atualização sem destruição, diagnóstico em repositório sintético e falha de rede simulada; regressões de privacidade e módulos JS. Não altera a edição visitante e não instala nada no computador do usuário remotamente.
+
+## Entrega v34 — Administração e recuperação
+
+- O painel Administração funciona independentemente da importação de um GEDCOM. Apresenta diagnóstico e estado da publicação; a recuperação exige confirmação explícita e nunca começa na abertura do serviço.
+- Antes do commit, registra atomicamente em diretório privado (fora do portal) o SHA da árvore Git aprovada e o commit-pai. Retoma somente se HEAD tem exatamente a árvore prevista e o único pai autorizado, a cópia está limpa e o destino oficial continua válido. Confirma o remoto por fetch, sem force push. Um registro inválido, ausência de commit, alteração posterior ou divergência remota bloqueia o envio; nada é descartado.
+- Registra apenas metadados Git, sem GEDCOM ou imagens, com permissões restritas. O estado é removido após envio confirmado. A recuperação feita pelo painel preserva rascunhos do navegador; o usuário deve revisar e remover os já publicados antes de outro envio.
+- Compatibilidade com gerador SEO do blog: HTML de artigos e RSS em caminhos públicos estritos; não autoriza arquivos-fonte Markdown, credenciais ou GEDCOM. Teste com artigo fictício.
+- Teste de falha de rede após commit, reinício, bloqueio de commit diferente, retomada explícita e confirmação no remoto fictício. Testes com ferramentas atuais do portal, sem dados reais.
+- Crivo v0.5 integrado ao catálogo NTA (Prisma legado continua acessível), com testes dos módulos editorial, geográfico, identidade, interface e auditoria executados. Não houve alteração na edição visitante do Atlas.
