@@ -13,6 +13,7 @@
 | <img src="crivo-genealogico/crivo-logo.svg" width="28" alt=""> **Crivo** | Auditoria, saneamento, endogamia, comparação de identidades e fusões explícitas. | [Abrir](https://jsinatro.github.io/nta/crivo-genealogico/) · [Manual](crivo-genealogico/README.md) |
 | <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
 | <img src="constelacao-genealogica/constelacao-logo.svg" width="28" alt=""> **Constelação Genealógica** | Mesa de representação espacial e mapa de vínculos GEDCOM. | [Abrir](https://jsinatro.github.io/nta/constelacao-genealogica/) · [Manual](constelacao-genealogica/README.md) |
+| <img src="nexo-genealogico/nexo-logo.svg" width="28" alt=""> **Nexo** | Incorporação de GEDCOMs, comparação de identidades, mesclagem autorizada, validação e relatórios. | [Abrir](https://jsinatro.github.io/nta/nexo-genealogico/) · [Manual](nexo-genealogico/README.md) |
 
 O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
 
@@ -26,6 +27,7 @@ nta/
 ├── nta-theme.js                   # Preferência de tema
 ├── atlas-das-linhagens/           # Atlas: interface, motor e armazenamento
 ├── crivo-genealogico/             # Crivo: auditoria em seis módulos
+├── nexo-genealogico/              # Nexo: consolidação de novos ramos
 ├── prisma-genealogico/            # Prisma legado: rota preservada durante homologação
 ├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
 ├── constelacao-genealogica/       # Constelação: mesa e mapa
@@ -48,6 +50,7 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 
 ## Situação do projeto
 
+- Nexo v0.1: primeira versão funcional do consolidador GEDCOM, em homologação.
 - Crivo v0.5: auditoria em seis módulos, edição reversível e catálogo geográfico/histórico local; homologação visual pendente.
 
 - Demonstrações: publicadas via GitHub Pages; não são o serviço comercial autenticado.
