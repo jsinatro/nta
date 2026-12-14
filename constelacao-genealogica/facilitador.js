@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),S=ConstSession,world=$("fac-world"),view=$("fac-view"),stage=$("fac-stage"),NS="http://www.w3.org/2000/svg";
 const STORAGE="constelacao-session-emergency-v2",history=S.history(),{copy,txt,num,angle,angleAt}=S;
 const palettes={ light:{blue:"#3377ad",rose:"#a54c7b",teal:"#28796c",purple:"#7959a2",gray:"#69717d",ochre:"#986321"},dark:{blue:"#8bc5fa",rose:"#ed98c5",teal:"#7bcdbb",purple:"#c6a6f3",gray:"#c3c7cf",ochre:"#e9bd83"}};
-let session=S.empty(),selected=null,stageIndex=-1,source=null,sourceSeq=0,cam={x:0,y:0,k:1},drag=null,editBefore=null,serial=0,popPoint=null,lastTap=null,lastMouseBlank=false,frame=0,saveTimer=0,pending=null,stored=null,conflict=false,storageOK=true,clientMode=false,oldCam=null,selectionLink="";
+let session=S.empty(),selected=null,stageIndex=-1,source=null,sourceSeq=0,cam={x:0,y:0,k:1},drag=null,editBefore=null,serial=0,popPoint=null,lastTap=null,lastMouseBlank=false,frame=0,saveTimer=0,pending=null,stored=null,conflict=false,storageOK=true,clientMode=false,oldCam=null,oldScrollY=0,selectionLink="";
 const get=()=>session.tokens.find(t=>t.id===selected),opt=(v,t)=>new Option(t,v),status=t=>$("fac-status").textContent=t;
 const docEl=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 function el(tag,attrs={},text){const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));if(text!=null)x.textContent=text;return x}
@@ -42,11 +42,11 @@ function draw(target=world,board=session,{exporting=false,mini=false}={}){
   if(t.lying||t.deathRecorded)g.append(el("text",{x:r-4,y:-r+5,fill:ink,stroke:background,"stroke-width":2,"paint-order":"stroke","font-size":15,"font-weight":"650","text-anchor":"middle","pointer-events":"none"},"†"));
   if(!mini||board.tokens.length<=8){const label=t.name.length>28?t.name.slice(0,27)+"…":t.name;g.append(el("text",{class:"fac-token-label",x:0,y:r+17,"text-anchor":"middle",fill:ink,stroke:background,"stroke-width":4,"paint-order":"stroke","font-size":mini?10:13,"font-family":"system-ui,sans-serif","font-weight":"650","pointer-events":"none"},label))}
   if(live&&t.id===selected){
-   const a=t.angle*Math.PI/180,d=r+43,hx=Math.sin(a)*d,hy=-Math.cos(a)*d;
+   const a=t.angle*Math.PI/180,d=r+36/cam.k,hx=Math.sin(a)*d,hy=-Math.cos(a)*d;
    g.append(el("line",{x1:Math.sin(a)*(r+11),y1:-Math.cos(a)*(r+11),x2:hx,y2:hy,stroke:"var(--accent)","stroke-width":1.4,"pointer-events":"none"}));
    const handle=el("g",{"data-handle":"rotate",class:"fac-rotation-handle",transform:`translate(${hx} ${hy})`,"aria-label":"Arrastar para girar "+t.name});
-   handle.append(el("circle",{r:Math.max(13,16/cam.k),fill:"transparent",stroke:"none"}),el("circle",{r:9,fill:"var(--panel)",stroke:"var(--accent)","stroke-width":2}),el("path",{d:"M-4 1 A4 4 0 1 1 3 3 M3 3 L3 -1 M3 3 L-1 3",fill:"none",stroke:"var(--accent)","stroke-width":1.5,"stroke-linecap":"round","stroke-linejoin":"round"}));
-   g.append(handle,el("text",{class:"fac-angle-bubble",x:hx+15,y:hy-12,fill:ink,stroke:background,"stroke-width":4,"paint-order":"stroke","font-size":12,"font-weight":"700","pointer-events":"none"},t.angle+"°"));
+   handle.append(el("circle",{r:Math.max(10,16/cam.k),fill:"transparent",stroke:"none"}),el("circle",{r:9/cam.k,fill:"var(--panel)",stroke:"var(--accent)","stroke-width":2/cam.k}),el("path",{transform:`scale(${1/cam.k})`,d:"M-4 1 A4 4 0 1 1 3 3 M3 3 L3 -1 M3 3 L-1 3",fill:"none",stroke:"var(--accent)","stroke-width":1.5,"stroke-linecap":"round","stroke-linejoin":"round"}));
+   g.append(handle,el("text",{class:"fac-angle-bubble",x:hx+14/cam.k,y:hy-12/cam.k,fill:ink,stroke:background,"stroke-width":4/cam.k,"paint-order":"stroke","font-size":12/cam.k,"font-weight":"700","pointer-events":"none"},t.angle+"°"));
   }
   if(!mini)g.append(el("title",{},t.name+" · "+t.kind+(t.lying?" · deitado (simbólico)":"")+(t.deathRecorded?" · óbito registrado no GEDCOM":"")+(t.source&&!exporting?" · GEDCOM "+t.source:"")));target.append(g);
  }
@@ -146,8 +146,8 @@ document.addEventListener("keydown",keyboard);
 $("fac-undo").onclick=()=>rewind();$("fac-redo").onclick=()=>rewind(true);$("fac-minus").onclick=()=>zoom(1/1.25);$("fac-plus").onclick=()=>zoom(1.25);$("fac-fit").onclick=fit;
 function client(on){
  if(on===clientMode)return;clientMode=on;closePop();
- if(on){oldCam={...cam};stage.classList.add("fac-client");document.body.classList.add("fac-client-active");$("fac-exit").hidden=false;$("fac-full").textContent="Sair da tela cheia";requestAnimationFrame(fit)}
- else{stage.classList.remove("fac-client");document.body.classList.remove("fac-client-active");$("fac-exit").hidden=true;$("fac-full").textContent="⛶ Tela cheia";if(oldCam){cam=oldCam;oldCam=null}requestAnimationFrame(()=>{transform();draw()})}
+ if(on){oldCam={...cam};oldScrollY=window.scrollY;stage.classList.add("fac-client");document.body.classList.add("fac-client-active");$("fac-exit").hidden=false;$("fac-full").textContent="Sair da tela cheia";requestAnimationFrame(()=>{fit();view.focus({preventScroll:true})})}
+ else{stage.classList.remove("fac-client");document.body.classList.remove("fac-client-active");$("fac-exit").hidden=true;$("fac-full").textContent="⛶ Tela cheia";if(oldCam){cam=oldCam;oldCam=null}requestAnimationFrame(()=>{window.scrollTo(0,oldScrollY);transform();draw();$("fac-full").focus({preventScroll:true})})}
 }
 async function exitClient(){if(document.fullscreenElement===stage){try{await document.exitFullscreen()}catch{}}client(false)}
 $("fac-full").onclick=async()=>{if(clientMode){exitClient();return}client(true);try{await stage.requestFullscreen?.()}catch{/* CSS full-window fallback */}};
@@ -180,10 +180,10 @@ function download(content,type,name){const url=URL.createObjectURL(new Blob([con
 $("fac-save").onclick=()=>{finishDrag();finishEdit();saveNow();download(JSON.stringify(session,null,2),"application/json","sessao-constelador.json")};
 $("fac-load").onclick=()=>$("fac-load-file").click();$("fac-load-file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{if(f.size>15e6)throw Error("Arquivo excessivamente grande");const value=S.cleanSession(JSON.parse(await f.text()));if(canReset())replaceSession(value)}catch(e){status("Não foi possível abrir: "+e.message)}};
 $("fac-svg").onclick=()=>{const b=S.bounds(session.tokens),out=el("svg",{xmlns:NS,viewBox:[b.x,b.y,b.w,b.h].join(" "),width:Math.ceil(b.w),height:Math.ceil(b.h)}),g=el("g");out.append(el("rect",{x:b.x,y:b.y,width:b.w,height:b.h,fill:"#fff"}),g);draw(g,session,{exporting:true});download(new XMLSerializer().serializeToString(out),"image/svg+xml","representacao.svg")};
-function toggle(fac){if(clientMode&&!fac)exitClient();$("fac-mode").hidden=!fac;$("gedcom-mode").hidden=fac;$("tab-fac").setAttribute("aria-selected",String(fac));$("tab-ged").setAttribute("aria-selected",String(!fac));requestAnimationFrame(()=>fac?fit():$("fit").click())}
+function toggle(fac){if(clientMode&&!fac)exitClient();$("fac-mode").hidden=!fac;$("gedcom-mode").hidden=fac;$("tab-fac").setAttribute("aria-selected",String(fac));$("tab-ged").setAttribute("aria-selected",String(!fac));requestAnimationFrame(()=>{window.scrollTo(0,0);if(fac)fit();else $("fit").click()})}
 $("tab-fac").onclick=()=>toggle(true);$("tab-ged").onclick=()=>toggle(false);
 // Cross-context transfer is a copy of only the selected person's identifying fields.
-window.ConstTable={send(p){if(pending){toggle(true);return false}finishEdit();toggle(true);if(!addFromGedcom(p))return false;requestAnimationFrame(fit);return true}};
+window.ConstTable={send(p){if(pending){toggle(true);return false}finishEdit();toggle(true);if(!addFromGedcom(p))return false;requestAnimationFrame(()=>{fit();view.focus({preventScroll:true})});return true}};
 function setRecovery(on){$("fac-recovery").hidden=!on;for(const node of document.querySelectorAll("#fac-mode > .fac-session,#fac-mode > .fac-work,#fac-mode > .fac-bottom"))node.inert=on}
 function initRecovery(){
  try{stored=localStorage.getItem(STORAGE);if(stored===null)return;try{const parsed=JSON.parse(stored);pending={session:S.cleanSession(parsed.session),savedAt:parsed.savedAt};$("fac-recovery-title").textContent="Sessão anterior encontrada";$("fac-recovery-message").textContent="Existe uma cópia de emergência neste navegador"+(Number.isFinite(parsed.savedAt)?" · "+new Date(parsed.savedAt).toLocaleString("pt-BR"):"")+". Nenhum dado foi enviado.";if(!S.hasContent(pending.session)){pending=null;saveNow();return}}catch{pending={invalid:true};$("fac-recover").disabled=true;$("fac-recovery-title").textContent="Recuperação local incompatível";$("fac-recovery-message").textContent="A cópia de emergência não pôde ser lida. Você pode iniciar uma mesa limpa."}setRecovery(true)}

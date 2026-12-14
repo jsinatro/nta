@@ -32,3 +32,12 @@ button,.btn{border-radius:7px;min-height:35px}input:not([type=checkbox]),textare
 .pat-list{display:block;font-size:10px;color:var(--accent);margin-top:3px}.pat-inspector{border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:10px;background:var(--soft)}.pat-inspector> b{font-size:12px;color:var(--text)}.pat-detail{font-size:11px;margin:6px 0;border-top:1px solid var(--line);padding-top:6px}.pat-detail strong{color:var(--text)}.pat-detail p{margin:3px 0}.pat-detail .related{font-size:11px}
 @media(max-width:1000px){.fac-work{grid-template-columns:195px minmax(0,1fr);height:auto;min-height:0}.fac-stage{height:max(490px,calc(100dvh - 250px))}.fac-work>.fac-panel:last-child{grid-column:1/-1;max-height:none}.fac-work>.fac-panel:first-child{max-height:max(490px,calc(100dvh - 250px))}.fac-work>.fac-panel:last-child fieldset{display:block;max-width:600px}.fac-panel .fac-check{width:100%}}
 @media(max-width:650px){.cg-intro{flex-direction:column;align-items:flex-start!important;gap:3px!important}.cg-intro p{display:none}.cg-local{font-size:11px}.fac-work{display:flex;flex-direction:column}.fac-stage{order:-1;height:max(430px,65dvh)}.fac-work>.fac-panel:first-child{max-height:none}.fac-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.fac-floating{width:max-content;justify-content:center}.fac-floating button{font-size:11px;padding:5px 8px}.fac-instructions{font-size:10px}.fac-bottom{grid-template-columns:1fr}.fac-stage-card{grid-template-columns:90px 1fr}.fac-thumb{width:90px;height:65px}}
+
+/* In presentation mode, remove the underlying UI from layout and accessible navigation. */
+body.fac-client-active>#cg-header,body.fac-client-active>footer,
+body.fac-client-active main>.cg-intro,body.fac-client-active main>.fac-tabs,
+body.fac-client-active #fac-mode>.fac-session,body.fac-client-active #fac-mode>.fac-recovery,
+body.fac-client-active #fac-mode>.fac-bottom,body.fac-client-active #fac-mode>.explanation,
+body.fac-client-active .fac-work>.fac-panel{display:none!important}
+body.fac-client-active .fac-work{height:100dvh;min-height:0;display:block}
+body.fac-client-active #fac-stage{position:fixed;inset:0}
