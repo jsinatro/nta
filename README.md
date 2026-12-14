@@ -13,8 +13,9 @@
 | <img src="crivo-genealogico/crivo-logo.svg" width="28" alt=""> **Crivo** | Auditoria, saneamento, endogamia, comparação de identidades e fusões explícitas. | [Abrir](https://jsinatro.github.io/nta/crivo-genealogico/) · [Manual](crivo-genealogico/README.md) |
 | <img src="nexo-genealogico/nexo-logo.svg" width="28" alt=""> **Nexo** | Incorporação de GEDCOMs, comparação de identidades, mesclagem autorizada, validação e relatórios. | [Abrir](https://jsinatro.github.io/nta/nexo-genealogico/) · [Manual](nexo-genealogico/README.md) |
 | <img src="ponte-genealogica/ponte-logo.svg" width="28" alt=""> **Ponte Genealógica** | Conversão de ascendência em GEDCOM; demonstração disponível, integração FamilySearch dependente de autorização oficial. | [Abrir](https://jsinatro.github.io/nta/ponte-genealogica/) · [Manual](ponte-genealogica/README.md) |
+| <img src="linhara/linhara-logo.svg" width="28" alt=""> **Linhara** | Árvore pessoal local-first, modos Básico e Genealogista, raiz, investigação, fontes, auditoria e mesclagem revisável. | [Abrir](https://jsinatro.github.io/nta/linhara/) · [HTML portátil](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Offline.html) · [Pacote Windows/Linux](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Windows_Linux.zip) · [Manual](linhara/README.md) |
 
-O NTA reúne exatamente quatro aplicativos: Atlas, Crivo, Nexo e Ponte. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
+O catálogo público do NTA reúne cinco aplicativos: Atlas, Crivo, Nexo, Ponte e Linhara. O Linhara é independente e não integra, neste ciclo, o piloto comercial de quatro produtos. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
 
 ## Projetos fora do catálogo
 
@@ -33,6 +34,7 @@ nta/
 ├── nexo-genealogico/              # Nexo: consolidação de novos ramos
 ├── prisma-genealogico/            # Acervo de compatibilidade (não é aplicativo do catálogo)
 ├── ponte-genealogica/             # Ponte: OAuth e conversão GEDCOM
+├── linhara/                      # Linhara: aplicação offline e distribuição portátil
 ├── constelacao-genealogica/       # Projeto independente; URL histórica preservada (fora do NTA)
 ├── comercial/                     # Piloto Cloudflare: contas e serviços
 │   └── migrations/                # Esquema D1
@@ -52,6 +54,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvimento para expor arquivos à internet. O Crivo funciona localmente a partir de sua pasta completa. O Prisma legado permanece disponível durante a homologação. A Ponte necessita de autorização oficial e URI de retorno cadastrada para consultas reais.
 
 ## Situação do projeto
+
+- Linhara v1.1 (homologação): versão online local-first e HTML portátil autocontido, pacote Windows/Linux, raiz salva em backup e modos Básico/Genealogista. Sem serviço de sincronização ou conta; sem alteração no Atlas, Ponte ou portal Endogamia.
 
 - Nexo v0.2: consolidação GEDCOM com entrega revisável à árvore mestre no Atlas, preservando o fluxo independente.
 - Crivo v0.6: auditoria em seis módulos, edição reversível, catálogo geográfico/histórico e transferência de pendências para o Atlas.

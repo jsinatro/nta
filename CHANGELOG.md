@@ -1,3 +1,10 @@
+# NTA — Linhara v1.1 (homologação)
+
+- Inclusão do Linhara como quinto aplicativo do catálogo público; modos Básico e Genealogista, pessoa-raiz e painel de investigação.
+- Aplicação local-first, HTML portátil autocontido e ZIP Windows/Linux com atalho opcional. Backups e dados do usuário permanecem locais; demonstração exclusivamente fictícia.
+- 62 verificações de lógica e 7 verificações privadas de integridade em cópia de GEDCOM, sem incluir dados privados nos artefatos. Testes gráficos reais e execução do instalador Windows pendentes.
+- O catálogo oferece abertura no navegador e links diretos para os dois arquivos de distribuição. Piloto comercial, Atlas, Crivo, Nexo, Ponte, Constelação, rotas históricas e portal Endogamia Barbalhense inalterados.
+
 # NTA — Atlas v39
 
 - Edição direta de nome e sexo com formulários específicos; acesso à edição da pessoa central pelo mapa da árvore.
