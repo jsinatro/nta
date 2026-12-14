@@ -2,7 +2,7 @@
   <img src="logo.svg" width="72" alt="NTA">
   <h1>NTA — Núcleo de Tecnologia Ancestral</h1>
   <p>Aplicativos independentes para pesquisa, preservação e organização genealógica.</p>
-  <a href="https://jsinatro.github.io/nta/">Abrir catálogo de ferramentas</a>
+  <a href="https://www.endogamiabarbalhense.com.br/nta/">Abrir catálogo de ferramentas</a>
 </div>
 
 ## Aplicativos
@@ -14,12 +14,13 @@
 | <img src="nexo-genealogico/nexo-logo.svg" width="28" alt=""> **Nexo** | Incorporação de GEDCOMs, comparação de identidades, mesclagem autorizada, validação e relatórios. | [Abrir](https://jsinatro.github.io/nta/nexo-genealogico/) · [Manual](nexo-genealogico/README.md) |
 | **FStoGEDCOM (externo)** | Obtenção opcional de GEDCOM via GetMyAncestors, GPL-3.0-or-later; não é aplicativo próprio do NTA. | [Guia e assistente](https://jsinatro.github.io/nta/fstogedcom/) · [Projeto original](https://github.com/Linekio/getmyancestors) |
 | <img src="linhara/linhara-logo.svg" width="28" alt=""> **Linhara** | Árvore pessoal local-first, modos Básico e Genealogista, raiz, investigação, fontes, auditoria e mesclagem revisável. | [Abrir](https://jsinatro.github.io/nta/linhara/) · [HTML portátil](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Offline.html) · [Pacote Windows/Linux](https://jsinatro.github.io/nta/linhara/Linhara_1.1_Windows_Linux.zip) · [Manual](linhara/README.md) |
+| **Constelação Genealógica** | Mesa de representação familiar local e mapa GEDCOM; não é ferramenta diagnóstica. | [Abrir](https://jsinatro.github.io/nta/constelacao-genealogica/) · [Manual](constelacao-genealogica/README.md) |
 
-O catálogo público do NTA reúne quatro aplicativos próprios: Atlas, Crivo, Nexo e Linhara; e um guia de instalação opcional do FStoGEDCOM (projeto externo). O NTA é gratuito, independente e não requer conta do FamilySearch. O piloto comercial permanece como acervo histórico, não como requisito de uso. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
+O catálogo público do NTA reúne cinco aplicativos próprios: Atlas, Crivo, Nexo, Linhara e Constelação Genealógica; e um guia de instalação opcional do FStoGEDCOM (projeto externo). O NTA é gratuito, independente e não requer conta do FamilySearch. O piloto comercial permanece como acervo histórico, não como requisito de uso. O NTA é o catálogo e o repositório comum, não a marca dos aplicativos. Cada aplicativo possui identidade própria e um botão NTA para retornar ao catálogo. Os nomes técnicos das pastas e as URLs antigas são preservados.
 
-## Projetos fora do catálogo
+## Compatibilidade e autonomia
 
-A Constelação Genealógica é um projeto autônomo, com recursos e tema próprios. Sua pasta e endereço histórico foram conservados para não quebrar links e sessões exportadas; não é um produto ou módulo do NTA. O Prisma é uma rota legada, substituída pelo Crivo.
+A Constelação Genealógica retornou ao catálogo público, mantendo autonomia de seu ambiente simbólico e documental, privacidade local e endereço histórico. O Prisma permanece uma rota legada, substituída pelo Crivo.
 
 ## Organização
 
@@ -36,7 +37,7 @@ nta/
 ├── fstogedcom/                    # Guia de ferramenta externa e assistente opcional
 ├── ponte-genealogica/             # Ponte arquivado: endereço preservado
 ├── linhara/                      # Linhara: aplicação offline e distribuição portátil
-├── constelacao-genealogica/       # Projeto independente; URL histórica preservada (fora do NTA)
+├── constelacao-genealogica/       # Mesa de representação local, independente
 ├── comercial/                     # Piloto Cloudflare: contas e serviços
 │   └── migrations/                # Esquema D1
 ├── examples/                      # Exemplos públicos
@@ -77,4 +78,8 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 
 ## Dados e licença
 
-Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotografias pessoais, senhas ou tokens em commits, issues, releases ou exemplos. A visibilidade pública do código não implica uma licença jurídica de reutilização; não há licença explícita definida neste repositório. A definição de licença depende do mantenedor. O acesso comercial à hospedagem é separado do código público.
+Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotografias pessoais, senhas ou tokens em commits, issues, releases ou exemplos. O código original do NTA é gratuito e disponibilizado sob MIT (consulte LICENSE), exceto componentes de terceiros, que mantêm as suas próprias licenças. Dados familiares, fotografias, marcas e materiais de terceiros não são licenciados por esse arquivo. O catálogo não cobra por funções nem exige doação.
+
+## Apoio voluntário
+
+O projeto permanece gratuito. Se desejar recompensar o esforço de desenvolvimento, a contribuição voluntária via Pix é **sinatro@msn.com**. Não há bloqueio de funções, cadastro de doadores ou integração de pagamento.

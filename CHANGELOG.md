@@ -1,3 +1,11 @@
+# NTA — Acesso público e apoio voluntário
+
+- Catálogo simplificado para iniciantes, com Linhara em destaque e Constelação Genealógica reintegrada.
+- Apoio voluntário por Pix em todos os aplicativos ativos; sem integração de pagamento, cadastro ou bloqueio de funções.
+- Portáteis Linhara e pacotes Windows/Linux recebem apenas a apresentação do apoio, sem mudanças em motores ou armazenamento.
+- Código original do NTA sob licença MIT; dependências, marcas e dados não são relicenciados.
+- Entrada pública no Endogamia (/nta/), preservando URLs operacionais e o motor de visitante.
+
 # NTA — Obter GEDCOM (FStoGEDCOM externo)
 
 - Substituição do Ponte no catálogo por um guia independente do FStoGEDCOM. Endereço anterior preservado como aviso de descontinuação; código anterior preservado no histórico do Git.

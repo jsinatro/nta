@@ -2,7 +2,7 @@
 
 ## Separação de responsabilidades
 
-O NTA mantém um catálogo institucional com quatro aplicações próprias independentes — Atlas, Crivo, Nexo e Linhara — com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
+O NTA mantém um catálogo institucional com cinco aplicações próprias independentes — Atlas, Crivo, Nexo, Linhara e Constelação Genealógica — com endereço, marca, interface e documentação próprios. O retorno ao catálogo é uma ação explícita do botão NTA. O código de tema e de cabeçalho compartilhado é infraestrutura visual, não um motor genealógico comum.
 
 | Camada | Componentes atuais |
 |---|---|
@@ -12,7 +12,7 @@ O NTA mantém um catálogo institucional com quatro aplicações próprias indep
 | Persistência | IndexedDB do Atlas, Crivo e caixa temporária Atlas–Nexo; exportações locais dos demais aplicativos |
 | Serviços autenticados (piloto) | Worker, D1, R2; pasta comercial |
 
-A Constelação Genealógica é um projeto à parte, fora do catálogo e do build comercial; sua rota histórica foi preservada com todos os ativos próprios. O Atlas ainda concentra parte do motor gráfico no HTML. O Crivo possui motor GEDCOM independente, grafo biológico separado do grafo relacional, transações reversíveis e interface de revisão. O Prisma legado permanece autocontido. Não mova ou renomeie pastas, recursos ou escopos de cache sem uma migração testada.
+A Constelação Genealógica retorna ao catálogo e preserva sua rota, identidade independente, separação da mesa e GEDCOM e privacidade local; permanece fora do piloto comercial histórico. O Atlas ainda concentra parte do motor gráfico no HTML. O Crivo possui motor GEDCOM independente, grafo biológico separado do grafo relacional, transações reversíveis e interface de revisão. O Prisma legado permanece autocontido. Não mova ou renomeie pastas, recursos ou escopos de cache sem uma migração testada.
 
 ## Crivo
 
@@ -42,3 +42,7 @@ GitHub Pages publica as demonstrações. O build comercial copia ativos permitid
 ## Compatibilidade
 
 Conservar URLs e identificadores DOM utilizados pelos módulos. Alterações de arquivos com cache exigem atualização de versão do service worker do Atlas. Testar modo claro/escuro, tela móvel, navegação, GEDCOM, fonte e recuperação de backup. Não alterar scripts incorporados do Prisma sem recalcular os hashes de CSP.
+
+## Acesso público e apoio
+
+O catálogo também é publicado em https://www.endogamiabarbalhense.com.br/nta/. Essa página é somente uma porta de entrada, sem GEDCOMs; aplicações mantêm seus endereços e sua origem de armazenamento. As contribuições por Pix são opcionais e não possuem integração de pagamento. O motor público do Endogamia permanece independente.
