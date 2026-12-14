@@ -1,5 +1,10 @@
 # Atlas v34 — Administração e recuperação
 
+## Nexo 0.1 — consolidação de linhagens
+
+- Assistente local de nove etapas, parser e validação compartilhados com o Crivo, revisão explícita de pessoas e famílias, simulação, mapa de IDs, exportação e sessões reversíveis.
+- Demonstração sintética e testes de preservação e integridade. Nova entrada no catálogo, sem alteração dos módulos Atlas e Crivo.
+
 - Painel administrativo local, diagnóstico e retomada explícita após reiniciar.
 - Registro privado da árvore Git aprovada e do commit-pai; bloqueia mudanças locais inesperadas.
 - Compatibilidade com páginas públicas e RSS gerados pelo novo blog do Endogamia.
