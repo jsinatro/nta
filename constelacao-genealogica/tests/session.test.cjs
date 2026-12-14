@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),S=require('../session-model.js');
+const old={format:'nta-constelador',version:1,title:'Sessão fictícia',notes:'Nota fictícia',tokens:[{id:'1',name:'Ana',kind:'Pessoa',color:'rose',x:10,y:20,angle:359,size:27,note:'Nota A',source:'D1'},{id:'2',name:'Tema',kind:'Tema',color:'purple',x:70,y:40,angle:0,size:25}],links:[{a:'1',b:'2'}],snapshots:[]};
+const migrated=S.cleanSession(old);assert.equal(migrated.version,2);assert.equal(migrated.links[0].type,'legacy');assert.equal(migrated.tokens[0].note,'Nota A');assert.equal(migrated.tokens[0].source,'D1');assert.equal(migrated.tokens[0].lying,false);assert.equal(migrated.tokens[0].deathRecorded,false);
+assert.deepEqual(S.cleanSession(migrated),migrated);
+assert.equal(S.angleAt(0,0,0,-50),0);assert.equal(S.angleAt(0,0,50,0),90);assert.equal(S.angleAt(0,0,0,50),180);assert.equal(S.angleAt(0,0,-50,0),270);assert.equal(S.angle(-45),315);assert.equal(S.angle(360),0);
+const after=S.copy(migrated);after.tokens[0].angle=91;after.tokens[0].lying=true;after.tokens[0].deathRecorded=true;after.tokens[0].sex='F';after.links[0].type='rupture';after.snapshots.push({name:'Movimento',tokens:S.copy(after.tokens),links:S.copy(after.links)});
+const round=S.cleanSession(JSON.parse(JSON.stringify(after)));assert.deepEqual(round,after);assert.equal(round.snapshots[0].tokens[0].lying,true);assert.equal(round.links[0].type,'rupture');
+const h=S.history(3);assert(h.record(migrated,after));assert(!h.record(after,after));assert.deepEqual(h.undo(after),migrated);assert(h.canRedo());assert.deepEqual(h.redo(migrated),after);assert(h.canUndo());
+const changed=S.copy(migrated);changed.notes='Outra nota';h.undo(after);h.record(migrated,changed);assert.equal(h.canRedo(),false);
+const dup=S.copy(after);dup.links.push({a:'2',b:'1',type:'support'},{a:'2',b:'missing',type:'rupture'});assert.equal(S.cleanSession(dup).links.length,1);
+dup.tokens.push(dup.tokens[0]);assert.throws(()=>S.cleanSession(dup),/ID repetido/);
+assert(S.hasContent(after));assert(!S.hasContent(S.empty()));const b=S.bounds(after.tokens);assert(b.w>100&&b.h>100);
+console.log('PASS: JSON v1/v2, notas, posição, 360°, deitado, óbito separado, ligações, etapas, recuperação serializável e undo/redo.');

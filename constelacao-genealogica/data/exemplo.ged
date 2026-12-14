@@ -8,7 +8,7 @@
 1 NAME Caio /Vale das Estrelas/
 1 SEX M
 1 BIRT
-2 DATE 1971
+2 DATE 12 JAN 1971
 2 PLAC Vila Imaginária, País Fictício
 1 FAMC @F1@
 0 @D2@ INDI
@@ -28,10 +28,10 @@
 1 FAMC @F3@
 1 FAMS @F1@
 0 @D4@ INDI
-1 NAME Flávio /Vale das Estrelas/
+1 NAME Caio /Vale das Estrelas/
 1 SEX M
 1 BIRT
-2 DATE 1915
+2 DATE 12 JAN 1915
 2 PLAC Vila Imaginária, País Fictício
 1 DEAT
 2 DATE 1985
@@ -595,10 +595,20 @@
 1 DEAT
 2 DATE 1900
 1 FAMS @F31@
+0 @D64@ INDI
+1 NAME Nina /Vale das Estrelas/
+1 SEX F
+1 BIRT
+2 DATE 14 MAY 1975
+2 PLAC Vila Imaginária, País Fictício
+1 DEAT
+2 DATE 12 JAN 1978
+1 FAMC @F1@
 0 @F1@ FAM
 1 HUSB @D2@
 1 WIFE @D3@
 1 CHIL @D1@
+1 CHIL @D64@
 0 @F2@ FAM
 1 HUSB @D4@
 1 WIFE @D5@
