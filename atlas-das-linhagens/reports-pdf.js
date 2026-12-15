@@ -39,26 +39,34 @@ const AtlasReportsPDF=(()=>{
   function event(e){return e?.length?e.map(x=>[x.date,x.place].filter(Boolean).join(' · ')||'Registrado').join(' / '):'Não informado'}
   function life(p){const yr=e=>(e||[]).flatMap(x=>x.date?.match(/\b\d{4}\b/g)||[]).join('/'),birth=yr(p.birth),death=yr(p.death)||yr(p.burial);return birth||death?(birth||'?')+' - '+(death||(p.dead?'?':'sem óbito')):p.dead?'Falecimento registrado':'Sem óbito registrado'}
   function cardLines(p,w){return wrap(p.name,w-15,10.4,'bold')}
+  function treePanel(layout,caption,up){
+   const rows=layout.layers,gap=10,unit=(CW+gap)/layout.slots;
+   const nodeWidth=(z,j)=>Math.min(j===0?240:232,z.span*unit-gap);
+   const heights=rows.map((r,j)=>Math.max(56,...r.map(z=>{const w=nodeWidth(z,j);return 15+cardLines(z.p,w).length*12.4+wrap(life(z.p),w-15,9).length*11+11})));
+   const head=wrap(caption,CW,15,'bold').length*18+14,total=head+heights.reduce((a,b)=>a+b,0)+(rows.length-1)*24+10,section=up?'Ascendência':'Descendência';
+   if(total>H-160)throw Error('Nome ou árvore muito extensa para uma página A4; reduza o recorte ou use a prévia HTML.');
+   ensure(total,section);y=block(caption,M,y,CW,15,'bold',green)-6;
+   const boxes=[],order=rows.map((_,j)=>j);if(up)order.reverse();
+   for(const j of order){
+    boxes[j]=rows[j].map(z=>{const w=nodeWidth(z,j),center=M+(z.start+z.span/2)*unit-gap/2;return {...z,x:center-w/2,t:y-heights[j],w,h:heights[j]}});
+    y-=heights[j]+24;
+   }
+   // Desenha ligações entre gerações depois que todas as coordenadas foram calculadas.
+   for(let j=1;j<boxes.length;j++)for(const b of boxes[j]){
+    const a=boxes[j-1][b.parent];if(!a)continue;
+    const ax=a.x+a.w/2,bx=b.x+b.w/2,ay=up?a.t+a.h:a.t,by=up?b.t:b.t+b.h,mid=(ay+by)/2;
+    line(ax,ay,ax,mid);line(ax,mid,bx,mid);line(bx,mid,bx,by);
+   }
+   for(const j of order)for(const b of boxes[j]){rect(b.x,b.t,b.w,b.h,j===0?pale:white);let ty=b.t+b.h-14;ty=block(b.p.name,b.x+8,ty,b.w-16,10.4,'bold',ink,12.4);block(life(b.p),b.x+8,ty,b.w-16,9,'regular',muted,11);text(b.x+8,b.t+7,code(b.p),7.5,'regular',muted)}
+   y+=8;
+   const special=rows.flat().filter(z=>z.via&&!/Filiação registrada; natureza não especificada/.test(z.via));
+   for(const z of special){const short=z.via.split(' · ').at(-1);const ls=wrap(code(z.p)+' · '+short,CW,9);for(const a of ls){ensure(13,section);text(M,y,a,9,'regular',muted);y-=12}}
+   y-=6;
+  }
   function panel(panel,index){
    const rows=panel.columns.map(a=>a.slice());while(rows.length>1&&!rows.at(-1).length)rows.pop();
-   const gap=10,heights=rows.map((r,j)=>Math.max(56,...r.map(n=>{const w=(CW-(2**j-1)*gap)/(2**j);return 15+cardLines(n.p,w).length*12.4+wrap(life(n.p),w-15,9).length*11+11})));
-   const caption=index?'Ramo de '+rows[0][0].p.name:'Pais e avós',head=wrap(caption,CW,15,'bold').length*18+14,total=head+heights.reduce((a,b)=>a+b,0)+(rows.length-1)*24+10;
-   if(total>H-160)throw Error('Nome ou árvore muito extensa para uma página A4; reduza o recorte ou use a prévia HTML.');
-   ensure(total,'Ascendência');y=block(caption,M,y,CW,15,'bold',green)-6;
-   const boxes=[];
-   rows.forEach((r,j)=>{
-    const n=2**j,slotw=(CW-(n-1)*gap)/n,w=j===0?Math.min(240,slotw):j===1?Math.min(232,slotw):slotw,top=y;
-    for(const z of r){const center=M+z.slot*(slotw+gap)+slotw/2,x=center-w/2,t=top-heights[j];boxes.push({j,slot:z.slot,p:z.p,x,t,w,h:heights[j],via:z.via});
-      if(j>0){const par=boxes.find(b=>b.j===j-1&&b.slot===Math.floor(z.slot/2));if(par){const a=par.x+par.w/2,b=center,mid=(par.t+top)/2;line(a,par.t,a,mid);line(a,mid,b,mid);line(b,mid,b,top)}}
-    }
-    y-=heights[j]+24;
-   });
-   for(const b of boxes){rect(b.x,b.t,b.w,b.h,b.j===0?pale:white);let ty=b.t+b.h-14;ty=block(b.p.name,b.x+8,ty,b.w-16,10.4,'bold',ink,12.4);ty=block(life(b.p),b.x+8,ty,b.w-16,9,'regular',muted,11);text(b.x+8,b.t+7,code(b.p),7.5,'regular',muted)}
-   y+=8;
-   // A distinção da natureza de filiação não deve desaparecer do relatório.
-   const special=rows.flat().filter(z=>z.via&&!/Filiação registrada; natureza não especificada/.test(z.via));
-   for(const z of special){const short=z.via.split(' · ').at(-1);const ls=wrap(code(z.p)+' · '+short,CW,9);for(const a of ls){ensure(13,'Ascendência');text(M,y,a,9,'regular',muted);y-=12}}
-   y-=6;
+   const slots=2**(rows.length-1),layers=rows.map((r,j)=>r.map(z=>({...z,start:z.slot*slots/2**j,span:slots/2**j,parent:j?rows[j-1].findIndex(x=>x.slot===Math.floor(z.slot/2)):-1})));
+   treePanel({slots,layers},index?'Ramo de '+rows[0][0].p.name:'Pais e avós',true);
   }
   function group(name,marriages,children,section){
    const titleLines=wrap(name,CW,12,'bold'),mar=marriages?.length?wrap('Casamento: '+marriages.join(' / '),CW,9.5):[];
@@ -121,8 +129,13 @@ const AtlasReportsPDF=(()=>{
     if(m.intro){smallTitle('Sua ligação familiar');para(m.intro)}
     if(m.form!==false){smallTitle('Como colaborar');para('No final do álbum estão as páginas para corrigir registros ou acrescentar parentes. Você pode preenchê-las no próprio PDF, salvar uma cópia e devolvê-la pelo mesmo canal.');}
    }});
-  if(m.ancestry.length){ensure(26,'Ascendência');para('Os traços ligam filhos a pais registrados. Lacunas indicam pessoas não identificadas ou não incluídas. A natureza da filiação pode precisar de confirmação.',9.5)}
-  if(m.descendants.length){newPage('Descendência');heading('Ramos de descendência');for(const d of m.descendants)group('Geração '+(d.level+1)+' · '+d.p.name,[],d.children,'Descendência')}
+  if(m.ancestry.length){ensure(26,'Ascendência');para('Na ascendência, pais e avós ficam acima da pessoa de referência. Lacunas indicam pessoas não identificadas ou não incluídas. A natureza da filiação pode precisar de confirmação.',9.5)}
+  if(m.descendants.length){
+   newPage('Descendência');heading('Ramos de descendência','O indivíduo aparece acima; filhos e netos ficam nas gerações abaixo.');
+   if(m.descendantLayout?.length)m.descendantLayout.forEach((d,i)=>treePanel(d,(i?'Ramo de ':'Descendência de ')+d.layers[0][0].p.name+(d.part?' · continuação':''),false));
+   else for(const d of m.descendants)group('Geração '+(d.level+1)+' · '+d.p.name,[],d.children,'Descendência');
+   para('Famílias extensas continuam em outros painéis, mantendo as referências das pessoas.',9.5);
+  }
   if(m.families.length){newPage('Grupos familiares');heading('Grupos familiares','Pais, cônjuges e filhos registrados neste recorte.');for(const g of m.families)group(g.parents.map(a=>a.name+' ('+code(a)+')').join(' e ')||'Grupo familiar',g.marriages,g.children,'Grupos familiares')}
   if(m.type==='gift')table();
   if(m.reviewed||m.warnings.length||m.hidden||m.type==='gift'||m.type==='profile'){

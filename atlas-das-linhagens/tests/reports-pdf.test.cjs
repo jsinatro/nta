@@ -22,3 +22,28 @@ test('only people selected by the report model appear in PDF (no hidden individu
  const pdf=Buffer.from(PDF.create(data,brand)).toString('latin1');
  assert.match(pdf,/R001/);assert.doesNotMatch(pdf,/@I1@/);
 });
+const Model=require('../reports-model.js');
+test('ascendência sobe; descendência desce nas coordenadas reais do PDF',()=>{
+ const root={...person,id:'root',name:'Pessoa Raiz'},parent={...person,id:'parent',name:'Pessoa Pai'},grand={...person,id:'grand',name:'Pessoa Avo'};
+ const common={...data,root,persons:[root,parent,grand],form:false,families:[],ancestry:[]};
+ const y=(pdf,name)=>{const re=new RegExp('BT /F2 10[.]4 Tf [^\\n]+? 1 0 0 1 [0-9.]+ ([0-9.]+) Tm \\('+name+'\\) Tj ET');const m=pdf.match(re);assert.ok(m,name);return Number(m[1])};
+ const asc=Buffer.from(PDF.create({...common,type:'ancestors',ancestry:[{level:0,columns:[[{p:root,slot:0}],[{p:parent,slot:0}],[{p:grand,slot:0}]]}]},brand)).toString('latin1');
+ assert.ok(y(asc,'Pessoa Raiz')<y(asc,'Pessoa Pai')&&y(asc,'Pessoa Pai')<y(asc,'Pessoa Avo'));
+ const descendants=[{p:root,level:0,children:[{p:parent}]},{p:parent,level:1,children:[{p:grand}]}];
+ const down=Buffer.from(PDF.create({...common,type:'descendants',descendants,descendantLayout:Model.descendantPanels(descendants)},brand)).toString('latin1');
+ assert.ok(y(down,'Pessoa Raiz')>y(down,'Pessoa Pai')&&y(down,'Pessoa Pai')>y(down,'Pessoa Avo'));
+ const ascHtml=Model.render({...common,type:'ancestors',ancestry:[{level:0,columns:[[{p:root,slot:0}],[{p:parent,slot:0}],[{p:grand,slot:0}]]}]});
+ assert.ok(ascHtml.indexOf('<strong>Pessoa Avo</strong>')<ascHtml.indexOf('<strong>Pessoa Pai</strong>')&&ascHtml.indexOf('<strong>Pessoa Pai</strong>')<ascHtml.indexOf('<strong>Pessoa Raiz</strong>'));
+ const descHtml=Model.render({...common,type:'descendants',descendants});
+ assert.ok(descHtml.indexOf('<strong>Pessoa Raiz</strong>')<descHtml.indexOf('<strong>Pessoa Pai</strong>')&&descHtml.indexOf('<strong>Pessoa Pai</strong>')<descHtml.indexOf('<strong>Pessoa Avo</strong>'));
+});
+test('descendência extensa preserva todos os filhos/netos e continua em novos painéis',()=>{
+ const p=id=>({...person,id,name:'Pessoa '+id}),root=p('r'),cs=Array.from({length:6},(_,i)=>p('c'+i)),gs=Array.from({length:7},(_,i)=>p('g'+i)),gg=p('bisneto');
+ const rows=[{p:root,level:0,children:cs.map(p=>({p}))},{p:cs[0],level:1,children:gs.map(p=>({p}))},{p:gs[0],level:2,children:[{p:gg}]}];
+ const panels=Model.descendantPanels(rows);
+ assert.ok(panels.length>2&&panels.every(x=>x.slots<=4&&x.layers.length<=3));
+ const ids=new Set(panels.flatMap(x=>x.layers.flatMap(a=>a.map(z=>z.p.id))));
+ for(const p of [root,...cs,...gs,gg])assert.ok(ids.has(p.id),p.id);
+ for(const panel of panels)for(let j=1;j<panel.layers.length;j++)for(const z of panel.layers[j])assert.ok(panel.layers[j-1][z.parent],z.p.id);
+ assert.ok(panels.some(x=>x.layers[0][0].p.id===gs[0].id&&x.layers[1][0].p.id===gg.id));
+});
