@@ -124,19 +124,19 @@ function diagnostic(){
  run(false);
  });
 }
-async function publishing(){
+async function publishing(quick=false){
  if(opening)return;opening=true;
  try{
  const status=await api('status',{});if(!status.pending)pendingSnapshot=null;else if(!pendingSnapshot){diagnostic();return}
- const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);const chosen=new Set([...drafts.bios,...drafts.photos].map(x=>x.uid));
- W().dialog('Publicar no Endogamia Barbalhense',(box,error,d)=>{
+ const {a,count}=await ensureIdentities(),key=a.id;let drafts=await read(key);const chosen=new Set(quick?[]:[...drafts.bios,...drafts.photos].map(x=>x.uid));
+ W().dialog(quick?'Publicar alterações da árvore':'Publicar no Endogamia Barbalhense',(box,error,d)=>{
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
  box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'));
  if(count)box.append(el('p',count+' identificador(es) Atlas atribuído(s) automaticamente e gravado(s) no acervo local.','edit-muted'));
  box.append(button('Baixar GEDCOM mestre atualizado',()=>{const now=active();if(now.id===key)W().download(now.bytes,now.name.replace(/\.ged(com)?$/i,'')+'-Atlas.ged')}));
  box.append(el('p','Guarde essa versão como mestre para preservar os novos identificadores.','edit-muted'),content,output,actions,error);
- const tree=el('input');tree.type='checkbox';tree.checked=(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
- const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);
+ const tree=el('input');tree.type='checkbox';tree.checked=quick||(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
+ const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);if(quick){l.hidden=true;content.hidden=true;box.append(el('p','Somente o catálogo de falecidos elegíveis será publicado. Fotos e biografias pendentes não entram neste envio.','edit-muted'));}
  const list=el('div');content.append(list);
  const picked=v=>({key:v.key,bios:v.bios.filter(x=>chosen.has(x.uid)),photos:v.photos.filter(x=>chosen.has(x.uid))});
  const signature=v=>JSON.stringify(v);
@@ -145,7 +145,7 @@ async function publishing(){
  const selectionBar=el('div',undefined,'edit-actions');
  selectionBar.append(button('Selecionar todos',()=>{for(const x of [...drafts.bios,...drafts.photos])chosen.add(x.uid);render();invalidate()}),button('Desmarcar todos',()=>{chosen.clear();render();invalidate()}));
  content.insertBefore(selectionBar,list);content.insertBefore(selectionNotice,list);
- box.append(el('p','Somente os itens marcados entram no lote. Os demais rascunhos continuam salvos. A árvore pública é uma opção independente.','edit-muted'));
+ if(!quick)box.append(el('p','Somente os itens marcados entram no lote. Os demais rascunhos continuam salvos. A árvore pública é uma opção independente.','edit-muted'));
  function render(){
  const current=picked(drafts);
  list.replaceChildren(el('p','Selecionados: '+current.bios.length+'/'+drafts.bios.length+' biografia(s) · '+current.photos.length+'/'+drafts.photos.length+' foto(s).'));
@@ -165,7 +165,7 @@ async function publishing(){
  if(r.pending){pendingSnapshot={key,snapshot};output.append(button('Repetir envio',async()=>{if(busy)return;setBusy(true);try{await finish(await api('retry',{}),snapshot)}catch(e){error.textContent=e.message}finally{setBusy(false)}}));return}
  if(r.published){pendingSnapshot=null;const uids=new Set([...snapshot.bios,...snapshot.photos].map(x=>x.uid));await change(key,v=>{v.bios=v.bios.filter(x=>!uids.has(x.uid));v.photos=v.photos.filter(x=>!uids.has(x.uid))});drafts=await read(key);render();output.append(el('p','Commit: '+r.commit.slice(0,12)));const link=el('a','Abrir portal');link.href='https://www.endogamiabarbalhense.com.br/';link.target='_blank';link.rel='noopener noreferrer';output.append(link)}
  }
- actions.append(button('Gerar prévia',async()=>{
+ actions.append(button(quick?'Revisar alterações':'Gerar prévia',async()=>{
  if(busy)return;if(pendingSnapshot){error.textContent='Repita o envio pendente primeiro.';return}setBusy(true);error.textContent='';output.replaceChildren(el('p','Validando acervo e sincronizando a cópia local…'));
  try{
  const current=active();if(current.id!==key)throw Error('O acervo mudou. Reabra a publicação.');
@@ -176,6 +176,10 @@ async function publishing(){
  const result=await api('preview',{gedcom:AtlasAdvanced.encode64(current.bytes),updateTree,bios:snapshot.bios,photos:snapshot.photos});
  output.replaceChildren();if(result.unchanged){output.append(el('p',result.message));return}
  const s=result.summary;output.append(el('h3','Revisão antes do envio'),el('p',result.tree?'Árvore: '+s.old+' → '+s.new+' pessoas públicas; '+s.added+' novas, '+s.modified+' alteradas, '+s.removed+' removidas. Famílias: '+s.families_old+' → '+s.families_new+'.':'A árvore pública não será alterada.'));
+ if(result.publicDiff){
+  const groups=[['added','Novas fichas'],['modified','Fichas com dados ou vínculos alterados'],['removed','Fichas a retirar']];
+  for(const [kind,label] of groups){const rows=result.publicDiff[kind]||[];if(!rows.length)continue;const section=el('details',undefined,'admin-public-diff');section.open=kind==='modified'&&rows.length<=12;section.append(el('summary',label+' ('+rows.length+')'));for(const row of rows){const line=el('div',undefined,'admin-match-row');line.append(el('strong',row.name));for(const change of row.changes||[])line.append(el('small',change.field+': '+(change.before||'Não informado')+' → '+(change.after||'Não informado')));section.append(line)}output.append(section)}
+ }
  for(const item of result.items)output.append(el('p',item));
  for(const item of snapshot.bios){const details=el('details'),summary=el('summary','Revisar texto: '+item.name),pre=el('pre',item.text);pre.style.whiteSpace='pre-wrap';details.append(summary,pre);output.append(details)}
  for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src=item.existing?'/api/gallery-image/'+encodeURIComponent(item.existing):'data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img);if(item.existing)details.append(el('p','Vínculo com arquivo existente; sem novo upload.'+(item.group?' Classificar como foto de grupo.':'')));else details.append(el('p',item.caption),el('p',item.credit));output.append(details)}
@@ -202,7 +206,7 @@ async function publishing(){
 async function init(){
  if(!local)return;
  const b=document.getElementById('atlas-publish');if(!b)return;
- try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=publishing;const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected)}catch{}
+ try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=()=>publishing(false);const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected);if(typeof AtlasAdmin!=='undefined')AtlasAdmin.init()}catch{}
 }
-return {init,decorate};
+return {init,decorate,publishTree:()=>publishing(true)};
 })();

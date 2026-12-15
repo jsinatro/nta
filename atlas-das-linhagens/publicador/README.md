@@ -58,3 +58,17 @@ Não faça upload de GEDCOM mestre ao GitHub, não exponha o serviço local na r
 ## Compatibilidade com o portal atual
 
 O Publicador v27 reconhece IDs permanentes pelo campo REFN do livro e por identificadores Atlas/FamilySearch já existentes (inclusive notas FamilySearch do mestre privado). Mantém o gerador de privacidade do portal; quando houver gerador SEO oficial, inclui os arquivos públicos gerados a partir do catálogo filtrado na prévia e no commit, sem ler o GEDCOM bruto para o SEO. Biografias e tarefas particulares da Central não são publicadas automaticamente.
+
+## Administração rápida (Atlas local)
+
+O objetivo é manter a edição tão simples quanto uma ficha genealógica familiar, sem operar o Git manualmente. O painel **Administrar site** aparece apenas quando o Publicador local autentica a sessão no endereço de loopback.
+
+- **Corrigir pessoa:** busque nome, ano, local, ID GEDCOM ou ID FamilySearch. Confirme a pessoa pelos dados e parentes apresentados; edite nome, nascimento ou falecimento diretamente. Eventos compartilhados e locais documentais usam o editor completo, preservando suas fontes. A ficha completa e os vínculos permanecem acessíveis.
+- **Adicionar família:** escolha cadastrar/vincular um familiar a uma pessoa existente ou importar um único GEDCOM complementar. O mestre é a revisão ativa, sem novo upload do oficial. O Nexo encontra correspondências por IDs FamilySearch explícitos e únicos. A prévia lista todas as correspondências e os novos registros; escolha a conexão e confirme a revisão. Não há união baseada somente em nomes. Datas completas de casamento em português e no formato GEDCOM são comparadas sem alterar a grafia dos documentos. Ramos sem vínculo ativo com a conexão, identidades ambíguas, novas múltiplas famílias de origem, fontes ambíguas e ciclos bloqueiam a incorporação rápida. O Nexo avançado segue disponível para decisões documentais complexas.
+- **Publicar alterações:** abre a prévia exclusiva da árvore (não seleciona automaticamente rascunhos de fotos/biografias). Confira as contagens, fichas novas/removidas e as diferenças dos dados públicos, inclusive datas e parentescos. Confirme explicitamente; o serviço existente faz o backup privado e envia somente os arquivos públicos autorizados. O botão original **Publicar site** mantém todas as opções editoriais.
+
+Nenhum registro vivo ou sem evidência de óbito passa para o catálogo público. Pessoas protegidas continuam privadas. O modo rápido não representa uma confirmação documental de parentesco. Não substitui o Crivo nem a validação de documentos. A implantação local exige a cópia oficial do portal e autenticação Git configurada. Atualize pelo script **ATUALIZAR.sh** antes do primeiro uso.
+
+### Testes do modo rápido
+
+`node --test atlas-das-linhagens/tests/admin-model.test.cjs nexo-genealogico/tests/batch.test.js` verifica correspondências, barreiras de qualidade e datas de casamento. `python3 atlas-das-linhagens/publicador/test_admin.py` verifica a prévia pública e o acesso estrito aos arquivos de código compartilhados. O teste de interface em navegador usa exclusivamente o fixture fictício local: com o Publicador real fechado, abra `python3 atlas-das-linhagens/tests/admin-fixture.py` e execute `node atlas-das-linhagens/tests/admin-browser.cjs` (Playwright e Chromium instalados); nunca aponta para o portal de produção.

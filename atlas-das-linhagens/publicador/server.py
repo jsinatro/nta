@@ -32,10 +32,50 @@ ORIGIN = f'http://127.0.0.1:{PORT}'
 SEO_ALLOWED = re.compile(r'(?:sitemap\.xml|seo-manifest\.json|metodologia\.html|blog/rss\.xml|(?:blog/[a-z0-9-]+|pessoas/[A-Za-z0-9-]+|familias/[a-z0-9-]+|tag/[a-z0-9-]+|[a-z0-9-]+)/index\.html)')
 PHOTO = re.compile(r'[A-Za-z0-9-]+\.webp')
 STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
+# Fixed public-code paths only; no arbitrary filesystem access, source trees, or private GEDCOMs.
+NTA_ROOT = ROOT.parent
+SHARED_STATIC = frozenset({
+    '/crivo-genealogico/engine.js', '/nta-nexo-transfer.js', '/nta-theme.js',
+    '/nta-support.css', '/nta-return.css',
+    '/nexo-genealogico/index.html', '/nexo-genealogico/simples.html',
+    '/nexo-genealogico/style.css', '/nexo-genealogico/batch.css',
+    '/nexo-genealogico/nexo-logo.svg', '/nexo-genealogico/engine.js',
+    '/nexo-genealogico/app.js', '/nexo-genealogico/batch.js',
+    '/nexo-genealogico/batch-ui.js', '/nexo-genealogico/batch-worker.js',
+})
+
 
 
 def dump(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2).encode('utf-8')
+
+
+def public_tree_diff(previous, current):
+    """Return only fields already eligible in a public catalogue, never the GEDCOM."""
+    old, new = previous.get('individuals', {}), current.get('individuals', {})
+    fields = {'name': 'Nome', 'sex': 'Sexo', 'birthDate': 'Nascimento', 'deathDate': 'Falecimento',
+              'birthPlace': 'Local de nascimento', 'deathPlace': 'Local de falecimento',
+              'fatherId': 'Pai', 'motherId': 'Mãe', 'spouseIds': 'Cônjuges',
+              'childrenIds': 'Filhos', 'alternateNames': 'Nomes alternativos'}
+    def render(catalog, key, value):
+        if key in ('fatherId', 'motherId', 'spouseIds', 'childrenIds'):
+            values = value if isinstance(value, list) else [value]
+            return '; '.join(catalog.get(i, {}).get('name', '') for i in values if i in catalog)
+        if isinstance(value, list):
+            return '; '.join(str(x) for x in value)
+        return str(value) if value is not None else ''
+    added = [{'id': i, 'name': new[i]['name']} for i in sorted(new.keys() - old.keys())]
+    removed = [{'id': i, 'name': old[i]['name']} for i in sorted(old.keys() - new.keys())]
+    modified = []
+    for i in sorted(old.keys() & new.keys()):
+        changes = []
+        for key, label in fields.items():
+            if old[i].get(key) != new[i].get(key):
+                changes.append({'field': label, 'before': render(old, key, old[i].get(key)),
+                                'after': render(new, key, new[i].get(key))})
+        if changes:
+            modified.append({'id': i, 'name': new[i]['name'], 'changes': changes})
+    return {'added': added, 'removed': removed, 'modified': modified}
 
 
 def decode(value, limit):
@@ -401,7 +441,7 @@ class Publisher:
                 items.append(f'{len(seo)} página(s)/índice(s) públicos gerados com os dados autorizados.')
         plan_id = secrets.token_urlsafe(32)
         self.plan = (plan_id, time.monotonic(), head, changes, raw)
-        return {'plan': plan_id, 'tree': update, 'summary': summary, 'items': items, 'files': sorted(changes)}
+        return {'plan': plan_id, 'tree': update, 'summary': summary, 'publicDiff': public_tree_diff(previous, db) if update else None, 'items': items, 'files': sorted(changes)}
 
     def publish(self, req):
         plan = self.plan
@@ -501,13 +541,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, data, 'image/webp')
             except (ValueError, OSError):
                 return self.reply(404, {'error': 'Fotografia não encontrada.'})
-        if p == '/atlas-das-linhagens/':
+        if p in ('/atlas-das-linhagens/', '/nexo-genealogico/'):
             p += 'index.html'
         name = p.removeprefix('/atlas-das-linhagens/')
-        if not p.startswith('/atlas-das-linhagens/') or not STATIC.fullmatch(name):
+        if p in SHARED_STATIC:
+            base = NTA_ROOT
+            path = base / p.lstrip('/')
+        elif p.startswith('/atlas-das-linhagens/') and STATIC.fullmatch(name):
+            base = ROOT
+            path = base / name
+        else:
             return self.reply(404, {'error': 'Página não encontrada.'})
-        path = ROOT / name
-        if not path.is_file() or not path.resolve().is_relative_to(ROOT):
+        if not path.is_file() or not path.resolve().is_relative_to(base):
             return self.reply(404, {'error': 'Página não encontrada.'})
         self.reply(200, path.read_bytes(), mimetypes.guess_type(path)[0] or 'application/octet-stream')
 
