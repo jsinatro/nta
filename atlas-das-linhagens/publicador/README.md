@@ -72,3 +72,9 @@ Nenhum registro vivo ou sem evidência de óbito passa para o catálogo público
 ### Testes do modo rápido
 
 `node --test atlas-das-linhagens/tests/admin-model.test.cjs nexo-genealogico/tests/batch.test.js` verifica correspondências, barreiras de qualidade e datas de casamento. `python3 atlas-das-linhagens/publicador/test_admin.py` verifica a prévia pública e o acesso estrito aos arquivos de código compartilhados. O teste de interface em navegador usa exclusivamente o fixture fictício local: com o Publicador real fechado, abra `python3 atlas-das-linhagens/tests/admin-fixture.py` e execute `node atlas-das-linhagens/tests/admin-browser.cjs` (Playwright e Chromium instalados); nunca aponta para o portal de produção.
+
+### Relatórios e PDFs privados
+
+No Publicador local, abra o GEDCOM mestre e use **Administrar site → Relatórios e PDFs** ou **Relatórios / PDF** na ficha de uma pessoa. Escolha um álbum familiar (ascendência, grupos familiares e caderno de conferência), ficha individual, ascendência, descendência ou auditoria da pessoa. Defina as gerações; marque a inclusão de vivos/sem óbito somente quando a cópia for privada e autorizada. Registros com RESN continuam excluídos e filiações concorrentes/duvidosas ou sem reciprocidade não são expandidas. Não há inclusão de notas brutas, documentos ou mídias.
+
+A prévia abre em outra aba, sem chamadas de rede, sem alterar o GEDCOM e sem publicar. Clique em **Salvar PDF / Imprimir** e selecione **Salvar em PDF** no diálogo do navegador (Firefox). Desative os cabeçalhos/rodapés do navegador se desejar. As árvores usam painéis de até três gerações; reduza a profundidade se o recorte estiver demasiado grande. Os alertas são indícios para revisão, não correções automáticas.

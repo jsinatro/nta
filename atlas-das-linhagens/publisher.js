@@ -92,7 +92,7 @@ async function gallery(id){
  }catch(e){notice(e.message)}
 }
 function decorate(id){if(!ready)return;const area=P.querySelector('.person-header .edit-actions');if(!area||area.querySelector('.atlas-publisher-actions'))return;
- const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Galeria do portal',()=>gallery(id)));area.append(div)
+ const div=el('div',undefined,'atlas-publisher-actions');div.append(button('Biografia do portal',()=>person(id,'bio')),button('Galeria do portal',()=>gallery(id)));area.append(div);if(typeof AtlasReports!=='undefined')AtlasReports.decorate(id)
 }
 function diagnostic(){
  W().dialog('Administração do site',(box,error)=>{
@@ -206,7 +206,7 @@ async function publishing(quick=false){
 async function init(){
  if(!local)return;
  const b=document.getElementById('atlas-publish');if(!b)return;
- try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;b.hidden=false;b.onclick=()=>publishing(false);const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected);if(typeof AtlasAdmin!=='undefined')AtlasAdmin.init()}catch{}
+ try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;if(typeof AtlasReports!=='undefined')AtlasReports.activate();b.hidden=false;b.onclick=()=>publishing(false);const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected)decorate(selected);if(typeof AtlasAdmin!=='undefined')AtlasAdmin.init()}catch{}
 }
 return {init,decorate,publishTree:()=>publishing(true)};
 })();
