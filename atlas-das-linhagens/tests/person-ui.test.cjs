@@ -31,6 +31,7 @@ assert(profile.querySelector('.atlas-profile-details'));
 assert(buttons.some(n=>n.textContent==='Corrigir vínculos desta família'));
 buttons.find(n=>n.attrs['aria-label']==='Editar Nome completo').click();
 assert.deepEqual(calls.at(-1),['quick','D1','name']);
+const vitalValue=flatten(profile).find(n=>n.className.includes('atlas-editable-value')&&n.children[0]?.textContent==='Nome completo');assert(vitalValue);vitalValue.click();assert.deepEqual(calls.at(-1),['quick','D1','name']);
 buttons.find(n=>n.attrs['aria-label']==='Editar Nascimento').click();
 assert.equal(calls.at(-1)[0],'event');assert.equal(calls.at(-1)[2].tag,'BIRT');
 buttons.find(n=>n.attrs['aria-label']==='Fontes de Nascimento').click();

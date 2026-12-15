@@ -259,6 +259,43 @@ class Test(unittest.TestCase):
             else:
                 with self.assertRaisesRegex(ValueError,'permanente ausente'):
                     app.gen.build(after.replace('1 _ATLASID '+aid+'\n',''),db)
+            # Personal album and portrait use the same general gallery index.
+            photo_raw = encode(after.encode())
+            album = {'id':'ABCD-123','data':encode(pic.getvalue()),'caption':'Álbum','credit':'Acervo','portrait':False}
+            new_portrait = {**album,'caption':'Novo retrato','portrait':True,'makePrimary':True}
+            batch = app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[album,new_portrait]})
+            self.assertIn(INDEX,batch['files'])
+            self.assertNotIn(CAT,batch['files'])
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':batch['plan']})['published'])
+            gallery = json.loads((repo/INDEX).read_text())
+            self.assertEqual(len(gallery),3)
+            self.assertEqual(gallery[0]['caption'],'Novo retrato')
+            self.assertTrue(gallery[0]['portrait'])
+            self.assertEqual((repo/'galeria'/filename).read_bytes(),before)
+            albumfile = next(x['file'] for x in gallery if x['caption']=='Álbum')
+            albumdata = (repo/'galeria'/albumfile).read_bytes()
+            old_profile = gallery[0]['file']
+            # A shared image cannot become one person's primary portrait.
+            with self.assertRaisesRegex(ValueError,'fotografia individual'):
+                app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[{'id':'ABCD-123','existing':filename,'makePrimary':True}]})
+            # Promoting a published album photo changes only the index, not image files.
+            promote = {'id':'ABCD-123','existing':albumfile,'makePrimary':True}
+            change = app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[promote]})
+            self.assertIn(INDEX,change['files'])
+            self.assertFalse(any(f.endswith('.webp') for f in change['files']))
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':change['plan']})['published'])
+            gallery = json.loads((repo/INDEX).read_text())
+            self.assertEqual(len(gallery),3)
+            self.assertEqual(gallery[0]['file'],albumfile)
+            self.assertTrue(gallery[0]['portrait'])
+            self.assertIn(old_profile,[x['file'] for x in gallery])
+            self.assertEqual((repo/'galeria'/albumfile).read_bytes(),albumdata)
+            self.assertTrue(app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[promote]})['unchanged'])
+            self.assertEqual(len(app.gallery({'id':'ABCD-123'})['photos']),3)
+            with self.assertRaisesRegex(ValueError,'não elegível'):
+                app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[{**new_portrait,'id':'ABCD-456'}]})
             # Block catalog orphan, dirty workspace and wrong destination.
             with self.assertRaisesRegex(ValueError,'retiraria'):
                 app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})

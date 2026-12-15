@@ -292,7 +292,7 @@ class Publisher:
             result.append({
                 'file': filename, 'ids': canonical, 'title': item.get('title', ''),
                 'caption': item.get('caption', ''), 'credit': item.get('credit', ''),
-                'portrait': item.get('portrait') is True,
+                'portrait': item.get('portrait') is not False,
                 'people': [people.get(i, {}).get('name', i) for i in canonical]
             })
         ident = req.get('id', '')
@@ -388,7 +388,18 @@ class Publisher:
                 photo = matches[0]
                 ids = photo.get('ids', [])
                 aliases = db.get('legacyIds', {})
-                if ident not in [aliases.get(str(i), str(i)) for i in ids]:
+                canonical = {aliases.get(str(i), str(i)) for i in ids}
+                if item.get('makePrimary') is True:
+                    if canonical != {ident} or item.get('group') is True:
+                        raise ValueError('Somente uma fotografia individual já vinculada pode ser definida como foto de perfil.')
+                    if photo.get('portrait') is not True or gallery[0] is not photo:
+                        photo['portrait'] = True
+                        gallery.remove(photo)
+                        gallery.insert(0, photo)
+                        gallery_changed = True
+                        items.append(f'Foto de perfil — {people[ident]["name"]} (arquivo existente preservado)')
+                    continue
+                if ident not in canonical:
                     photo['ids'] = ids + [ident]
                     gallery_changed = True
                     items.append(f'Vincular fotografia existente — {filename} → {people[ident]["name"]}')
@@ -417,9 +428,16 @@ class Publisher:
                     raise ValueError('Legenda ou crédito excede o limite.')
                 return value.strip()
             changes['galeria/' + filename] = buf.getvalue()
-            gallery.append(dict(file=filename, ids=[ident], title=people[ident]['name'],
-                                caption=info('caption'), credit=info('credit'), portrait=item.get('portrait') is True))
-            items.append(f'Fotografia — {people[ident]["name"]}')
+            primary = item.get('makePrimary') is True
+            if primary and (item.get('portrait') is not True or item.get('group') is True):
+                raise ValueError('A foto principal deve ser um retrato individual.')
+            entry = dict(file=filename, ids=[ident], title=people[ident]['name'],
+                         caption=info('caption'), credit=info('credit'), portrait=item.get('portrait') is True)
+            if primary:
+                gallery.insert(0, entry)
+            else:
+                gallery.append(entry)
+            items.append(f'{"Foto de perfil" if primary else "Fotografia"} — {people[ident]["name"]}')
             gallery_changed = True
         if gallery_changed:
             changes[INDEX] = dump(gallery)
