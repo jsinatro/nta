@@ -47,3 +47,15 @@ test('descendência extensa preserva todos os filhos/netos e continua em novos p
  for(const panel of panels)for(let j=1;j<panel.layers.length;j++)for(const z of panel.layers[j])assert.ok(panel.layers[j-1][z.parent],z.p.id);
  assert.ok(panels.some(x=>x.layers[0][0].p.id===gs[0].id&&x.layers[1][0].p.id===gg.id));
 });
+test('ficha de pesquisa independente do GEDCOM, três páginas em retrato e campos de colaboração',()=>{
+ const pdf=Buffer.from(PDF.createIntake('Pessoa Fictícia',brand)).toString('latin1');
+ assert.match(pdf,/\/Count 3 /);
+ assert.equal([...pdf.matchAll(/\/Subtype \/Widget/g)].length,26);
+ assert.match(pdf,/\/T \(avo_paterno_nome\)/);assert.match(pdf,/\/T \(proprio_nome\)/);
+ assert.match(pdf,/\/T \(outros_parentes\)/);assert.match(pdf,/\/T \(fontes\)/);
+ assert.match(pdf,/USO FAMILIAR PRIVADO/);assert.doesNotMatch(pdf,/R001|@I1@/);
+ const y=name=>Number(pdf.match(new RegExp('\\/T \\('+name+'\\).*?\\/Rect \\[\\d+(?:\\.\\d+)? (\\d+(?:\\.\\d+)?)'))[1]);
+ assert.ok(y('avo_paterno_nome')>y('pai_nome')&&y('pai_nome')>y('proprio_nome'));
+ const generic=Buffer.from(PDF.createIntake('',brand)).toString('latin1');
+ assert.match(generic,/Em busca das suas ra/);
+});

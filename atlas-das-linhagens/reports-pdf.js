@@ -12,7 +12,7 @@ const AtlasReportsPDF=(()=>{
  const fonts={regular:'F1',bold:'F2',display:'F3'};
  function create(m,brand,opts={}){
   if(!brand?.logo||!brand.widths)throw Error('Identidade visual do PDF indisponível.');
-  const generated=opts.generated||new Date().toLocaleDateString('pt-BR'),root=m.root.name,title=m.type==='gift'?'Raízes de '+root:({'profile':'Ficha genealógica','ancestors':'Árvore de ascendência','descendants':'Árvore de descendência','audit':'Caderno de revisão genealógica'})[m.type]||'História familiar';
+  const generated=opts.generated||new Date().toLocaleDateString('pt-BR'),root=m.root.name,title=m.type==='intake'?(root?'Em busca das raízes de '+root:'Em busca das suas raízes'):m.type==='gift'?'Raízes de '+root:({'profile':'Ficha genealógica','ancestors':'Árvore de ascendência','descendants':'Árvore de descendência','audit':'Caderno de revisão genealógica'})[m.type]||'História familiar';
   const pages=[];let p,y,chapter;
   const codes=new Map(m.persons.map((p,i)=>[p.id,'R'+String(i+1).padStart(3,'0')]));
   const code=p=>codes.get(p.id)||'';
@@ -121,6 +121,46 @@ const AtlasReportsPDF=(()=>{
    }
    ensure(25,'Colaboração familiar');para('Inclua apenas dados de terceiros que esteja autorizado(a) a compartilhar. A publicação de informações é uma decisão separada da revisão privada.',9.5);
   }
+  function intake(){
+   const half=CW/2-6,gap=10,quarter=(CW-3*gap)/4;
+   newPage('Suas raízes');heading(title,'Pesquisa de parentesco · colaboração familiar');
+   para('Obrigada por entrar em contato com o Endogamia Barbalhense! Ainda não identificamos como sua família se conecta ao nosso acervo. Vamos descobrir essa história juntos.');
+   para('Preencha apenas o que souber. Não é necessário conhecer todas as datas. Deixe em branco o que for desconhecido; apelidos e locais aproximados também ajudam.');
+   smallTitle('Sua árvore de ascendência');
+   const top=y-8,grandY=top-14,parentsY=grandY-85,selfY=parentsY-85;
+   const xs=Array.from({length:4},(_,i)=>M+i*(quarter+gap)),px=[M,M+half+12],sw=CW*.70,sx=M+(CW-sw)/2;
+   const grandLabels=['Avô paterno','Avó paterna','Avô materno','Avó materna'],grandIds=['avo_paterno','ava_paterna','avo_materno','ava_materna'];
+   // Ascendência ascendente: avós acima, pais no meio e colaborador abaixo.
+   const connect=(x1,y1,x2,y2)=>{const mid=(y1+y2)/2;line(x1,y1,x1,mid);line(x1,mid,x2,mid);line(x2,mid,x2,y2)};
+   for(let i=0;i<4;i++)connect(xs[i]+quarter/2,grandY-8-46,px[Math.floor(i/2)]+half/2,parentsY+8);
+   for(let i=0;i<2;i++)connect(px[i]+half/2,parentsY-8-46,sx+sw/2,selfY+8);
+   for(let i=0;i<4;i++)field(grandLabels[i],grandIds[i]+'_nome',xs[i],grandY,quarter,46,4096);
+   field('Pai','pai_nome',px[0],parentsY,half,46,4096);field('Mãe','mae_nome',px[1],parentsY,half,46,4096);
+   field('Você · nome completo','proprio_nome',sx,selfY,sw,36,4096);
+   y=selfY-64;
+   field('Seu ano ou data de nascimento (opcional)','proprio_nascimento',M,y,half,28);field('Cidade / estado onde nasceu','proprio_local',M+half+12,y,half,28);y-=55;
+   para('Você pode preencher no próprio PDF ou imprimir. Ao terminar, salve uma cópia e devolva pelo mesmo canal. As próximas páginas ajudam a detalhar os nomes acima.',10);
+
+   newPage('Datas e lugares');heading('Conhecendo sua família','Complementos sobre os pais e avós da primeira página.');
+   para('Para cada pessoa, informe o que souber. Se não lembrar o dia ou ano exato, anote uma época aproximada. Deixe o falecimento em branco quando não se aplicar ou for desconhecido.',10.5);
+   const labels=['Pai','Mãe','Avô paterno','Avó paterna','Avô materno','Avó materna'],ids=['pai','mae',...grandIds];
+   for(let i=0;i<labels.length;i++){
+    smallTitle(labels[i]);
+    field('Nascimento (data e local)',ids[i]+'_nascimento',M,y,half,42,4096);
+    field('Falecimento (data e local, se houver)',ids[i]+'_falecimento',M+half+12,y,half,42,4096);
+    y-=71;
+   }
+
+   newPage('Pistas de parentesco');heading('O que mais você lembra?','Cada pequena informação pode ajudar a encontrar a família.');
+   para('Sobrenomes, apelidos, cidades, sítios, povoados, nomes de tios, bisavós e outros parentes podem revelar uma ligação. Se reconhecer alguém no site, escreva o nome ou link.');
+   field('Outros familiares: nome, parentesco e lugar onde viveram','outros_parentes',M,y,CW,92,4096);y-=119;
+   field('Onde sua família vivia? (cidade, bairro, sítio ou comunidade)','lugares',M,y,CW,58,4096);y-=83;
+   field('Histórias, apelidos, casamentos ou possíveis parentes em Barbalha','historias',M,y,CW,78,4096);y-=102;
+   field('Documentos, fotografias ou IDs FamilySearch que você conhece','fontes',M,y,CW,54,4096);y-=76;
+   field('Contato para retorno (opcional)','contato',M,y,CW,25);y-=52;
+   para('Envie fotografias e documentos separadamente, caso queira. Compartilhe somente informações que esteja autorizado(a) a fornecer. Os dados recebidos serão usados para pesquisa e conferência; informações de pessoas vivas não serão publicadas no site.',9.5);
+  }
+  if(m.type==='intake')intake();else{
   newPage('Apresentação');heading(title,m.type==='gift'?'História familiar · edição para conferência':root);
   if(m.type==='gift')para('Um presente para você, em agradecimento pela colaboração com a memória das famílias de Barbalha. Confira os dados e ajude-nos a completar esta história.');
   para(m.persons.length+' pessoas no recorte'+(['gift','ancestors','descendants'].includes(m.type)?' · até '+m.depth+' gerações':'')+' · '+generated,10);
@@ -147,6 +187,7 @@ const AtlasReportsPDF=(()=>{
    para('A falta de registro de falecimento não comprova que a pessoa esteja viva. Verifique as informações antes de enviar correções.',10);
   }
   if(m.form!==false){formPage(false);formPage(true);}
+  }
   // PDF object table / byte offsets, fonts, image and blank interactive text fields.
   const objs=[null],add=b=>{objs.push(b);return objs.length-1},set=(id,b)=>{objs[id]=b},catalog=add(''),pagesObj=add(''),acro=add('');
   const stream=(dict,raw)=>{const a=typeof raw==='string'?bytes(raw):raw,pre=bytes('<< '+dict+' /Length '+a.length+' >>\nstream\n'),post=bytes('\nendstream'),out=new Uint8Array(pre.length+a.length+post.length);out.set(pre);out.set(a,pre.length);out.set(post,pre.length+a.length);return out};
@@ -182,6 +223,7 @@ const AtlasReportsPDF=(()=>{
   const xref=count;push('xref\n0 '+objs.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objs.length+' /Root '+catalog+' 0 R /Info '+info+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   const result=new Uint8Array(count);let at=0;for(const a of chunks){result.set(a,at);at+=a.length}return result;
  }
- return {create};
+ function createIntake(name,brand,opts={}){return create({type:'intake',root:{name:String(name??'').trim()},persons:[],include:true},brand,opts)}
+ return {create,createIntake};
 })();
 if(typeof module!=='undefined')module.exports=AtlasReportsPDF;

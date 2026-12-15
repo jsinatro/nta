@@ -47,9 +47,34 @@ const AtlasReports=(()=>{
    };
   });
  }
+ function openIntake(){
+  if(!enabled)return;
+  W().dialog('Buscar conexão familiar',(box,error,d)=>{
+   box.append(el('p','Crie uma ficha preenchível independente do GEDCOM. Envie a quem ainda não tem conexão identificada com a árvore.','edit-muted'));
+   const form=el('form'),label=el('label','Nome da pessoa (opcional)','edit-field'),name=el('input');
+   name.type='text';name.maxLength=120;name.placeholder='Nome completo ou deixe em branco para uma ficha genérica';label.append(name);
+   const go=el('button','Gerar PDF A4','tool-btn edit-primary');go.type='submit';
+   const result=el('div',undefined,'admin-actions');let url=null;
+   const release=()=>{if(url){URL.revokeObjectURL(url);url=null}};
+   name.oninput=()=>{release();result.replaceChildren();error.textContent=''};
+   d.addEventListener('close',()=>{if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),60000);url=null}});
+   form.append(label,go);box.append(form,result,error);
+   form.onsubmit=e=>{
+    e.preventDefault();release();result.replaceChildren();error.textContent='';
+    try{
+     const pdf=AtlasReportsPDF.createIntake(name.value,AtlasReportBrand);
+     url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+     const slug=name.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,100)||'Familia';
+     const download=el('a','Baixar PDF','tool-btn edit-primary');download.href=url;download.download='Em_busca_das_raizes_'+slug+'.pdf';
+     const view=el('a','Visualizar PDF','tool-btn');view.href=url;view.target='_blank';view.rel='noopener';
+     result.append(el('p','PDF pronto para enviar. Nenhuma pessoa foi cadastrada e nada foi publicado.','edit-muted'),download,view);
+    }catch(err){error.textContent=err.message}
+   };
+  });
+ }
  function decorate(id){
   if(!enabled)return;const area=P.querySelector('.person-header .edit-actions');if(!area||area.querySelector('[data-atlas-report]'))return;
   const b=el('button','Relatórios / PDF','tool-btn');b.type='button';b.dataset.atlasReport='1';b.onclick=()=>open(id);area.append(b);
  }
- return {activate,open,decorate};
+ return {activate,open,openIntake,decorate};
 })();
