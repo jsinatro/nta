@@ -1,3 +1,9 @@
+# Atlas — publicação segura e manutenção do ecossistema
+
+- Fotos/biografias independentes da árvore por padrão; atualização exclusiva da árvore disponível na Administração.
+- O Publicador bloqueia regressões de identidades do mestre e não substitui o catálogo em lotes editoriais; retiradas intencionais de pessoas ainda identificadas exigem revisão exclusiva e quantidade confirmada no servidor.
+- Corrigidos os testes do catálogo atual e a inclusão dos estilos compartilhados no build histórico.
+
 # NTA — Apoio ao desenvolvimento
 
 - Identidade editorial do apoio voluntário modernizada no catálogo, aplicativos web, Linhara portátil e pacotes. Sem alteração de valores, motores ou armazenamento.

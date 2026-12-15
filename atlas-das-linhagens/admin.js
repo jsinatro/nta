@@ -144,7 +144,7 @@ const AtlasAdmin=(()=>{
   const bar=el('section',undefined,'admin-bar');bar.setAttribute('aria-label','Atualizar Endogamia Barbalhense');
   const header=el('div',undefined,'admin-bar-heading');header.append(el('strong','Administrar site'),el('small','Alterações privadas até você publicar.'));
   const actions=el('div',undefined,'admin-bar-actions');
-  actions.append(btn('Corrigir pessoa',guarded(()=>personSearch('Encontrar pessoa',correct))),btn('Adicionar família',guarded(addFamily)),btn('Qualidade do GEDCOM',guarded(()=>AtlasReview.open())),btn('Relatórios e PDFs',guarded(()=>personSearch('Gerar relatório de quem?',id=>AtlasReports.open(id)))),btn('Buscar conexão familiar',()=>AtlasReports.openIntake()),btn('Publicar alterações',guarded(()=>AtlasPublisher.publishAll()),true));
+  actions.append(btn('Corrigir pessoa',guarded(()=>personSearch('Encontrar pessoa',correct))),btn('Adicionar família',guarded(addFamily)),btn('Qualidade do GEDCOM',guarded(()=>AtlasReview.open())),btn('Relatórios e PDFs',guarded(()=>personSearch('Gerar relatório de quem?',id=>AtlasReports.open(id)))),btn('Buscar conexão familiar',()=>AtlasReports.openIntake()),btn('Publicar fotos / biografias',guarded(()=>AtlasPublisher.publishAll()),true),btn('Publicar árvore',guarded(()=>AtlasPublisher.publishTree())));
   bar.append(header,actions);const nav=document.querySelector('.atlas-context');nav?.before(bar);
  }
  return {init};

@@ -369,17 +369,32 @@ class Publisher:
         bios = self.read(BIO)
         gallery = json.loads(self.read(INDEX))
         summary = self.up.catalog_preview(previous, db, bios, gallery)
-        if summary['orphaned']:
+        # Media-only publication never replaces the public projection. The active
+        # GEDCOM is still required to validate the privacy of each selected person.
+        update = req.get('updateTree') is True
+        if update and summary['orphaned']:
             raise ValueError('A atualização retiraria pessoas com conteúdo publicado. Revise os vínculos:\n' +
                              '\n'.join(f'{i} — {k}' for i, k in summary['orphaned']))
-        # Prevent a photo-only edit from silently replacing the public tree.
-        update = req.get('updateTree') is True
+        warning = ''
+        if summary['removed']:
+            if update:
+                check = getattr(self.up, 'missing_master_ids', None)
+                if not callable(check):
+                    raise ValueError('Atualize a cópia oficial do portal para validar retiradas de registros.')
+                missing = check(previous, db, source)
+                if missing:
+                    raise ValueError(f"Publicação da árvore bloqueada: a prévia retiraria {summary['removed']} registro(s); {len(missing)} deles não estão identificados neste GEDCOM mestre. Importe a versão atualizada. Para publicar só fotos ou biografias, desmarque a árvore e gere outra prévia. Os rascunhos permanecem salvos.")
+            else:
+                warning = f'O GEDCOM atual produziria {summary["removed"]} retirada(s) se a árvore fosse atualizada. A árvore pública e seus vínculos serão preservados neste lote; revise o mestre antes de atualizar a árvore.'
         people = db['individuals'] if update else previous['individuals']
         eligible = db['individuals']
+        public_aliases = (db if update else previous).get('legacyIds', {})
         drafts = req.get('bios', [])
         photos = req.get('photos', [])
         if not isinstance(drafts, list) or not isinstance(photos, list) or len(drafts) > 100 or len(photos) > 20:
             raise ValueError('Muitos rascunhos. Publique em lotes menores.')
+        if update and summary['removed'] and (drafts or photos):
+            raise ValueError('Retiradas de registros exigem uma publicação exclusiva da árvore. Desmarque a árvore para publicar somente o conteúdo editorial.')
         changes = {}
         items = []
         if update and (summary['added'] or summary['removed'] or summary['modified'] or
@@ -391,7 +406,7 @@ class Publisher:
         def target(item):
             ident = item.get('id', '')
             if isinstance(ident, str):
-                ident = db.get('legacyIds', {}).get(ident, ident)
+                ident = public_aliases.get(ident, db.get('legacyIds', {}).get(ident, ident))
             if isinstance(ident, str) and ident in eligible and ident not in people and not update:
                 raise ValueError(f'Pessoa {ident} ainda não está no portal. Marque Atualizar a árvore pública e gere outra prévia.')
             if not isinstance(ident, str) or not ID.fullmatch(ident) or ident not in people or ident not in eligible:
@@ -412,7 +427,7 @@ class Publisher:
         gallery_changed = False
         def clear_crop(ident):
             nonlocal gallery_changed
-            aliases = db.get('legacyIds', {})
+            aliases = public_aliases
             for g in gallery:
                 mapping = g.get('portraits', {})
                 for k in list(mapping):
@@ -448,7 +463,7 @@ class Publisher:
                     raise ValueError('A fotografia selecionada não está mais disponível na galeria. Escolha outra.')
                 photo = matches[0]
                 ids = photo.get('ids', [])
-                aliases = db.get('legacyIds', {})
+                aliases = public_aliases
                 canonical = {aliases.get(str(i), str(i)) for i in ids}
                 if item.get('makePrimary') is True:
                     if 'portraitCrop' in item:
@@ -530,14 +545,16 @@ class Publisher:
                     changes[name] = content
                 items.append(f'{len(seo)} página(s)/índice(s) públicos gerados com os dados autorizados.')
         plan_id = secrets.token_urlsafe(32)
-        self.plan = (plan_id, time.monotonic(), head, changes, raw)
-        return {'plan': plan_id, 'tree': update, 'summary': summary, 'publicDiff': public_tree_diff(previous, db) if update else None, 'items': items, 'files': sorted(changes)}
+        self.plan = (plan_id, time.monotonic(), head, changes, raw, summary['removed'] if update else 0)
+        return {'plan': plan_id, 'tree': update, 'summary': summary, 'publicDiff': public_tree_diff(previous, db) if update else None, 'masterWarning': warning, 'items': items, 'files': sorted(changes)}
 
     def publish(self, req):
         plan = self.plan
         if not plan or req.get('plan') != plan[0] or time.monotonic() - plan[1] > 1800:
             raise ValueError('Prévia expirada. Gere outra prévia.')
-        _, _, head, changes, raw = plan
+        _, _, head, changes, raw, removals = plan
+        if removals and (type(req.get('confirmedRemovals')) is not int or req['confirmedRemovals'] != removals):
+            raise ValueError('Confirme explicitamente a quantidade de registros a retirar na prévia exclusiva da árvore.')
         if self.sync() != head:
             self.plan = None
             raise ValueError('O portal mudou desde a prévia. Revise novamente.')

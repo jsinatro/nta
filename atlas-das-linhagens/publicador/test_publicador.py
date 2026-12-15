@@ -337,6 +337,47 @@ class Test(unittest.TestCase):
                 self.assertEqual(face.size,(512,512))
                 self.assertGreater(face.getpixel((256,256))[0],240)
             self.assertEqual((repo/'galeria'/filename).read_bytes(),before)
+            # Regressions: an earlier GEDCOM cannot remove a newer public branch,
+            # but an editorial batch against that older master must retain the live tree.
+            newer = base64.b64decode(photo_raw).decode().replace('0 TRLR',
+                '0 @I909@ INDI\n1 NAME Linhagem /Fictícia/\n1 REFN EXT.909\n1 DEAT Y\n0 TRLR')
+            newer_raw = encode(newer.encode())
+            expansion = app.preview({'gedcom':newer_raw,'updateTree':True})
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':expansion['plan']})['published'])
+            fixed_catalog = (repo/CAT).read_bytes()
+            fixed_head = git(repo,'rev-parse','HEAD')
+            with self.assertRaisesRegex(ValueError,r'1 registro\(s\).*não estão identificados'):
+                app.preview({'gedcom':photo_raw,'updateTree':True})
+            self.assertIsNone(app.plan)
+            self.assertEqual(git(repo,'rev-parse','HEAD'),fixed_head)
+            self.assertEqual((repo/CAT).read_bytes(),fixed_catalog)
+            old_bio = app.person({'id':'0'})['biography']
+            editorial = app.preview({'gedcom':photo_raw,'updateTree':False,
+                'bios':[{'id':'0','text':'Texto editorial fictício.','base':old_bio}]})
+            self.assertFalse(editorial['tree'])
+            self.assertIn('1 retirada',editorial['masterWarning'])
+            self.assertNotIn(CAT,editorial['files'])
+            self.assertIsNone(editorial['publicDiff'])
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':editorial['plan']})['published'])
+            self.assertEqual((repo/CAT).read_bytes(),fixed_catalog)
+            # A deliberate privacy withdrawal retains its permanent ID in the private master.
+            protected = encode(newer.replace('1 REFN EXT.909\n1 DEAT Y',
+                '1 REFN EXT.909\n1 DEAT Y\n1 _LIVING Y').encode())
+            with self.assertRaisesRegex(ValueError,'publicação exclusiva'):
+                app.preview({'gedcom':protected,'updateTree':True,
+                    'bios':[{'id':'0','text':'Outra versão fictícia','base':'Texto editorial fictício.'}]})
+            withdrawal = app.preview({'gedcom':protected,'updateTree':True})
+            self.assertEqual(withdrawal['summary']['removed'],1)
+            with self.assertRaisesRegex(ValueError,'quantidade'):
+                app.publish({'plan':withdrawal['plan']})
+            with self.assertRaisesRegex(ValueError,'quantidade'):
+                app.publish({'plan':withdrawal['plan'],'confirmedRemovals':2})
+            self.assertEqual((repo/CAT).read_bytes(),fixed_catalog)
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':withdrawal['plan'],'confirmedRemovals':1})['published'])
+            self.assertNotIn('EB-EXT-909',json.loads((repo/CAT).read_text())['individuals'])
             # Block catalog orphan, dirty workspace and wrong destination.
             with self.assertRaisesRegex(ValueError,'retiraria'):
                 app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})

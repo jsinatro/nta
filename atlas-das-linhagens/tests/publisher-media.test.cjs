@@ -9,6 +9,7 @@ class Element{
  prepend(n){n.remove();n.parent=this;this.children.unshift(n)}
  after(n){n.remove();n.parent=this.parent;this.parent.children.splice(this.parent.children.indexOf(this)+1,0,n)}
  insertAdjacentElement(_,n){this.after(n)}
+ insertBefore(n,ref){n.remove();n.parent=this;this.children.splice(this.children.indexOf(ref),0,n)}
  replaceWith(n){n.remove();n.parent=this.parent;this.parent.children.splice(this.parent.children.indexOf(this),1,n);this.parent=null}
  replaceChildren(...nodes){for(const n of [...this.children])n.remove();this.append(...nodes)}
  remove(){if(this.parent){this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null}}
@@ -32,8 +33,8 @@ const published=[
  {file:'foto-3.webp',ids:['0','X'],title:'Grupo',caption:'',credit:'Acervo',portrait:false,people:['Pessoa Fictícia','Outra']},
  {file:'foto-4.webp',ids:['X'],title:'Outra pessoa',caption:'',credit:'',portrait:true,people:['Outra']}
 ];
-let dialogAction=null;const dialogs=[],active={id:'tree',bytes:new TextEncoder().encode(ged).buffer};
-const ctx=vm.createContext({console,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,indexedDB,location:{origin:'http://127.0.0.1:8769'},P:profile,selected:'I1',fsTab:'overview',fsActive:()=>true,applyFsTab:()=>{},confirm:()=>true,people:{I1:{name:'Pessoa Fictícia'},I2:{name:'Pessoa Privada'}},document:{getElementById:id=>id==='atlas-publish'?publish:id==='atlas-gallery'?gallery:null},AtlasWorkspace:{el,getActive:()=>active,dialog:(title,build)=>{dialogs.push(title);build(el('div'),el('p'),{close(){}})},submit:(form,box,error,d,fn)=>{dialogAction=fn}},fetch:async(url,opts)=>({ok:true,json:async()=>url==='/api/session'?{token:'fake'}:url==='/api/gallery'?{photos:published,personId:JSON.parse(opts.body).id,personPublished:true}:{} })});
+let dialogAction=null,lastDialog=null;const requests=[],dialogs=[],active={id:'tree',bytes:new TextEncoder().encode(ged).buffer};
+const ctx=vm.createContext({console,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,indexedDB,location:{origin:'http://127.0.0.1:8769'},P:profile,selected:'I1',fsTab:'overview',fsActive:()=>true,applyFsTab:()=>{},confirm:()=>true,people:{I1:{name:'Pessoa Fictícia'},I2:{name:'Pessoa Privada'}},document:{getElementById:id=>id==='atlas-publish'?publish:id==='atlas-gallery'?gallery:null},AtlasAdvanced:{encode64:()=> 'synthetic'},AtlasWorkspace:{el,getActive:()=>active,dialog:(title,build)=>{dialogs.push(title);const box=el('div');lastDialog=box;build(box,el('p'),{close(){},addEventListener(){}})},submit:(form,box,error,d,fn)=>{dialogAction=fn}},fetch:async(url,opts)=>{const body=opts?.body?JSON.parse(opts.body):{};requests.push({url,body});return {ok:true,json:async()=>url==='/api/session'?{token:'fake'}:url==='/api/gallery'?{photos:published,personId:body.id,personPublished:true}:url==='/api/preview'?{tree:body.updateTree,summary:{old:1122,new:1021,removed:101},masterWarning:'Árvore preservada',items:[],files:['galeria/indice.json'],plan:'synthetic'}:{} }}});
 for(const file of ['../crivo-genealogico/engine.js','gedcom.js','editor-model.js','reports-model.js','portrait-crop.js','publisher.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
 vm.runInContext('AtlasPortraitCrop.mount=()=>({load(){},value(){return {x:.25,y:.25,w:.5,h:.5}}})',ctx);
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -55,5 +56,26 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(profile.querySelector('[data-fs-section=photos]').querySelectorAll('.atlas-person-photo-card').length,0);
  assert.equal(profile.querySelector('[data-fs-section=photos]').querySelectorAll('[data-photo-upload]').every(b=>b.disabled),true);
  assert.equal(dialogs.length,1);
+ // An editorial draft with an old requiresTree flag must not auto-select the tree.
+ vm.runInContext('AtlasEdit.missingAtlasIds=()=>[]',ctx);
+ data.photos=[{uid:'edit-1',id:'0',existing:'foto-2.webp',filename:'foto-2.webp',name:'Pessoa Fictícia',requiresTree:true}];
+ await vm.runInContext('AtlasPublisher.publishAll()',ctx);
+ const treeLabel=all(lastDialog).find(n=>n.tag==='label'&&n.textContent.startsWith('Atualizar a árvore'));
+ assert.equal(treeLabel.children[0].checked,false);
+ await all(lastDialog).find(n=>n.tag==='button'&&n.textContent==='Gerar prévia').onclick();
+ const editorial=requests.findLast(r=>r.url==='/api/preview');
+ assert.equal(editorial.body.updateTree,false);
+ assert.equal(editorial.body.photos.length,1);
+ assert.ok(all(lastDialog).some(n=>n.textContent==='A árvore pública não será alterada.'));
+ assert.ok(all(lastDialog).some(n=>n.textContent==='Árvore preservada'));
+ assert.equal(data.photos.length,1);
+ await vm.runInContext('AtlasPublisher.publishTree()',ctx);
+ const tree=all(lastDialog).find(n=>n.tag==='label'&&n.textContent.startsWith('Atualizar a árvore'));
+ assert.equal(tree.children[0].checked,true);
+ await all(lastDialog).find(n=>n.tag==='button'&&n.textContent==='Revisar alterações').onclick();
+ const exclusive=requests.findLast(r=>r.url==='/api/preview');
+ assert.equal(exclusive.body.updateTree,true);
+ assert.equal(exclusive.body.photos.length,0);
+ assert.equal(data.photos.length,1);
  console.log('Publicador: retrato, galeria individual, promoção em rascunho, desfazer e privacidade OK.');
 })().catch(e=>{console.error(e);process.exitCode=1});

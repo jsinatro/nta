@@ -232,7 +232,7 @@ function diagnostic(){
  run(false);
  });
 }
-async function publishing(quick=false,forceTree=false){
+async function publishing(quick=false){
  if(opening)return;opening=true;
  try{
  const status=await api('status',{});if(!status.pending)pendingSnapshot=null;else if(!pendingSnapshot){diagnostic();return}
@@ -243,8 +243,8 @@ async function publishing(quick=false,forceTree=false){
  if(count)box.append(el('p',count+' identificador(es) Atlas atribuído(s) automaticamente e gravado(s) no acervo local.','edit-muted'));
  box.append(button('Baixar GEDCOM mestre atualizado',()=>{const now=active();if(now.id===key)W().download(now.bytes,AtlasAdminModel.masterFilename())}));
  box.append(el('p','Guarde essa versão como mestre para preservar os novos identificadores. O nome inclui a data e a hora de Brasília.','edit-muted'),content,output,actions,error);
- const tree=el('input');tree.type='checkbox';tree.checked=quick||forceTree||(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
- const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);if(quick){l.hidden=true;content.hidden=true;box.append(el('p','Somente o catálogo de falecidos elegíveis será publicado. Fotos e biografias pendentes não entram neste envio.','edit-muted'));}
+ const tree=el('input');tree.type='checkbox';tree.checked=quick;
+ const l=el('label','Atualizar a árvore pública usando o GEDCOM atual (opcional)','edit-field');l.prepend(tree);content.append(l);if(!quick)content.append(el('p','Fotos e biografias são publicadas sem alterar a árvore por padrão. Marque esta opção somente para atualizar deliberadamente o GEDCOM público.','edit-muted'));if(quick){l.hidden=true;content.hidden=true;box.append(el('p','Somente o catálogo de falecidos elegíveis será publicado. Fotos e biografias pendentes não entram neste envio.','edit-muted'));}
  const list=el('div');content.append(list);
  const picked=v=>({key:v.key,bios:v.bios.filter(x=>chosen.has(x.uid)),photos:v.photos.filter(x=>chosen.has(x.uid))});
  const signature=v=>JSON.stringify(v);
@@ -260,7 +260,7 @@ async function publishing(quick=false,forceTree=false){
  for(const [type,items] of [['bios',drafts.bios],['photos',drafts.photos]])for(const item of items){
  const row=el('div',undefined,'edit-actions'),label=el('label',(type==='bios'?'Biografia: ':item.makePrimary?'Foto de perfil: ':item.existing?'Vincular foto: ':'Nova foto: ')+item.name+(item.filename?' — '+item.filename:''));
  const pick=el('input');pick.type='checkbox';pick.checked=chosen.has(item.uid);pick.onchange=()=>{if(pick.checked)chosen.add(item.uid);else chosen.delete(item.uid);render();invalidate()};label.prepend(pick);row.append(label);
- if(item.requiresTree)row.append(el('small','Requer atualização da árvore pública.','edit-muted'));
+ if(item.requiresTree)row.append(el('small','Pessoa ainda não publicada ao criar o rascunho; a prévia verifica a situação atual.','edit-muted'));
  row.append(button('Remover rascunho',async()=>{if(!confirm('Descartar apenas este rascunho local?'))return;try{await change(key,v=>{v[type]=v[type].filter(x=>x.uid!==item.uid)});chosen.delete(item.uid);drafts=await read(key);render();invalidate();if(selected)refreshPersonMedia(selected)}catch(e){error.textContent=e.message}}));list.append(row)
  }}
  render();
@@ -280,10 +280,10 @@ async function publishing(quick=false,forceTree=false){
  const allDrafts=await read(key),snapshot=picked(allDrafts),revision=current.revision,updateTree=tree.checked;
  if(!updateTree&&!snapshot.bios.length&&!snapshot.photos.length)throw Error('Selecione ao menos um rascunho ou a atualização da árvore.');
  if(snapshot.bios.length>100||snapshot.photos.length>20)throw Error('O lote aceita até 100 biografias e 20 fotos/vínculos. Desmarque os excedentes.');
- if(!updateTree&&snapshot.photos.some(x=>x.requiresTree))throw Error('Um item selecionado requer a árvore pública. Marque a atualização ou desmarque o item.');
  const result=await api('preview',{gedcom:AtlasAdvanced.encode64(current.bytes),updateTree,bios:snapshot.bios,photos:snapshot.photos});
  output.replaceChildren();if(result.unchanged){output.append(el('p',result.message));return}
  const s=result.summary;output.append(el('h3','Revisão antes do envio'),el('p',result.tree?'Árvore: '+s.old+' → '+s.new+' pessoas públicas; '+s.added+' novas, '+s.modified+' alteradas, '+s.removed+' removidas. Famílias: '+s.families_old+' → '+s.families_new+'.':'A árvore pública não será alterada.'));
+ if(result.masterWarning)output.append(el('p',result.masterWarning,'edit-error'));
  if(result.publicDiff){
   const groups=[['added','Novas fichas'],['modified','Fichas com dados ou vínculos alterados'],['removed','Fichas a retirar']];
   for(const [kind,label] of groups){const rows=result.publicDiff[kind]||[];if(!rows.length)continue;const section=el('details',undefined,'admin-public-diff');section.open=kind==='modified'&&rows.length<=12;section.append(el('summary',label+' ('+rows.length+')'));for(const row of rows){const line=el('div',undefined,'admin-match-row');line.append(el('strong',row.name));for(const change of row.changes||[])line.append(el('small',change.field+': '+(change.before||'Não informado')+' → '+(change.after||'Não informado')));section.append(line)}output.append(section)}
@@ -295,13 +295,13 @@ async function publishing(quick=false,forceTree=false){
  output.append(el('p','Arquivos autorizados: '+result.files.join(', '),'edit-muted'));
  const review=el('label',' Conferi o conteúdo selecionado, inclusive nomes de terceiros, legendas e fotografias, e autorizo sua divulgação pública.','edit-field'),accepted=el('input');accepted.type='checkbox';review.prepend(accepted);output.append(review);
  let removal=null;
- if(result.tree&&s.removed>0){const warning=el('label',' Confirmo a retirada de '+s.removed+' registro(s) do catálogo público.','edit-field');removal=el('input');removal.type='checkbox';warning.prepend(removal);output.append(el('p','Atenção: a árvore ficará com registros removidos. Confira se este é o GEDCOM mestre correto.','edit-error'),warning)}
+ if(result.tree&&s.removed>0){const warning=el('label','Para confirmar a retirada intencional, digite '+s.removed+' (quantidade de registros).','edit-field');removal=el('input');removal.type='text';removal.inputMode='numeric';removal.placeholder=String(s.removed);warning.append(removal);output.append(el('p','Atenção: a árvore ficará com registros removidos. Confira se este é o GEDCOM mestre correto.','edit-error'),warning)}
  const confirmBtn=button('Confirmar e publicar',async()=>{if(busy)return;error.textContent='';try{
  const now=active(),fresh=await read(key);
  if(now.id!==key||now.revision!==revision||tree.checked!==updateTree||signature(fresh)!==signature(allDrafts)||signature(picked(fresh))!==signature(snapshot))throw Error('O acervo, os rascunhos ou a seleção mudaram. Gere outra prévia.');
- if(!accepted.checked||(removal&&!removal.checked))throw Error('Confirme a revisão de privacidade e, se houver, a retirada de registros.');
+ if(!accepted.checked||(removal&&removal.value.trim()!==String(s.removed)))throw Error('Confirme a revisão de privacidade e, se houver, a retirada de registros.');
  if(!confirm('Confirma publicar estes dados e imagens na internet?'))return;
- setBusy(true);await finish(await api('publish',{plan:result.plan}),snapshot);
+ setBusy(true);await finish(await api('publish',{plan:result.plan,...(removal?{confirmedRemovals:s.removed}:{})}),snapshot);
  }catch(e){error.textContent=e.message}finally{setBusy(false)}},true);output.append(confirmBtn);
  }catch(e){output.replaceChildren();error.textContent=e.message}finally{setBusy(false)}
  },true));
@@ -316,5 +316,5 @@ async function init(){
  const b=document.getElementById('atlas-publish');if(!b)return;
  try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)return;token=(await response.json()).token;if(!token)return;ready=true;if(typeof AtlasReports!=='undefined')AtlasReports.activate();b.hidden=false;b.onclick=()=>publishing(false);const check=button('Administração',diagnostic);check.id='atlas-publication-diagnosis';b.insertAdjacentElement('afterend',check);const g=document.getElementById('atlas-gallery');if(g){g.hidden=false;g.onclick=()=>gallery(selected)}if(typeof selected!=='undefined'&&selected){decorate(selected);applyFsTab(fsTab,false)};if(typeof AtlasAdmin!=='undefined')AtlasAdmin.init()}catch{}
 }
-return {init,decorate,publishTree:()=>publishing(true),publishAll:()=>publishing(false,true)};
+return {init,decorate,publishTree:()=>publishing(true),publishAll:()=>publishing(false)};
 })();

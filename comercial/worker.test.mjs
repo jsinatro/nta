@@ -12,7 +12,7 @@ test('unlicensed active tools denied; legacy and independent project not served'
  for(const route of ['/prisma-genealogico/','/constelacao-genealogica/'])assert.equal((await get(route,true)).status,404);
 });
 test('Atlas license can load exact shared dependencies but not Crivo UI',async()=>{
- for(const route of ['/crivo-genealogico/engine.js?v=6','/nta-nexo-transfer.js?v=1','/account-init.js'])assert.equal((await get(route,true)).status,200);
+ for(const route of ['/crivo-genealogico/engine.js?v=6','/nta-nexo-transfer.js?v=1','/nta-support.css','/nta-return.css','/account-init.js'])assert.equal((await get(route,true)).status,200);
  assert.equal((await get('/crivo-genealogico/app.js',true)).status,403);
  assert.equal((await get('/crivo-genealogico/engine.js')).status,303);
  assert.equal((await get('/nta-nexo-transfer.js')).status,303);

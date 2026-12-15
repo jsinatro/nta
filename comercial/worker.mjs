@@ -125,7 +125,7 @@ async function route(req,env){
  if(!['GET','HEAD'].includes(req.method))return json({error:'Método não permitido.'},405);
  if(path==='/'||path==='/portal'||path==='/portal/'||['/portal.js','/portal.css','/logo.svg'].includes(path)){const target=path==='/'||path==='/portal'||path==='/portal/'?'/portal.html':path;return secure(await env.ASSETS.fetch(new Request(new URL(target,url),req)))}
  if(/[%\\]/.test(path)||path.includes('//'))throw err(404,'Caminho inválido.');
- if(u&&!u.must_change&&['/nta-header.css','/nta-header.js','/nta-theme.js','/account-init.js','/atlas-das-linhagens/data/exemplo.ged'].includes(path))return secure(await env.ASSETS.fetch(req));
+ if(u&&!u.must_change&&['/nta-header.css','/nta-header.js','/nta-theme.js','/nta-support.css','/nta-return.css','/account-init.js','/atlas-das-linhagens/data/exemplo.ged'].includes(path))return secure(await env.ASSETS.fetch(req));
  // Exact shared code dependencies; these do not grant access to another application.
  if(path==='/crivo-genealogico/engine.js'||path==='/nta-nexo-transfer.js'){
   if(!u||u.must_change)return redirect('/');

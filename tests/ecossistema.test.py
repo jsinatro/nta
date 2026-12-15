@@ -1,4 +1,4 @@
-"""Regression checks: exactly four NTA products and standalone Constelação.
+"""Regression checks: current public NTA catalogue, standalone Constelação and historical commercial build.
 Run: python3 tests/ecossistema.test.py (offline; builds only commercial/dist).
 """
 from pathlib import Path
@@ -8,7 +8,8 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APPS = ['atlas-das-linhagens', 'crivo-genealogico', 'nexo-genealogico', 'ponte-genealogica']
+COMMERCIAL_APPS = ['atlas-das-linhagens', 'crivo-genealogico', 'nexo-genealogico', 'ponte-genealogica']
+PUBLIC_CARDS = ['atlas-das-linhagens', 'crivo-genealogico', 'nexo-genealogico', 'fstogedcom', 'constelacao-genealogica']
 
 class Page(HTMLParser):
     def __init__(self, file):
@@ -28,8 +29,10 @@ class Page(HTMLParser):
 class Ecosystem(unittest.TestCase):
     def test_catalog(self):
         p = Page(ROOT / 'index.html')
-        self.assertEqual([x.split('/')[1] for x in p.cards], APPS)
-        self.assertFalse(any('constelacao' in x or 'prisma' in x for x in p.href))
+        self.assertEqual([x.split('/')[1] for x in p.cards], PUBLIC_CARDS)
+        self.assertFalse(any('ponte-genealogica' in x or 'prisma-genealogico' in x for x in p.cards))
+        self.assertIn('./linhara/', p.href)
+        self.assertIn('./linhara/v1.2/', p.href)
 
     def test_standalone(self):
         d = ROOT / 'constelacao-genealogica'
@@ -46,12 +49,12 @@ class Ecosystem(unittest.TestCase):
     def test_commercial_build(self):
         subprocess.run(['node', str(ROOT / 'comercial/build.mjs')], check=True)
         out = ROOT / 'comercial/dist'
-        self.assertEqual(sorted(x.name for x in out.iterdir() if x.is_dir()), sorted(APPS))
+        self.assertEqual(sorted(x.name for x in out.iterdir() if x.is_dir()), sorted(COMMERCIAL_APPS))
         self.assertFalse((out / 'atlas-das-linhagens/sw.js').exists())
         for name in ['atlas-das-linhagens/workspace.js', 'atlas-das-linhagens/preserve.js',
                      'crivo-genealogico/app.js', 'nta-nexo-transfer.js']:
             self.assertIn('window.NTAAccountScope()', (out / name).read_text())
-        for app in APPS:
+        for app in COMMERCIAL_APPS:
             p = Page(out / app / 'index.html')
             for v in p.resources:
                 if not v.startswith(('data:', 'http:', 'https:')):
