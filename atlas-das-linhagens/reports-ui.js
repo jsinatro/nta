@@ -50,7 +50,7 @@ const AtlasReports=(()=>{
  function openIntake(){
   if(!enabled)return;
   W().dialog('Buscar conexão familiar',(box,error,d)=>{
-   box.append(el('p','Crie uma ficha preenchível independente do GEDCOM. Envie a quem ainda não tem conexão identificada com a árvore.','edit-muted'));
+   box.append(el('p','Gere uma ficha genérica preenchível, sem cadastrar o destinatário. Se desejar, personalize com o nome da pessoa.','edit-muted'));
    const form=el('form'),label=el('label','Nome da pessoa (opcional)','edit-field'),name=el('input');
    name.type='text';name.maxLength=120;name.placeholder='Nome completo ou deixe em branco para uma ficha genérica';label.append(name);
    const go=el('button','Gerar PDF A4','tool-btn edit-primary');go.type='submit';
@@ -65,7 +65,7 @@ const AtlasReports=(()=>{
      const pdf=AtlasReportsPDF.createIntake(name.value,AtlasReportBrand);
      url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
      const slug=name.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,100)||'Familia';
-     const download=el('a','Baixar PDF','tool-btn edit-primary');download.href=url;download.download='Em_busca_das_raizes_'+slug+'.pdf';
+     const download=el('a','Baixar PDF','tool-btn edit-primary');download.href=url;download.download=name.value.trim()?'Em_busca_das_raizes_de_'+slug+'.pdf':'Em_busca_das_suas_raizes.pdf';
      const view=el('a','Visualizar PDF','tool-btn');view.href=url;view.target='_blank';view.rel='noopener';
      result.append(el('p','PDF pronto para enviar. Nenhuma pessoa foi cadastrada e nada foi publicado.','edit-muted'),download,view);
     }catch(err){error.textContent=err.message}

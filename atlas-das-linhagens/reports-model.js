@@ -144,7 +144,10 @@ const AtlasReportsModel=(()=>{
  }
  function event(e){return e.length?e.map(x=>esc([x.date,x.place].filter(Boolean).join(' · ')||'Registrado')).join('<br>'):'Não informado'}
  function span(p){const years=e=>e.map(x=>x.date.match(/\b\d{4}\b/g)?.join('–')).filter(Boolean).join(' / ');return [years(p.birth)||'?',years(p.death)||years(p.burial)||(p.dead?'†':'sem óbito registrado')].join(' — ')}
- function card(p,v=''){return '<div class="person"><strong>'+esc(p.name)+'</strong><span>'+esc(span(p))+'</span>'+(v?'<small>'+esc(v)+'</small>':'')+'</div>'}
+ function card(p,v=''){
+  const detail=(label,items,missing)=>items?.length?items.map(e=>'<span>'+esc(label+': '+(e.date||'data não informada'))+'<br>'+esc(e.place||'Local não informado')+'</span>').join(''):'<span>'+esc(label+': '+missing)+'</span>';
+  return '<div class="person"><strong>'+esc(p.name)+'</strong>'+detail('Nasc.',p.birth,'não informado')+detail('Óbito',p.death,p.dead?'data não informada':'sem registro')+(!p.death?.length&&p.burial?.length?detail('Sep.',p.burial,'não informado'):'')+(v?'<small>'+esc(v)+'</small>':'')+'</div>';
+ }
  function render(m,{brand='Endogamia Barbalhense',generated=new Date().toLocaleDateString('pt-BR')}={}){
   const tree=m.type!=='profile'&&m.type!=='audit',title=m.type==='gift'?'Raízes de '+m.root.name:labels[m.type],section=(title,body)=>'<section><h2>'+esc(title)+'</h2>'+body+'</section>';
   const profile=section('Dados da pessoa','<dl><div><dt>Nascimento</dt><dd>'+event(m.root.birth)+'</dd></div><div><dt>Falecimento</dt><dd>'+event(m.root.death)+'</dd></div><div><dt>Sepultamento</dt><dd>'+event(m.root.burial)+'</dd></div><div><dt>Sexo registrado</dt><dd>'+esc(m.root.sex)+'</dd></div></dl>');

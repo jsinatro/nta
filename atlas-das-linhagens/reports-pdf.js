@@ -38,11 +38,33 @@ const AtlasReportsPDF=(()=>{
   function para(s,size=10.5){const ls=wrap(s,CW,size);for(const a of ls){ensure(size*1.5);text(M,y,a,size);y-=size*1.34}y-=7}
   function event(e){return e?.length?e.map(x=>[x.date,x.place].filter(Boolean).join(' · ')||'Registrado').join(' / '):'Não informado'}
   function life(p){const yr=e=>(e||[]).flatMap(x=>x.date?.match(/\b\d{4}\b/g)||[]).join('/'),birth=yr(p.birth),death=yr(p.death)||yr(p.burial);return birth||death?(birth||'?')+' - '+(death||(p.dead?'?':'sem óbito')):p.dead?'Falecimento registrado':'Sem óbito registrado'}
-  function cardLines(p,w){return wrap(p.name,w-15,10.4,'bold')}
+  function compactDate(value){
+   const months=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+   const lookup={january:'jan',february:'fev',march:'mar',april:'abr',may:'mai',june:'jun',july:'jul',august:'ago',september:'set',october:'out',november:'nov',december:'dez',feb:'fev',apr:'abr',aug:'ago',sep:'set',oct:'out',dec:'dez'};
+   return String(value||'').replace(/\b(\d{1,2})(?:\s+de)?\s+([a-zç]+)(?:\s+de)?\s+(\d{4})\b/gi,(original,d,m,a)=>{
+    const month=m.toLowerCase(),i=months.indexOf(lookup[month]||month.slice(0,3));
+    return i>=0&&+d>=1&&+d<=31?d.padStart(2,'0')+'/'+String(i+1).padStart(2,'0')+'/'+a:original;
+   });
+  }
+  function cardData(p,w){
+   const lines=wrap(p.name,w-16,10.4,'bold').map(s=>({s,size:10.4,font:'bold',color:ink,leading:12.4}));
+   const add=(s)=>wrap(s,w-16,9.2).forEach(a=>lines.push({s:a,size:9.2,font:'regular',color:muted,leading:11.2}));
+   const events=(label,items,missing)=>{
+    if(!items?.length){add(label+': '+missing);return}
+    for(const e of items){
+     add(label+': '+(compactDate(e.date)||'data não informada'));
+     add(e.place||'Local não informado');
+    }
+   };
+   events('Nasc.',p.birth,'não informado');
+   events('Óbito',p.death,p.dead?'data não informada':'sem registro');
+   if(!p.death?.length&&p.burial?.length)events('Sep.',p.burial,'não informado');
+   return lines;
+  }
   function treePanel(layout,caption,up){
    const rows=layout.layers,gap=10,unit=(CW+gap)/layout.slots;
    const nodeWidth=(z,j)=>Math.min(j===0?240:232,z.span*unit-gap);
-   const heights=rows.map((r,j)=>Math.max(56,...r.map(z=>{const w=nodeWidth(z,j);return 15+cardLines(z.p,w).length*12.4+wrap(life(z.p),w-15,9).length*11+11})));
+   const heights=rows.map((r,j)=>Math.max(56,...r.map(z=>{const w=nodeWidth(z,j);return 15+cardData(z.p,w).reduce((n,l)=>n+l.leading,0)+12})));
    const head=wrap(caption,CW,15,'bold').length*18+14,total=head+heights.reduce((a,b)=>a+b,0)+(rows.length-1)*24+10,section=up?'Ascendência':'Descendência';
    if(total>H-160)throw Error('Nome ou árvore muito extensa para uma página A4; reduza o recorte ou use a prévia HTML.');
    ensure(total,section);y=block(caption,M,y,CW,15,'bold',green)-6;
@@ -57,7 +79,7 @@ const AtlasReportsPDF=(()=>{
     const ax=a.x+a.w/2,bx=b.x+b.w/2,ay=up?a.t+a.h:a.t,by=up?b.t:b.t+b.h,mid=(ay+by)/2;
     line(ax,ay,ax,mid);line(ax,mid,bx,mid);line(bx,mid,bx,by);
    }
-   for(const j of order)for(const b of boxes[j]){rect(b.x,b.t,b.w,b.h,j===0?pale:white);let ty=b.t+b.h-14;ty=block(b.p.name,b.x+8,ty,b.w-16,10.4,'bold',ink,12.4);block(life(b.p),b.x+8,ty,b.w-16,9,'regular',muted,11);text(b.x+8,b.t+7,code(b.p),7.5,'regular',muted)}
+   for(const j of order)for(const b of boxes[j]){rect(b.x,b.t,b.w,b.h,j===0?pale:white);let ty=b.t+b.h-14;for(const l of cardData(b.p,b.w)){text(b.x+8,ty,l.s,l.size,l.font,l.color);ty-=l.leading}text(b.x+8,b.t+7,code(b.p),7.5,'regular',muted)}
    y+=8;
    const special=rows.flat().filter(z=>z.via&&!/Filiação registrada; natureza não especificada/.test(z.via));
    for(const z of special){const short=z.via.split(' · ').at(-1);const ls=wrap(code(z.p)+' · '+short,CW,9);for(const a of ls){ensure(13,section);text(M,y,a,9,'regular',muted);y-=12}}
@@ -169,7 +191,7 @@ const AtlasReportsPDF=(()=>{
     if(m.intro){smallTitle('Sua ligação familiar');para(m.intro)}
     if(m.form!==false){smallTitle('Como colaborar');para('No final do álbum estão as páginas para corrigir registros ou acrescentar parentes. Você pode preenchê-las no próprio PDF, salvar uma cópia e devolvê-la pelo mesmo canal.');}
    }});
-  if(m.ancestry.length){ensure(26,'Ascendência');para('Na ascendência, pais e avós ficam acima da pessoa de referência. Lacunas indicam pessoas não identificadas ou não incluídas. A natureza da filiação pode precisar de confirmação.',9.5)}
+  if(m.ancestry.length){ensure(42,'Ascendência');para('Na ascendência, pais e avós ficam acima da pessoa de referência. Datas parciais e locais desconhecidos permanecem como registrados; dia e mês não são estimados. Lacunas indicam pessoas não identificadas ou não incluídas.',9.5)}
   if(m.descendants.length){
    newPage('Descendência');heading('Ramos de descendência','O indivíduo aparece acima; filhos e netos ficam nas gerações abaixo.');
    if(m.descendantLayout?.length)m.descendantLayout.forEach((d,i)=>treePanel(d,(i?'Ramo de ':'Descendência de ')+d.layers[0][0].p.name+(d.part?' · continuação':''),false));

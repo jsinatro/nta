@@ -59,3 +59,15 @@ test('ficha de pesquisa independente do GEDCOM, três páginas em retrato e camp
  const generic=Buffer.from(PDF.createIntake('',brand)).toString('latin1');
  assert.match(generic,/Em busca das suas ra/);
 });
+test('diagramas preservam datas completas, locais, datas parciais e distinção entre óbito e sepultamento',()=>{
+ const root={...person,name:'Pessoa Raiz',birth:[{date:'30 de outubro de 1918',place:'Cidade Natal, Ceará, Brasil'}],death:[{date:'2000',place:''}]};
+ const parent={...person,id:'parent',name:'Pessoa Pai',birth:[{date:'aproximadamente 1880',place:''}],death:[],burial:[{date:'1 MAI 1977',place:'Cidade Sepultura'}]};
+ const tree={...data,root,persons:[root,parent],ancestry:[{columns:[[{p:root,slot:0}],[{p:parent,slot:0}],[]]}],form:false};
+ const pdf=Buffer.from(PDF.create(tree,brand)).toString('latin1');
+ assert.match(pdf,/30\/10\/1918/);assert.match(pdf,/Cidade Natal/);assert.match(pdf,/2000/);assert.match(pdf,/aproximadamente 1880/);assert.match(pdf,/01\/05\/1977/);assert.match(pdf,/Cidade Sepultura/);assert.match(pdf,/Local n\\343o informado/);
+ const html=Model.render(tree);assert.match(html,/30 de outubro de 1918/);assert.match(html,/Cidade Natal/);assert.match(html,/Cidade Sepultura/);
+});
+test('modelo genérico é reproduzível sem destinatário nem GEDCOM',()=>{
+ const a=PDF.createIntake('',brand,{generated:'15/12/2026'}),b=PDF.createIntake(undefined,brand,{generated:'15/12/2026'});
+ assert.deepEqual(a,b);assert.doesNotMatch(Buffer.from(a).toString('latin1'),/Aline Saraiva|Vicente Daniel/);
+});
