@@ -25,7 +25,7 @@ class TestAdmin(unittest.TestCase):
                 with urlopen(req,timeout=3) as res:return res.status,res.read()
             except HTTPError as e:return e.code,e.read()
         try:
-            for path in ['/atlas-das-linhagens/admin.js','/atlas-das-linhagens/admin-model.js','/atlas-das-linhagens/admin.css','/atlas-das-linhagens/reports-model.js','/atlas-das-linhagens/reports-ui.js','/nexo-genealogico/','/nexo-genealogico/batch.js','/crivo-genealogico/engine.js','/nta-nexo-transfer.js']:
+            for path in ['/atlas-das-linhagens/admin.js','/atlas-das-linhagens/admin-model.js','/atlas-das-linhagens/admin.css','/atlas-das-linhagens/reports-model.js','/atlas-das-linhagens/reports-ui.js','/atlas-das-linhagens/reports-brand.js','/atlas-das-linhagens/reports-pdf.js','/nexo-genealogico/','/nexo-genealogico/batch.js','/crivo-genealogico/engine.js','/nta-nexo-transfer.js']:
                 self.assertEqual(get(path)[0],200,path)
             for path in ['/atlas-das-linhagens/publicador/server.py','/atlas-das-linhagens/data/catalogo-publico.json','/nexo-genealogico/tests/batch.test.js','/nta-nexo-transfer.js/../README.md','/README.md']:
                 self.assertEqual(get(path)[0],404,path)

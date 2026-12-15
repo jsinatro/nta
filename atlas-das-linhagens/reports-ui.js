@@ -15,23 +15,34 @@ const AtlasReports=(()=>{
    const depthLabel=el('label','Gerações (incluindo a pessoa selecionada)','edit-field'),depth=el('select');depthLabel.append(depth);for(let i=2;i<=10;i++)depth.add(new Option(String(i),String(i)));depth.value='5';
    const include=el('input');include.type='checkbox';const privacy=el('label',' Incluir pessoas vivas ou sem óbito registrado (somente para uso privado).','admin-check');privacy.prepend(include);
    const review=el('input');review.type='checkbox';const reviewLabel=el('label',' Acrescentar pendências da pessoa ao álbum.','admin-check');reviewLabel.prepend(review);
+   const formFields=el('input');formFields.type='checkbox';formFields.checked=true;const fieldsLabel=el('label',' Incluir duas páginas preenchíveis para receber correções e novos parentes.','admin-check');fieldsLabel.prepend(formFields);
+   const result=el('div',undefined,'admin-actions');
+   let url=null;const release=()=>{if(url){URL.revokeObjectURL(url);url=null}};d.addEventListener('close',()=>{if(url){const old=url;setTimeout(()=>URL.revokeObjectURL(old),60000);url=null}});
    const note=el('p','O PDF comum contém apenas pessoas com óbito/sepultamento registrado. Não envia dados ao site.','edit-muted');
-   const go=el('button','Gerar prévia do PDF','tool-btn edit-primary');go.type='submit';
-   const sync=()=>{depthLabel.hidden=!['gift','ancestors','descendants'].includes(type.value);reviewLabel.hidden=type.value!=='gift';note.textContent=include.checked?'A prévia conterá informações privadas. Confira os dados e obtenha autorização antes de compartilhar.':'O relatório exclui vivos, pessoas sem registro de óbito e registros protegidos. Nada será publicado.'};type.onchange=sync;include.onchange=sync;sync();
-   form.append(typeLabel,depthLabel,privacy,reviewLabel,note,go);box.append(form,error);
+   const go=el('button','Gerar PDF A4','tool-btn edit-primary');go.type='submit';
+   const sync=()=>{depthLabel.hidden=!['gift','ancestors','descendants'].includes(type.value);reviewLabel.hidden=type.value!=='gift';note.textContent=include.checked?'A prévia conterá informações privadas. Confira os dados e obtenha autorização antes de compartilhar.':'O relatório exclui vivos, pessoas sem registro de óbito e registros protegidos. Nada será publicado.'};const invalidate=()=>{release();result.replaceChildren();error.textContent='';sync()};type.onchange=invalidate;include.onchange=invalidate;depth.onchange=invalidate;review.onchange=invalidate;formFields.onchange=invalidate;sync();
+   form.append(typeLabel,depthLabel,privacy,reviewLabel,fieldsLabel,note,go);box.append(form,result,error);
    form.onsubmit=e=>{
-    e.preventDefault();error.textContent='';
+    e.preventDefault();error.textContent='';result.replaceChildren();release();
     if(W().getActive()!==item||W().isBusy()){error.textContent='O acervo mudou ou está ocupado. Reabra o relatório.';return}
     try{
-     const text=decodeAtlasGedcom(item.bytes),options={type:type.value,depth:Number(depth.value),include:include.checked,review:review.checked};
+     const text=decodeAtlasGedcom(item.bytes),options={type:type.value,depth:Number(depth.value),include:include.checked,review:review.checked,form:formFields.checked};
      const audit=options.type==='audit'||options.type==='gift'&&options.review?AtlasAudit.inspect(text,people):null;
-     const model=AtlasReportsModel.make(Crivo,text,id,options,audit),html=AtlasReportsModel.render(model);
-     const preview=window.open('','_blank');if(!preview)throw Error('O navegador bloqueou a prévia. Permita janelas pop-up para o Atlas e tente novamente.');
+     const model=AtlasReportsModel.make(Crivo,text,id,options,audit);
      try{
-      preview.opener=null;preview.document.open();preview.document.write(html);preview.document.close();
-      const print=preview.document.getElementById('print');if(print)print.onclick=()=>preview.print();
-     }catch(err){preview.close();throw err}
-     d.close();
+      const pdf=AtlasReportsPDF.create(model,AtlasReportBrand);
+      url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+      const slug=people[id].name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,100)||'Relatorio';
+      const download=el('a','Baixar PDF','tool-btn edit-primary');download.href=url;download.download='Endogamia_'+slug+'.pdf';
+      const view=el('a','Visualizar PDF','tool-btn');view.href=url;view.target='_blank';view.rel='noopener';
+      const label=el('p','PDF pronto. Confira o arquivo antes de compartilhar.','edit-muted');result.append(label,download,view);
+     }catch(pdfError){
+      error.textContent=pdfError.message;
+      const fallback=el('button','Abrir prévia HTML (impressão alternativa)','tool-btn');fallback.type='button';fallback.onclick=()=>{
+       const html=AtlasReportsModel.render(model),preview=window.open('','_blank');if(!preview){error.textContent='O navegador bloqueou a prévia.';return}
+       preview.opener=null;preview.document.open();preview.document.write(html);preview.document.close();const print=preview.document.getElementById('print');if(print)print.onclick=()=>preview.print();
+      };result.append(fallback,el('p','A impressão alternativa não contém campos digitais preenchíveis.','edit-muted'));
+     }
     }catch(err){error.textContent=err.message}
    };
   });
