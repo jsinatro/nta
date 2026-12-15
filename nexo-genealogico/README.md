@@ -82,3 +82,32 @@ A v0.1 não substitui a verificação documental humana. O Nexo conserva referê
 O Atlas pode preparar uma cópia do mestre para o Nexo, sem exportação e reimportação manual desse arquivo. Abra o Nexo no mesmo navegador/origem, clique em **Usar árvore enviada pelo Atlas**, e importe o ramo complementar normalmente. Após a validação, use **Entregar resultado ao Atlas**. O Atlas confere a revisão, a identidade da coleção e o hash da cópia recebida antes da autorização final. Nenhuma árvore é gravada pelo Nexo diretamente; o Atlas guarda sua versão anterior e anexos. Se a árvore mudou, reinicie a mesclagem a partir da revisão atual. O resultado também pode ser exportado em GEDCOM como antes.
 
 A troca usa uma caixa local temporária (24 horas de validade; remoção quando encerrada ou consultada após expirar). Não há envio de dados por rede. Arquivos de sessão e relatórios são privados. A integração não requer credenciais, nem altera o mecanismo de mesclagem ou os relatórios existentes.
+
+
+## Modo simples (0.3) — conexão em lote
+
+Abra `simples.html` pelo botão **Modo simples**. Selecione um mestre
+e vários complementos. Os arquivos permanecem locais; o processamento usa
+um Web Worker e a exportação é uma nova cópia.
+
+- Fusão de pessoas por um identificador FamilySearch explícito e único
+  em cada origem (`_FSFTID`, `_FSID`, REFN tipado ou nota integral
+  `FamilySearch ID: ...`, inclusive nota compartilhada do Gramps).
+- Indivíduos com IDs distintos, múltiplos IDs ou sexo incompatível não
+  são fundidos automaticamente. Homônimos continuam separados.
+- Famílias: ID familiar coincidente, com papéis compatíveis; na ausência
+  de um ID, casal já identificado e filho ou data de união coincidente,
+  sem candidatos concorrentes.
+- Identificadores do mestre são mantidos; novos XREFs são gerados sem
+  colisão. Eventos divergentes são registrados como alternativas.
+- Fontes com XREF reutilizado ficam preservadas como candidatos, sem
+  atribuir o documento errado às citações. O relatório permite revisão.
+- Vínculos complementares que participam de um ciclo são suspensos,
+  com as referências originais mantidas em extensões documentais.
+  Ciclo remanescente no mestre ou erro estrutural bloqueia exportação.
+- O relatório JSON privado guarda o mapa de IDs, decisões e pendências.
+  Nenhum GEDCOM real integra os testes públicos.
+
+O modo avançado continua disponível para fusões manuais, recortes e
+integração Atlas. O modo simples aceita GEDCOM 5.5 ou 5.5.1 UTF-8
+da mesma versão; não publica dados nem substitui o mestre automaticamente.
