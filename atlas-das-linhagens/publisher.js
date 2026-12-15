@@ -12,7 +12,7 @@ async function api(path,body){
 function active(){const a=W().getActive();if(!a||a.demo||!a.bytes)throw Error('Abra ou importe o GEDCOM mestre do Endogamia (não o exemplo).');return a}
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('nta-atlas-publicador-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function read(key){const d=await db();try{return await new Promise((resolve,reject)=>{const r=d.transaction('drafts').objectStore('drafts').get(key);r.onsuccess=()=>resolve(r.result||{key,bios:[],photos:[]});r.onerror=()=>reject(r.error)})}finally{d.close()}}
-async function change(key,fn){const d=await db();try{await new Promise((resolve,reject)=>{const t=d.transaction('drafts','readwrite'),s=t.objectStore('drafts'),r=s.get(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Rascunho não salvo.'));r.onsuccess=()=>{const v=r.result||{key,bios:[],photos:[]};fn(v);s.put(v)}})}finally{d.close()}}
+async function change(key,fn){const d=await db();try{await new Promise((resolve,reject)=>{const t=d.transaction('drafts','readwrite'),s=t.objectStore('drafts'),r=s.get(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Rascunho não salvo.'));r.onsuccess=()=>{const v=r.result||{key,bios:[],photos:[]};try{fn(v);s.put(v)}catch(e){reject(e);t.abort()}}})}finally{d.close()}}
 function ident(a,id){const f=AtlasEdit.fields(decodeAtlasGedcom(a.bytes),id);if(f.familySearchId==='KZJS-B46')return '0';if(f.bookId)return 'EB-'+f.bookId.replace(/\./g,'-');if(f.atlasId){if(!AtlasEdit.validAtlas(f.atlasId))throw Error('ID Atlas inválido. Revise o GEDCOM mestre.');return f.atlasId}if(AtlasEdit.validFs(f.familySearchId))return f.familySearchId;throw Error('Identificador permanente ausente. Gere os IDs no Atlas.')}
 async function ensureIdentities(){
  const a=active(),ids=AtlasEdit.missingAtlasIds(AtlasEdit.parse(decodeAtlasGedcom(a.bytes)));
@@ -46,11 +46,12 @@ async function person(id,kind,requiresTree=false){
  W().dialog(primary?'Alterar foto de perfil':'Adicionar foto à galeria',(box,error,d)=>{
  box.append(el('p',name+' · a foto ficará na galeria da pessoa e, após publicação, também na galeria geral. Use somente fotos autorizadas, sem pessoas protegidas.','edit-muted'));
  const form=el('form'),file=W().field(form,'Escolher fotografia (JPG, PNG ou WebP)','photo','','file');file.accept='image/jpeg,image/png,image/webp';file.required=true;
- const preview=el('img',undefined,'atlas-upload-preview');preview.hidden=true;preview.alt='Prévia da fotografia';form.append(preview);
- let url='';file.onchange=()=>{if(url)URL.revokeObjectURL(url);const f=file.files[0];url=f?URL.createObjectURL(f):'';preview.hidden=!url;if(url)preview.src=url;else preview.removeAttribute('src')};d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url)},{once:true});
- const caption=W().field(form,'Legenda / contexto','caption'),credit=W().field(form,'Crédito / procedência','credit'),portrait=W().field(form,'Definir como foto principal do perfil (retrato individual)','portrait',primary,'checkbox');
+ const preview=el('img',undefined,'atlas-upload-preview');preview.hidden=true;preview.alt='Fotografia completa';form.append(preview);
+ const caption=W().field(form,'Legenda / contexto','caption'),credit=W().field(form,'Crédito / procedência','credit'),portrait=W().field(form,'Definir como foto principal do perfil','portrait',primary,'checkbox');
+ const cropHost=el('div',undefined,'atlas-crop-host'),cropper=AtlasPortraitCrop.mount(cropHost);form.append(cropHost);cropHost.hidden=!portrait.checked;
+ let url='';file.onchange=()=>{if(url)URL.revokeObjectURL(url);const f=file.files[0];url=f?URL.createObjectURL(f):'';preview.hidden=!url||portrait.checked;if(url)preview.src=url;else preview.removeAttribute('src');cropper.load(url)};portrait.onchange=()=>{cropHost.hidden=!portrait.checked;preview.hidden=!url||portrait.checked};d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url)},{once:true});
  caption.maxLength=1000;credit.maxLength=1000;
- W().submit(form,box,error,d,async()=>{const f=file.files[0];if(!f||f.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('Escolha uma fotografia JPG, PNG ou WebP de até 10 MB.');if(W().getActive()?.id!==key)throw Error('O acervo mudou. Reabra a ficha.');requirePhotoPerson(active(),id);const data=AtlasAdvanced.encode64(await f.arrayBuffer());await change(key,v=>v.photos.push({id:publicId,data,caption:caption.value,credit:credit.value,portrait:portrait.checked,makePrimary:portrait.checked,uid:crypto.randomUUID(),name,filename:f.name,mime:f.type,requiresTree}));refreshPersonMedia(id)},primary?'Salvar foto de perfil':'Salvar foto na galeria');
+ W().submit(form,box,error,d,async()=>{const f=file.files[0];if(!f||f.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error('Escolha uma fotografia JPG, PNG ou WebP de até 10 MB.');if(W().getActive()?.id!==key)throw Error('O acervo mudou. Reabra a ficha.');requirePhotoPerson(active(),id);const usePortrait=portrait.checked,portraitCrop=usePortrait?cropper.value():null,captionText=caption.value,creditText=credit.value;const data=AtlasAdvanced.encode64(await f.arrayBuffer());await change(key,v=>v.photos.push({id:publicId,data,caption:captionText,credit:creditText,portrait:usePortrait,makePrimary:usePortrait,...(usePortrait?{portraitCrop}:{}),uid:crypto.randomUUID(),name,filename:f.name,mime:f.type,requiresTree}));refreshPersonMedia(id)},primary?'Salvar foto de perfil':'Salvar foto na galeria');
  });
  }
  }catch(e){notice(e.message)}
@@ -119,13 +120,27 @@ function inspectPhoto(photo){
  if(photo.people?.length)box.append(el('p','Pessoas vinculadas: '+photo.people.join(', '),'edit-muted'));
  });
 }
-async function promote(id,photo,key,publicId){
- if(!confirm('Definir esta fotografia individual como o retrato principal? A foto anterior permanecerá na galeria.'))return;
+async function promote(id,photo,key,publicId,stage=null){
  try{
  if(active().id!==key)throw Error('O acervo mudou. Reabra a ficha.');
  requirePhotoPerson(active(),id);
- await change(key,v=>{v.photos=v.photos.filter(x=>!(x.id===publicId&&x.existing===photo.file&&x.makePrimary));v.photos.push({id:publicId,existing:photo.file,filename:photo.file,makePrimary:true,uid:crypto.randomUUID(),name:people[id]?.name||id})});
+ const source=stage&&!stage.existing?stage:photo,initial=stage?.portraitCrop||photo.portraits?.[publicId]?.crop;
+ W().dialog('Enquadrar foto de perfil',(box,error,d)=>{
+ const form=el('form'),cropHost=el('div',undefined,'atlas-crop-host'),cropper=AtlasPortraitCrop.mount(cropHost,initial);
+ form.append(cropHost);cropper.load(photoURL(source),initial);
+ box.append(el('p','O retrato é separado da fotografia original. A galeria continua exibindo a imagem completa.','edit-muted'));
+ box.append(button('Enviar outra foto de perfil',()=>{d.close();person(id,'portrait')}));
+ W().submit(form,box,error,d,async()=>{
+ if(active().id!==key)throw Error('O acervo mudou. Reabra a ficha.');
+ requirePhotoPerson(active(),id);
+ const portraitCrop=cropper.value();
+ await change(key,v=>{
+  if(stage&&!stage.existing){const upload=v.photos.find(x=>x.uid===stage.uid);if(!upload)throw Error('O rascunho não está mais disponível.');Object.assign(upload,{portrait:true,makePrimary:true,portraitCrop});}
+  else {v.photos=v.photos.filter(x=>!(x.id===publicId&&x.existing===photo.file&&x.makePrimary));v.photos.push({id:publicId,existing:photo.file,filename:photo.file,makePrimary:true,portraitCrop,uid:crypto.randomUUID(),name:people[id]?.name||id});}
+ });
  refreshPersonMedia(id);
+ },'Salvar enquadramento');
+ });
  }catch(e){notice(e.message)}
 }
 async function refreshPersonMedia(id){
@@ -137,10 +152,14 @@ async function refreshPersonMedia(id){
  const [result,draft]=await Promise.all([api('gallery',{id:candidate}),read(key)]);
  if(!valid()||W().getActive()?.id!==key)return;
  const publicId=result.personId||candidate,photos=publicId?result.photos.filter(p=>p.ids.includes(publicId)):[],pending=publicId?draft.photos.filter(p=>p.id===publicId||p.id===candidate):[];
- const publishedPrimary=photos.find(p=>p.portrait),stagedPrimary=[...pending].reverse().find(p=>p.makePrimary||(!p.existing&&p.portrait&&!publishedPrimary));
+ const publishedPrimary=photos.find(p=>p.portraits?.[publicId])||photos.find(p=>p.portrait),stagedPrimary=[...pending].reverse().find(p=>p.makePrimary||(!p.existing&&p.portrait&&!publishedPrimary));
  const main=stagedPrimary||publishedPrimary;
  avatar.querySelector('.atlas-avatar-picture')?.remove();
- if(main){const image=mediaImage(main);image.className='atlas-avatar-picture';avatar.prepend(image)}
+ if(main){
+ const framed=el('span',undefined,'atlas-avatar-picture'),publishedCrop=!stagedPrimary&&main.portraits?.[publicId],image=mediaImage(publishedCrop?{file:publishedCrop.file,title:main.title}:main);
+ framed.append(image);if(stagedPrimary?.portraitCrop)AtlasPortraitCrop.place(image,stagedPrimary.portraitCrop);avatar.prepend(framed);
+ avatar.onclick=()=>{const original=stagedPrimary?.existing?photos.find(p=>p.file===stagedPrimary.existing):main;if(original)promote(id,original,key,publicId,stagedPrimary||null);else person(id,'portrait')};
+ }else avatar.onclick=()=>person(id,'portrait');
  avatar.classList.toggle('atlas-avatar-staged',!!stagedPrimary);
  avatar.title=eligible?'Alterar foto de perfil':'Ficha privada — fotos do portal não disponíveis';
  avatar.disabled=!eligible;
@@ -159,7 +178,7 @@ async function refreshPersonMedia(id){
  if(promotion)body.append(el('span','Novo retrato · rascunho','atlas-media-label'));
  body.append(el('strong',photo.caption||photo.title||photo.filename||'Fotografia'));
  if(photo.credit)body.append(el('small','Crédito: '+photo.credit));
- if(!stage&&eligible&&!primary&&new Set(photo.ids).size===1&&!pending.some(p=>p.makePrimary&&p.existing===photo.file))body.append(button('Definir como foto de perfil',()=>promote(id,photo,key,publicId)));
+ if(eligible&&(!stage||!stage.existing))body.append(button(primary||promotion?'Enquadrar foto de perfil':'Definir como foto de perfil',()=>promote(id,photo,key,publicId,stage||promotion||null)));
  if(stage||promotion)body.append(button('Descartar rascunho',async()=>{if(!confirm('Descartar apenas esta alteração local?'))return;try{await change(key,v=>{v.photos=v.photos.filter(x=>x.uid!==(stage||promotion).uid)});refreshPersonMedia(id)}catch(e){notice(e.message)}}));
  card.append(body);grid.append(card);
  }
@@ -271,7 +290,7 @@ async function publishing(quick=false,forceTree=false){
  }
  for(const item of result.items)output.append(el('p',item));
  for(const item of snapshot.bios){const details=el('details'),summary=el('summary','Revisar texto: '+item.name),pre=el('pre',item.text);pre.style.whiteSpace='pre-wrap';details.append(summary,pre);output.append(details)}
- for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src=item.existing?'/api/gallery-image/'+encodeURIComponent(item.existing):'data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img);if(item.makePrimary)details.append(el('p','Definir como retrato principal. A foto anterior continuará na galeria.'));if(item.existing)details.append(el('p','Vínculo com arquivo existente; sem novo upload.'+(item.group?' Classificar como foto de grupo.':'')));else details.append(el('p',item.caption),el('p',item.credit));output.append(details)}
+ for(const item of snapshot.photos){const details=el('details'),summary=el('summary','Revisar foto: '+item.name),img=el('img');img.src=item.existing?'/api/gallery-image/'+encodeURIComponent(item.existing):'data:'+( ['image/jpeg','image/png','image/webp'].includes(item.mime)?item.mime:'image/jpeg')+';base64,'+item.data;img.alt='Foto a publicar';img.style.maxWidth='100%';img.style.maxHeight='240px';details.append(summary,img);if(item.portraitCrop){const circle=el('div',undefined,'atlas-crop-review'),face=el('img');face.src=img.src;face.alt='Retrato enquadrado';circle.append(face);AtlasPortraitCrop.place(face,item.portraitCrop);details.append(el('p','Retrato de perfil (somente o enquadramento):'),circle)}if(item.makePrimary)details.append(el('p','Definir como retrato principal. A foto anterior continuará na galeria.'));if(item.existing)details.append(el('p','Vínculo com arquivo existente; sem novo upload.'+(item.group?' Classificar como foto de grupo.':'')));else details.append(el('p',item.caption),el('p',item.credit));output.append(details)}
 
  output.append(el('p','Arquivos autorizados: '+result.files.join(', '),'edit-muted'));
  const review=el('label',' Conferi o conteúdo selecionado, inclusive nomes de terceiros, legendas e fotografias, e autorizo sua divulgação pública.','edit-field'),accepted=el('input');accepted.type='checkbox';review.prepend(accepted);output.append(review);

@@ -296,6 +296,47 @@ class Test(unittest.TestCase):
             self.assertEqual(len(app.gallery({'id':'ABCD-123'})['photos']),3)
             with self.assertRaisesRegex(ValueError,'não elegível'):
                 app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[{**new_portrait,'id':'ABCD-456'}]})
+            # Crop a shared archive photo separately for two people: the original remains byte-exact.
+            crop = {'x':.2,'y':.1,'w':.5,'h':.5}
+            other_crop = {'x':.4,'y':.4,'w':.4,'h':.4}
+            edits = [{'id':'ABCD-123','existing':filename,'makePrimary':True,'portraitCrop':crop},
+                     {'id':'ABCD-789','existing':filename,'makePrimary':True,'portraitCrop':other_crop}]
+            for bad in ({'x':.9,'y':.1,'w':.5,'h':.5},{'x':.1,'y':.1,'w':.7,'h':.2},{'x':True,'y':0,'w':.5,'h':.5}):
+                with self.assertRaisesRegex(ValueError,'Enquadramento|retrato'):
+                    app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[{**edits[0],'portraitCrop':bad}]})
+            with self.assertRaisesRegex(ValueError,'não elegível'):
+                app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[{**edits[0],'id':'ABCD-456'}]})
+            change=app.preview({'gedcom':photo_raw,'updateTree':False,'photos':edits})
+            self.assertIn('galeria/retrato-ABCD-123.webp',change['files'])
+            self.assertIn('galeria/retrato-ABCD-789.webp',change['files'])
+            self.assertNotIn('galeria/'+filename,change['files'])
+            self.assertNotIn(CAT,change['files'])
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':change['plan']})['published'])
+            gallery=json.loads((repo/INDEX).read_text())
+            self.assertEqual(len(gallery),3)
+            shared=next(g for g in gallery if g['file']==filename)
+            self.assertEqual(shared['portraits']['ABCD-123']['crop'],crop)
+            self.assertEqual(shared['portraits']['ABCD-789']['crop'],other_crop)
+            self.assertEqual((repo/'galeria'/filename).read_bytes(),before)
+            self.assertEqual(Image.open(io.BytesIO(app.gallery_photo('retrato-ABCD-123.webp'))).size,(512,512))
+            self.assertEqual(app.gallery({'id':'ABCD-123'})['photos'][-1]['portraits']['ABCD-123']['crop'],crop)
+            # A new tall photo retains its original dimensions; only the derived portrait is square.
+            tall=io.BytesIO();im=Image.new('RGB',(100,200),'blue');im.paste('red',(20,20,60,60));im.save(tall,'PNG')
+            new={**new_portrait,'data':encode(tall.getvalue()),'caption':'Foto vertical','portraitCrop':{'x':.2,'y':.1,'w':.4,'h':.2}}
+            plan=app.preview({'gedcom':photo_raw,'updateTree':False,'photos':[new]})
+            with patch('pathlib.Path.home',return_value=home):
+                self.assertTrue(app.publish({'plan':plan['plan']})['published'])
+            gallery=json.loads((repo/INDEX).read_text())
+            self.assertEqual(len(gallery),4)
+            with Image.open(repo/'galeria'/gallery[0]['file']) as original:
+                self.assertEqual(original.size,(100,200))
+            self.assertNotIn('ABCD-123',next(g for g in gallery if g['file']==filename)['portraits'])
+            self.assertIn('ABCD-789',next(g for g in gallery if g['file']==filename)['portraits'])
+            with Image.open(repo/'galeria'/'retrato-ABCD-123.webp') as face:
+                self.assertEqual(face.size,(512,512))
+                self.assertGreater(face.getpixel((256,256))[0],240)
+            self.assertEqual((repo/'galeria'/filename).read_bytes(),before)
             # Block catalog orphan, dirty workspace and wrong destination.
             with self.assertRaisesRegex(ValueError,'retiraria'):
                 app.preview({'gedcom':encode(GED.replace('1 DEAT Y\n0 @I3@','1 _LIVING Y\n0 @I3@').encode()),'updateTree':True})

@@ -31,6 +31,7 @@ ID = re.compile(r'(?:0|[A-Z0-9]+-[A-Z0-9]+|EB-(?:[0-9]+(?:-[A-Z0-9]+)*|EXT-[0-9]
 ORIGIN = f'http://127.0.0.1:{PORT}'
 SEO_ALLOWED = re.compile(r'(?:sitemap\.xml|seo-manifest\.json|metodologia\.html|blog/rss\.xml|(?:blog/[a-z0-9-]+|pessoas/[A-Za-z0-9-]+|familias/[a-z0-9-]+|tag/[a-z0-9-]+|[a-z0-9-]+)/index\.html)')
 PHOTO = re.compile(r'[A-Za-z0-9-]+\.webp')
+PORTRAIT = re.compile(r'retrato-[A-Z0-9-]+\.webp')
 STATIC = re.compile(r'(?:index\.html|[a-zA-Z0-9-]+\.(?:js|css|svg)|data/exemplo\.ged)')
 # Fixed public-code paths only; no arbitrary filesystem access, source trees, or private GEDCOMs.
 NTA_ROOT = ROOT.parent
@@ -48,6 +49,35 @@ SHARED_STATIC = frozenset({
 
 def dump(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2).encode('utf-8')
+
+
+def crop_portrait(data, crop):
+    """Validate normalized coordinates, then derive a square without changing the source."""
+    import math
+    from PIL import Image, ImageOps
+    if not isinstance(crop, dict) or set(crop) != {'x', 'y', 'w', 'h'} or any(
+            type(v) not in (int, float) or not 0 <= v <= 1 or not math.isfinite(v) for v in crop.values()):
+        raise ValueError('Enquadramento do retrato inválido.')
+    x, y, w, h = (crop[k] for k in ('x', 'y', 'w', 'h'))
+    if not (0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1
+            and x+w <= 1.000001 and y+h <= 1.000001):
+        raise ValueError('Enquadramento fora da fotografia.')
+    Image.MAX_IMAGE_PIXELS = 30_000_000
+    with Image.open(io.BytesIO(data)) as raw:
+        if raw.format not in ('JPEG', 'PNG', 'WEBP') or raw.width*raw.height > 30_000_000:
+            raise ValueError('Fotografia inválida.')
+        im = ImageOps.exif_transpose(raw).convert('RGB')
+        ww, hh = im.size
+        side_x, side_y = w*ww, h*hh
+        if min(side_x,side_y) < 2 or abs(side_x-side_y) > max(2, max(side_x,side_y)*.02):
+            raise ValueError('O retrato deve ter um enquadramento quadrado.')
+        side = min(side_x,side_y)
+        left = min(max(0,(x+w/2)*ww-side/2),ww-side)
+        top = min(max(0,(y+h/2)*hh-side/2),hh-side)
+        square = im.resize((512,512), Image.Resampling.LANCZOS, box=(left,top,left+side,top+side))
+        out = io.BytesIO()
+        square.save(out,'WEBP',quality=88,method=5)
+        return out.getvalue()
 
 
 def public_tree_diff(previous, current):
@@ -293,6 +323,10 @@ class Publisher:
                 'file': filename, 'ids': canonical, 'title': item.get('title', ''),
                 'caption': item.get('caption', ''), 'credit': item.get('credit', ''),
                 'portrait': item.get('portrait') is not False,
+                'portraits': {aliases.get(str(i),str(i)): v for i,v in item.get('portraits',{}).items()
+                              if aliases.get(str(i),str(i)) in canonical and aliases.get(str(i),str(i)) in people
+                              and isinstance(v,dict) and isinstance(v.get('file'),str) and PORTRAIT.fullmatch(v['file'])
+                              and self.path('galeria/'+v['file']).is_file()},
                 'people': [people.get(i, {}).get('name', i) for i in canonical]
             })
         ident = req.get('id', '')
@@ -303,7 +337,7 @@ class Publisher:
         if not PHOTO.fullmatch(filename):
             raise ValueError('Fotografia inválida.')
         index = json.loads(self.read(INDEX))
-        if not any(x.get('file') == filename for x in index):
+        if not any(x.get('file') == filename or (PORTRAIT.fullmatch(filename) and any(isinstance(v,dict) and v.get('file') == filename for v in x.get('portraits',{}).values())) for x in index):
             raise ValueError('Esta fotografia não está na galeria.')
         return self.path('galeria/' + filename).read_bytes()
 
@@ -376,8 +410,35 @@ class Publisher:
         if drafts and bios != self.read(BIO):
             changes[BIO] = bios.encode()
         gallery_changed = False
+        def clear_crop(ident):
+            nonlocal gallery_changed
+            aliases = db.get('legacyIds', {})
+            for g in gallery:
+                mapping = g.get('portraits', {})
+                for k in list(mapping):
+                    if aliases.get(str(k),str(k)) == ident:
+                        del mapping[k]
+                        gallery_changed = True
+                if not mapping:
+                    g.pop('portraits', None)
+        def assign_crop(photo, ident, crop, data):
+            nonlocal gallery_changed
+            cropped = crop_portrait(data, crop)
+            dest = 'retrato-' + ident + '.webp'
+            metadata = {'file':dest,'crop':crop}
+            destpath = self.path('galeria/'+dest)
+            # A repeated save of the identical crop must not create a no-op commit.
+            if photo.get('portraits', {}).get(ident) == metadata and destpath.is_file() and destpath.read_bytes() == cropped and 'galeria/'+dest not in changes:
+                return
+            clear_crop(ident)
+            photo.setdefault('portraits', {})[ident] = metadata
+            changes['galeria/'+dest] = cropped
+            gallery_changed = True
+            items.append(f'Enquadramento do retrato — {people[ident]["name"]} (fotografia integral preservada)')
         for item in photos:
             ident = target(item)
+            if 'portraitCrop' in item and item.get('makePrimary') is not True:
+                raise ValueError('O enquadramento exige uma foto de perfil.')
             if 'existing' in item:
                 filename = item['existing']
                 if not isinstance(filename, str) or not PHOTO.fullmatch(filename) or 'data' in item:
@@ -390,8 +451,14 @@ class Publisher:
                 aliases = db.get('legacyIds', {})
                 canonical = {aliases.get(str(i), str(i)) for i in ids}
                 if item.get('makePrimary') is True:
+                    if 'portraitCrop' in item:
+                        if ident not in canonical or item.get('group') is True:
+                            raise ValueError('Vincule a fotografia à pessoa antes de enquadrar o perfil.')
+                        assign_crop(photo, ident, item['portraitCrop'], self.path('galeria/'+filename).read_bytes())
+                        continue
                     if canonical != {ident} or item.get('group') is True:
                         raise ValueError('Somente uma fotografia individual já vinculada pode ser definida como foto de perfil.')
+                    clear_crop(ident)
                     if photo.get('portrait') is not True or gallery[0] is not photo:
                         photo['portrait'] = True
                         gallery.remove(photo)
@@ -434,6 +501,11 @@ class Publisher:
             entry = dict(file=filename, ids=[ident], title=people[ident]['name'],
                          caption=info('caption'), credit=info('credit'), portrait=item.get('portrait') is True)
             if primary:
+                if 'portraitCrop' in item:
+                    # Use the oriented original before WebP downsizing for the sharpest face.
+                    assign_crop(entry, ident, item['portraitCrop'], data)
+                else:
+                    clear_crop(ident)
                 gallery.insert(0, entry)
             else:
                 gallery.append(entry)

@@ -32,9 +32,10 @@ const published=[
  {file:'foto-3.webp',ids:['0','X'],title:'Grupo',caption:'',credit:'Acervo',portrait:false,people:['Pessoa Fictícia','Outra']},
  {file:'foto-4.webp',ids:['X'],title:'Outra pessoa',caption:'',credit:'',portrait:true,people:['Outra']}
 ];
-const dialogs=[],active={id:'tree',bytes:new TextEncoder().encode(ged).buffer};
-const ctx=vm.createContext({console,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,indexedDB,location:{origin:'http://127.0.0.1:8769'},P:profile,selected:'I1',fsTab:'overview',fsActive:()=>true,applyFsTab:()=>{},confirm:()=>true,people:{I1:{name:'Pessoa Fictícia'},I2:{name:'Pessoa Privada'}},document:{getElementById:id=>id==='atlas-publish'?publish:id==='atlas-gallery'?gallery:null},AtlasWorkspace:{el,getActive:()=>active,dialog:(title)=>dialogs.push(title)},fetch:async(url,opts)=>({ok:true,json:async()=>url==='/api/session'?{token:'fake'}:url==='/api/gallery'?{photos:published,personId:JSON.parse(opts.body).id,personPublished:true}:{} })});
-for(const file of ['../crivo-genealogico/engine.js','gedcom.js','editor-model.js','reports-model.js','publisher.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
+let dialogAction=null;const dialogs=[],active={id:'tree',bytes:new TextEncoder().encode(ged).buffer};
+const ctx=vm.createContext({console,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,indexedDB,location:{origin:'http://127.0.0.1:8769'},P:profile,selected:'I1',fsTab:'overview',fsActive:()=>true,applyFsTab:()=>{},confirm:()=>true,people:{I1:{name:'Pessoa Fictícia'},I2:{name:'Pessoa Privada'}},document:{getElementById:id=>id==='atlas-publish'?publish:id==='atlas-gallery'?gallery:null},AtlasWorkspace:{el,getActive:()=>active,dialog:(title,build)=>{dialogs.push(title);build(el('div'),el('p'),{close(){}})},submit:(form,box,error,d,fn)=>{dialogAction=fn}},fetch:async(url,opts)=>({ok:true,json:async()=>url==='/api/session'?{token:'fake'}:url==='/api/gallery'?{photos:published,personId:JSON.parse(opts.body).id,personPublished:true}:{} })});
+for(const file of ['../crivo-genealogico/engine.js','gedcom.js','editor-model.js','reports-model.js','portrait-crop.js','publisher.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
+vm.runInContext('AtlasPortraitCrop.mount=()=>({load(){},value(){return {x:.25,y:.25,w:.5,h:.5}}})',ctx);
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
  await vm.runInContext('AtlasPublisher.init()',ctx);await flush();
@@ -42,9 +43,9 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(avatar.querySelector('img').src,'/api/gallery-image/foto-1.webp');
  assert.equal(section.querySelectorAll('.atlas-person-photo-card').length,3);
  assert.equal(profile.querySelector('[data-fs-tab=photos]').textContent,'Fotos (3)');
- assert.equal(section.querySelectorAll('button').filter(b=>b.textContent==='Definir como foto de perfil').length,1);
- await section.querySelectorAll('button').find(b=>b.textContent==='Definir como foto de perfil').onclick();await flush();
- assert.equal(data.photos.length,1);assert.equal(data.photos[0].existing,'foto-2.webp');assert.equal(data.photos[0].makePrimary,true);
+ assert.equal(section.querySelectorAll('button').filter(b=>b.textContent==='Definir como foto de perfil').length,2);
+ await section.querySelectorAll('button').find(b=>b.textContent==='Definir como foto de perfil').onclick();assert.equal(dialogs.at(-1),'Enquadrar foto de perfil');await dialogAction();await flush();
+ assert.equal(data.photos.length,1);assert.equal(data.photos[0].existing,'foto-2.webp');assert.equal(data.photos[0].makePrimary,true);assert.equal(data.photos[0].portraitCrop.x,.25);
  assert.equal(avatar.querySelector('img').src,'/api/gallery-image/foto-2.webp');
  assert.equal(section.querySelectorAll('.atlas-person-photo-card').length,3);
  await section.querySelectorAll('button').find(b=>b.textContent==='Descartar rascunho').onclick();await flush();
@@ -53,6 +54,6 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(profile.querySelector('.atlas-profile-photo').disabled,true);
  assert.equal(profile.querySelector('[data-fs-section=photos]').querySelectorAll('.atlas-person-photo-card').length,0);
  assert.equal(profile.querySelector('[data-fs-section=photos]').querySelectorAll('[data-photo-upload]').every(b=>b.disabled),true);
- assert.equal(dialogs.length,0);
+ assert.equal(dialogs.length,1);
  console.log('Publicador: retrato, galeria individual, promoção em rascunho, desfazer e privacidade OK.');
 })().catch(e=>{console.error(e);process.exitCode=1});
