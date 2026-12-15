@@ -51,6 +51,11 @@ const AtlasAdminModel=(()=>{
   };
   return {merged,anchors,newPeople,multiple,blocked,checkAnchor,before:old.m.people.size,after:next.m.people.size,familiesBefore:old.m.families.size,familiesAfter:next.m.families.size,divergences:r.divergences.length};
  }
- return {search,simulate,reachable};
+ function masterFilename(now=new Date()){
+  const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const t=Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));
+  return 'engodamia-barbalhense-'+t.year+'-'+t.month+'-'+t.day+'_'+t.hour+'-'+t.minute+'-'+t.second+'.ged';
+ }
+ return {search,simulate,reachable,masterFilename};
 })();
 if(typeof module!=='undefined')module.exports=AtlasAdminModel;

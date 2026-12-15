@@ -133,8 +133,8 @@ async function publishing(quick=false){
  const content=el('div'),output=el('div'),actions=el('div',undefined,'edit-actions');error.style.whiteSpace='pre-wrap';
  box.append(el('p','Acervo: '+a.name+' · o GEDCOM mestre nunca será enviado ao GitHub.','edit-muted'));
  if(count)box.append(el('p',count+' identificador(es) Atlas atribuído(s) automaticamente e gravado(s) no acervo local.','edit-muted'));
- box.append(button('Baixar GEDCOM mestre atualizado',()=>{const now=active();if(now.id===key)W().download(now.bytes,now.name.replace(/\.ged(com)?$/i,'')+'-Atlas.ged')}));
- box.append(el('p','Guarde essa versão como mestre para preservar os novos identificadores.','edit-muted'),content,output,actions,error);
+ box.append(button('Baixar GEDCOM mestre atualizado',()=>{const now=active();if(now.id===key)W().download(now.bytes,AtlasAdminModel.masterFilename())}));
+ box.append(el('p','Guarde essa versão como mestre para preservar os novos identificadores. O nome inclui a data e a hora de Brasília.','edit-muted'),content,output,actions,error);
  const tree=el('input');tree.type='checkbox';tree.checked=quick||(!drafts.bios.length&&!drafts.photos.length)||drafts.photos.some(x=>x.requiresTree);
  const l=el('label','Atualizar a árvore pública usando o GEDCOM atual','edit-field');l.prepend(tree);content.append(l);if(quick){l.hidden=true;content.hidden=true;box.append(el('p','Somente o catálogo de falecidos elegíveis será publicado. Fotos e biografias pendentes não entram neste envio.','edit-muted'));}
  const list=el('div');content.append(list);

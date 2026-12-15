@@ -36,3 +36,8 @@ test('date formatting in Portuguese and GEDCOM can identify same documented marr
  const r=M.simulate(N,C,a,b);assert.equal(r.familiesAfter,1);assert.equal(r.checkAnchor('@I1@').ok,true);assert.match(r.merged.text,/31 OCT 1973/);
  const different=M.simulate(N,C,a,b.replace('31 de outubro','30 de outubro'));assert.equal(different.familiesAfter,2);
 });
+test('download do mestre usa data e hora de Brasília ordenáveis sem dois-pontos',()=>{
+ assert.equal(M.masterFilename(new Date('2026-12-15T16:04:29Z')),'engodamia-barbalhense-2026-12-15_13-04-29.ged');
+ assert.equal(M.masterFilename(new Date('2026-12-15T02:00:01Z')),'engodamia-barbalhense-2026-12-14_23-00-01.ged');
+ assert.equal(M.masterFilename(new Date('2026-12-15T03:00:00Z')),'engodamia-barbalhense-2026-12-15_00-00-00.ged');
+});
