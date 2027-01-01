@@ -82,4 +82,4 @@ Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotograf
 
 ## Proletários de todos os arquivos, uni-vos… por um café ☕
 
-O NTA é gratuito, sem paywall e sem patrão: quem pode, contribui; quem não pode, usa igual. Se a ferramenta te salvou de horas folheando livro paroquial, socializa aí o preço de um cafezinho pelo Pix **aonotronasi@gmail.com**. A revolução agradece — e o pesquisador também, que café não nasce em árvore genealógica.
+O NTA é gratuito, sem paywall e sem patrão: quem pode, contribui; quem não pode, usa igual. Se a ferramenta te salvou de horas folheando livro paroquial, socializa aí o preço de um cafezinho pelo Pix **aojotronasi@gmail.com**. A revolução agradece — e o pesquisador também, que café não nasce em árvore genealógica.
