@@ -80,6 +80,6 @@ Abra http://127.0.0.1:8000/ no navegador. Não use este servidor de desenvolvime
 
 Nunca inclua GEDCOMs privados, dados de clientes, sessões de revisão, fotografias pessoais, senhas ou tokens em commits, issues, releases ou exemplos. O código original do NTA é gratuito e disponibilizado sob MIT (consulte LICENSE), exceto componentes de terceiros, que mantêm as suas próprias licenças. Dados familiares, fotografias, marcas e materiais de terceiros não são licenciados por esse arquivo. O catálogo não cobra por funções nem exige doação.
 
-## Apoio voluntário
+## Proletários de todos os arquivos, uni-vos… por um café ☕
 
-O NTA é gratuito e independente. Contribuições espontâneas ajudam a manter o projeto e a desenvolver novos recursos. Pix (e-mail): **sinatro@msn.com**. Não há bloqueio de funções, cadastro de doadores ou integração de pagamento.
+O NTA é gratuito, sem paywall e sem patrão: quem pode, contribui; quem não pode, usa igual. Se a ferramenta te salvou de horas folheando livro paroquial, socializa aí o preço de um cafezinho pelo Pix **aonotronasi@gmail.com**. A revolução agradece — e o pesquisador também, que café não nasce em árvore genealógica.
